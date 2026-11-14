@@ -36,7 +36,6 @@ using thewarrior::storage::ConfigurationManager;
 using thewarrior::utils::SpecialFolders;
 
 const std::string MainForm::THEME_PATH{"Display.Theme"};
-const std::string MainForm::RECENT_MAPS{"ItemsDB.Recents"};
 
 MainForm::MainForm(QWidget *parent, const std::string &resourcesPath, const std::string &configFolder)
     : QMainWindow(parent),

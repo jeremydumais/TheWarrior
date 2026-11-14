@@ -257,7 +257,7 @@
       <x>273</x>
       <y>179</y>
       <width>260</width>
-      <height>129</height>
+      <height>104</height>
      </rect>
     </property>
     <property name="sizePolicy">
@@ -275,17 +275,6 @@
     <property name="title">
      <string>&amp;File</string>
     </property>
-    <widget class="QMenu" name="menu_RecentItemsDB">
-     <property name="title">
-      <string>&amp;Recent Items DB</string>
-     </property>
-     <addaction name="action_RecentMap1"/>
-     <addaction name="action_RecentMap2"/>
-     <addaction name="action_RecentMap3"/>
-     <addaction name="action_RecentMap4"/>
-     <addaction name="action_RecentMap5"/>
-    </widget>
-    <addaction name="menu_RecentItemsDB"/>
     <addaction name="separator"/>
     <addaction name="action_Save"/>
     <addaction name="separator"/>
