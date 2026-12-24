@@ -216,4 +216,4 @@ behavior or its risks, revisit the affected principles and verify the relevant a
   compatible with existing obligations, and PATCH for clarifications and editorial corrections
   that leave obligations unchanged. Constitution versions are independent of game releases.
 
-**Version**: 1.0.0 | **Ratified**: 2027-01-21 | **Last Amended**: 2027-01-21
+**Version**: 1.0.0 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-24
