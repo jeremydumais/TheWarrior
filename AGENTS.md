@@ -591,3 +591,149 @@ The purpose of AI assistance in The Warrior is to improve
 the quality of thinking, analysis, planning and design
 while allowing the developer to retain full ownership
 of implementation.
+
+## 19. Project Knowledge Management
+
+The project maintains lightweight knowledge documentation
+to support feature analysis, architectural understanding
+and long-term maintainability.
+
+### Knowledge Documents
+
+| Document | Purpose |
+|----------|---------|
+| docs/knowledge/architecture.md | Architecture, component responsibilities and dependencies |
+| docs/knowledge/game-design.md | Existing gameplay mechanics and functional behavior |
+| docs/knowledge/data-ownership.md | Data ownership, persistence and content relationships |
+
+### Knowledge Consultation
+
+When performing significant activities such as:
+
+- Feature specification
+- Requirements analysis
+- Gameplay design
+- Architectural analysis
+- Impact analysis
+- Technical planning
+- Code review
+- Authorized implementation
+
+Consult the relevant knowledge documents before
+performing detailed repository investigation.
+
+Read only the documents relevant to the requested activity.
+
+Use these documents to identify:
+
+- Existing functionality
+- Relevant components
+- Established gameplay mechanics
+- Data ownership
+- Existing architectural constraints
+- Potential dependencies
+- Compatibility considerations
+- Relevant source code entry points
+
+Verify material assumptions against the current
+implementation before making recommendations.
+
+### Source of Truth
+
+Respect the following authority boundaries:
+
+- AGENTS.md defines AI operating instructions.
+- The constitution defines permanent project principles.
+- Approved feature specifications define intended behavior.
+- Source code and configuration establish implemented behavior.
+- Knowledge documents summarize implemented behavior.
+- Azure DevOps manages backlog and delivery status.
+
+When discrepancies exist between these sources,
+identify and report them explicitly.
+
+Never silently modify approved requirements to match
+existing implementation.
+
+### Knowledge Maintenance
+
+Knowledge documentation must remain concise, accurate
+and inexpensive to maintain.
+
+Avoid duplicating implementation details that can be
+reliably discovered through source code investigation.
+
+Maintain stable architectural and functional knowledge.
+
+Avoid introducing:
+
+- Exhaustive class or method inventories
+- Detailed implementation algorithms
+- Individual configuration values
+- Temporary development observations
+- Unnecessary change histories
+- Duplicated documentation
+- Speculative future functionality
+
+### Documentation Synchronization
+
+The project provides a dedicated repository-local skill:
+
+$warrior-sync-docs
+
+Use this skill for knowledge documentation synchronization
+when explicitly requested by the developer.
+
+Do not automatically invoke this skill.
+
+After completing significant authorized implementation
+activities, identify whether knowledge documentation
+may require synchronization.
+
+When relevant, recommend an appropriate synchronization
+command based on the scope of the changes.
+
+Do not modify knowledge documents during unrelated
+analysis or implementation activities unless explicitly
+authorized.
+
+### Documentation Discrepancies
+
+When outdated documentation is discovered during
+regular analysis:
+
+- Verify the discrepancy against repository evidence.
+- Identify the affected document.
+- Explain the discrepancy and its consequences.
+- Recommend synchronization when appropriate.
+- Continue the requested activity using verified information
+  when the discrepancy does not prevent progress.
+
+### Potential Defects and Technical Debt
+
+When significant potential defects, incomplete functionality
+or architectural concerns are discovered:
+
+- Distinguish verified observations from hypotheses.
+- Explain the potential consequence.
+- Provide relevant repository evidence.
+- Suggest a backlog item when appropriate.
+- Avoid expanding the current feature scope automatically.
+
+Do not implement unrelated corrections without explicit
+authorization.
+
+### Documentation Review Frequency
+
+Documentation synchronization should be considered:
+
+- After completing a significant feature.
+- After significant architectural changes.
+- After modifying persistent data formats.
+- After changes affecting established gameplay rules.
+- Before preparing a release.
+- When significant documentation discrepancies are discovered.
+
+Routine minor changes do not require documentation
+synchronization unless they materially affect
+documented knowledge.
