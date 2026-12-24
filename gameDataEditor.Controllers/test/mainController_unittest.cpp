@@ -20,6 +20,12 @@ class MainControllerLoadedGameData : public ::testing::Test {
 protected:
     void SetUp() override {
         ASSERT_TRUE(resources.isValid());
+        const auto gameDataPath =
+            std::filesystem::path(resources.path().toStdString()) / "gamedata" / "gameData.gdt";
+        ASSERT_TRUE(std::filesystem::create_directories(gameDataPath.parent_path()));
+        thewarrior::storage::GameDataStorage storage;
+        ASSERT_NO_THROW(storage.saveGameData(gameDataPath.string(), std::make_shared<GameData>()));
+
         controller.setResourcesPath(resources.path().toStdString());
         ASSERT_TRUE(controller.loadOrCreateGameData()) << controller.getLastError();
     }
@@ -261,15 +267,10 @@ protected:
     MainController controller;
 };
 
-TEST_F(MainControllerPersistence, CreatesDirectoriesAndReadableEmptyGameData) {
-    EXPECT_TRUE(controller.getLastError().empty());
-    ASSERT_TRUE(controller.loadOrCreateGameData()) << controller.getLastError();
-    EXPECT_TRUE(std::filesystem::is_regular_file(gameDataPath));
-    EXPECT_EQ(0, controller.getItemStore().getItemCount());
-    auto data = std::make_shared<GameData>();
-    thewarrior::storage::GameDataStorage storage;
-    ASSERT_NO_THROW(storage.loadGameData(gameDataPath.string(), data));
-    EXPECT_EQ(0, data->getItemStore().getItemCount());
+TEST_F(MainControllerPersistence, MissingArchivesReturnsFalseWithoutCreatingGameData) {
+    EXPECT_FALSE(controller.loadOrCreateGameData());
+    EXPECT_NE(std::string::npos, controller.getLastError().find("items/itemstore.itm"));
+    EXPECT_FALSE(std::filesystem::exists(gameDataPath));
 }
 
 TEST_F(MainControllerPersistence, LoadsExistingGameDataInsteadOfLegacyStore) {

@@ -205,8 +205,7 @@ bool MainController::loadOrCreateGameData() {
         if (!std::filesystem::exists(gameDataPath)) {
             std::filesystem::create_directories(gameDataPath.parent_path());
             GameDataStorage storage;
-            const auto legacyItemStoreFilePath =
-                fmt::format("{}/items/itemstore.itm", m_resourcesPath);
+            const auto legacyItemStoreFilePath = fmt::format("{}/items/itemstore.itm", m_resourcesPath);
             m_gameData = std::make_shared<GameData>();
             if (std::filesystem::exists(legacyItemStoreFilePath)) {
                 ItemStoreStorage itemStoreStorage;
@@ -214,6 +213,9 @@ bool MainController::loadOrCreateGameData() {
                 itemStoreStorage.loadItemStore(legacyItemStoreFilePath,
                                                itemStoreTemp);
                 m_gameData->setItemStore(*itemStoreTemp);
+            } else {
+                m_lastError = "The gamedata.gdt doesn't exist and cannot be created because the legacy items/itemstore.itm cannot be found.";
+                return false;
             }
             storage.saveGameData(m_gameDataFilePath, m_gameData);
         } else {

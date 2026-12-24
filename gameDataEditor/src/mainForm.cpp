@@ -79,6 +79,7 @@ MainForm::MainForm(QWidget *parent, const std::string &resourcesPath, const std:
     m_controller.setResourcesPath(getResourcesPath());
     if (!m_controller.loadOrCreateGameData()) {
         ErrorMessage::show("Unable to open the game data file. Error: ", m_controller.getLastError());
+        exit(1);
     }
 
     initializeCategoriesTableControl();

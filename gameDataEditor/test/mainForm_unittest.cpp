@@ -14,6 +14,13 @@ protected:
     void SetUp() override {
         ASSERT_TRUE(resources.isValid());
         ASSERT_TRUE(config.isValid());
+        const auto gameDataPath =
+            std::filesystem::path(resources.path().toStdString()) / "gamedata" / "gameData.gdt";
+        ASSERT_TRUE(std::filesystem::create_directories(gameDataPath.parent_path()));
+        thewarrior::storage::GameDataStorage storage;
+        ASSERT_NO_THROW(storage.saveGameData(
+            gameDataPath.string(), std::make_shared<thewarrior::models::GameData>()));
+
         window = std::make_unique<MainForm>(nullptr, resources.path().toStdString(),
                                             config.path().toStdString());
         window->show();
