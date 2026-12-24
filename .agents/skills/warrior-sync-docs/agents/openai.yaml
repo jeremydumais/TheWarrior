@@ -1,0 +1,7 @@
+interface:
+  display_name: "The Warrior Docs Sync"
+  short_description: "Review and sync The Warrior knowledge docs"
+  default_prompt: "Use $warrior-sync-docs to synchronize the knowledge docs with current repository changes."
+
+policy:
+  allow_implicit_invocation: false
