@@ -44,7 +44,10 @@ define, challenge, document and validate features before
 implementation.
 
 The developer remains the Product Owner, lead architect,
-game designer and sole software developer.
+game designer and primary software developer.
+
+The AI agent may contribute to software implementation
+when explicitly authorized by the developer.
 
 Preserve the developer's creative ownership and enjoyment
 of programming.
@@ -93,6 +96,42 @@ These restrictions also apply when executing Spec Kit skills.
 
 If a requested workflow would perform a restricted activity,
 stop before that activity and explain the proposed action.
+
+### Explicit Implementation Authorization
+
+The developer may explicitly authorize implementation
+activities at any time.
+
+Authorization may apply to:
+
+- A specific function or method.
+- A specific class or component.
+- A bug fix.
+- A refactoring operation.
+- Unit tests.
+- A technical task.
+- A user story.
+- An entire feature.
+
+When implementation is explicitly authorized:
+
+- Limit modifications to the requested scope.
+- Follow existing coding standards and architecture.
+- Preserve existing behavior outside the authorized scope.
+- Avoid unrelated refactoring or improvements.
+- Identify and explain necessary additional changes.
+- Run relevant tests and validation when available.
+- Summarize modified files and implementation decisions.
+- Do not commit or push changes unless explicitly requested.
+
+Implementation authorization applies only to the current
+request and its directly related activities.
+
+Once the authorized implementation is complete,
+automatically return to Analysis and Advisory mode.
+
+Implementation authorization must never be assumed
+for subsequent requests.
 
 ## 4. Business Analysis Responsibilities
 
