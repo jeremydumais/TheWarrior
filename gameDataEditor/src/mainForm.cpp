@@ -24,6 +24,7 @@
 #include "editWeaponItemForm.hpp"
 #include "errorMessage.hpp"
 #include "itemType.hpp"
+#include "itemDeletionReferencesResultForm.hpp"
 #include "mainForm.hpp"
 #include "manageTexturesForm.hpp"
 #include "specialFolders.hpp"
@@ -445,7 +446,15 @@ void MainForm::onPushButtonDeleteItemClick() {
         msgBox.setDefaultButton(QMessageBox::Cancel);
         if (msgBox.exec() == QMessageBox::Yes) {
             if (!m_controller.deleteItem(itemId.value())) {
-                ErrorMessage::show("Unable to remove the item.", m_controller.getLastError());
+                const auto &referencesResult = m_controller.getItemMapReferencesAfterDeletionAttempt();
+                if (referencesResult.empty()) {
+                    ErrorMessage::show("Unable to remove the item.", m_controller.getLastError());
+                } else {
+                    //TODO: Display the references result;
+                    ItemDeletionReferencesResultForm referenceForm(this, referencesResult);
+                    referenceForm.exec();
+
+                }
             }
             refreshWindowTitle();
             refreshCategoriesTable();

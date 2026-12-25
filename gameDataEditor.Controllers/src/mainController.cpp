@@ -1,8 +1,11 @@
 #include "mainController.hpp"
 #include "armorItem.hpp"
+#include "conversationScenario.hpp"
 #include "gameData.hpp"
 #include "gameDataStorage.hpp"
 #include "itemStoreStorage.hpp"
+#include "gameMapStorage.hpp"
+#include "openChestActionPropertiesConverter.hpp"
 #include "manageItemController.hpp"
 #include "statsItem.hpp"
 #include "textureDTO.hpp"
@@ -10,6 +13,7 @@
 #include "weaponItem.hpp"
 #include <algorithm>
 #include <filesystem>
+#include <stdexcept>
 #include <fmt/format.h>
 #include <map>
 #include <memory>
@@ -21,6 +25,7 @@
 #include <variant>
 #include <sstream>
 #include <boost/archive/binary_oarchive.hpp>
+#include <boost/variant/get.hpp>
 
 using namespace commoneditor::ui;
 using namespace thewarrior::models;
@@ -200,6 +205,10 @@ MainController::getIconsFromItemIds(std::vector<std::string> itemIds,
     return retval;
 }
 
+const std::vector<gamedataeditor::controllers::ItemMapReference> &MainController::getItemMapReferencesAfterDeletionAttempt() const {
+    return m_itemMapReferences;
+}
+
 void MainController::setResourcesPath(const std::string &resourcesPath) {
     m_resourcesPath = resourcesPath;
 }
@@ -276,7 +285,90 @@ bool MainController::saveGameData() {
     }
 }
 
+std::vector<ItemMapReference> MainController::findItemMapReferences(const std::string &id) const {
+    std::vector<ItemMapReference> references;
+    const auto mapsPath = std::filesystem::path(m_resourcesPath) / "maps";
+    if (!std::filesystem::exists(mapsPath)) {
+        throw std::runtime_error("Unable to find the maps folder");
+    }
+    std::vector<std::filesystem::path> mapFiles;
+    for (const auto &entry : std::filesystem::directory_iterator(mapsPath)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".map") {
+            mapFiles.push_back(entry.path());
+        }
+
+    }
+    std::sort(mapFiles.begin(), mapFiles.end());
+    for (const auto &file : mapFiles) {
+        auto map = std::make_shared<GameMap>(1, 1);
+        GameMapStorage storage;
+        storage.loadMap(file.string(), map);
+        const auto mapName = file.stem().string();
+        const auto addConversationReferences = [&](const ConversationScenario &scenario,
+                                                   const std::string &source) {
+            for (const auto &node : scenario.getNodes()) {
+                const auto *action = boost::get<ConversationAction>(&node.getContent());
+                const auto *reward = action ? boost::get<RewardAction>(action) : nullptr;
+                const auto *item = reward ? boost::get<ItemReward>(&reward->reward) : nullptr;
+                if (item && item->itemId == id) {
+                    references.push_back({mapName, fmt::format(
+                        "{} conversation '{}', reward node '{}'", source, scenario.getId(), node.getId())});
+                }
+            }
+        };
+        
+        // Look for item id reference in Merchant inventories
+        for (const auto &inventory : map->getMerchantInventories()) {
+            if (std::find(inventory.getItemIds().begin(), inventory.getItemIds().end(), id) !=
+                inventory.getItemIds().end()) {
+                references.push_back({mapName, fmt::format("Merchant inventory '{}'", inventory.getName())});
+            } else if (inventory.getPriceOverridebyItemId(id).has_value()) {
+                references.push_back({mapName, fmt::format("Price override in merchant inventory '{}'",
+                                                           inventory.getName())});
+            }
+        }
+
+        // Look for item id reference in conversation reward items
+        for (const auto &npc : map->getNPCs()) {
+            for (const auto &scenario : npc.getConversationScenarios()) {
+                addConversationReferences(scenario, fmt::format("NPC '{}'", npc.getId()));
+            }
+        }
+
+        // Look for item id reference in treasure chest
+        const auto &tiles = map->getTiles();
+        for (std::size_t y = 0; y < tiles.size(); ++y) {
+            for (std::size_t x = 0; x < tiles[y].size(); ++x) {
+                for (const auto &trigger : tiles[y][x].getTriggers()) {
+                    if (const auto *scenario = trigger.getConversationScenario()) {
+                        addConversationReferences(*scenario, fmt::format("Tile at cell ({}, {})", x, y));
+                    }
+                    if (trigger.getAction() != MapTileTriggerAction::OpenChest) {
+                        continue;
+                    }
+                    const auto chest = OpenChestActionPropertiesConverter::fromMap(trigger.getActionProperties());
+                    if (chest.getContentType() == ChestContentType::Item && chest.getItemId() == id) {
+                        references.push_back({mapName, fmt::format("Treasure chest at cell ({}, {})", x, y)});
+                    }
+                }
+            }
+        }
+    }
+    return references;
+}
+
 bool MainController::deleteItem(const std::string &id) {
+    m_itemMapReferences.clear();
+    try {
+        m_itemMapReferences = findItemMapReferences(id);
+    } catch (const std::exception &err) {
+        m_lastError = err.what();
+        return false;
+    }
+    if (!m_itemMapReferences.empty()) {
+        m_lastError = fmt::format("Unable to delete the item {} because it is referenced by a game map.", id);
+        return false;
+    }
     auto itemStore = m_gameData->getItemStoreForEdition();
     if (!itemStore->removeItem(id)) {
         m_lastError = fmt::format("Unable to delete the item {}", id);

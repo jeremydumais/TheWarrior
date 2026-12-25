@@ -48,6 +48,11 @@ struct ItemListDisplay {
     std::string description;
 };
 
+struct ItemMapReference {
+    std::string mapName;
+    std::string source;
+};
+
 class MainController {
  public:
     MainController() = default;
@@ -62,6 +67,7 @@ class MainController {
     std::optional<thewarrior::models::ItemType> getItemTypeFromItemId(const std::string &id) const;
     std::map<std::string, QIcon> getIconsFromItemIds(std::vector<std::string> itemIds,
                                                      const std::string &resourcesPath) const;
+    const std::vector<gamedataeditor::controllers::ItemMapReference> &getItemMapReferencesAfterDeletionAttempt() const;
     void setResourcesPath(const std::string &resourcesPath);
     bool loadOrCreateGameData();
     bool saveGameData();
@@ -71,10 +77,11 @@ class MainController {
     std::string m_resourcesPath;
     std::string m_gameDataFilePath;
     std::shared_ptr<thewarrior::models::GameData> m_gameData;
+    std::vector<gamedataeditor::controllers::ItemMapReference> m_itemMapReferences;
     std::string m_lastError;
     std::string m_savedGameData;
     std::string serializeGameData() const;
-
+    std::vector<ItemMapReference> findItemMapReferences(const std::string &id) const;
 };
 
 } // namespace gamedataeditor::controllers

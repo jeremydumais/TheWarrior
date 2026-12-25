@@ -1,5 +1,6 @@
 <RCC>
   <qresource>
+    <file>error.png</file>
     <file>sword.png</file>
     <file>shield.png</file>
     <file>item.png</file>

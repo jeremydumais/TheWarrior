@@ -14,9 +14,10 @@ protected:
     void SetUp() override {
         ASSERT_TRUE(resources.isValid());
         ASSERT_TRUE(config.isValid());
-        const auto gameDataPath =
-            std::filesystem::path(resources.path().toStdString()) / "gamedata" / "gameData.gdt";
+        const auto resourcesPath = std::filesystem::path(resources.path().toStdString());
+        const auto gameDataPath = resourcesPath / "gamedata" / "gameData.gdt";
         ASSERT_TRUE(std::filesystem::create_directories(gameDataPath.parent_path()));
+        ASSERT_TRUE(std::filesystem::create_directory(resourcesPath / "maps"));
         thewarrior::storage::GameDataStorage storage;
         ASSERT_NO_THROW(storage.saveGameData(
             gameDataPath.string(), std::make_shared<thewarrior::models::GameData>()));
@@ -149,6 +150,13 @@ TEST_F(MainFormUnsavedChanges, DeletedItemMarksWindowDirty) {
     QTimer::singleShot(0, window.get(), [] {
         auto prompt = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
         ASSERT_NE(nullptr, prompt);
+        // Closing the confirmation can open an error dialog if deletion fails.
+        QTimer::singleShot(0, prompt, [] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                ADD_FAILURE() << "Unexpected dialog after confirming item deletion";
+                dialog->reject();
+            }
+        });
         prompt->button(QMessageBox::Yes)->click();
     });
     window->findChild<QAction *>("action_DeleteItem")->trigger();

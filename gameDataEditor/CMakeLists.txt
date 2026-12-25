@@ -34,6 +34,7 @@ set(PROJECT_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editArmorItemForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editStatsItemForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editWeaponItemForm.cpp
+                         ${CMAKE_CURRENT_SOURCE_DIR}/src/itemDeletionReferencesResultForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/manageTexturesForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/texturePickerForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/../commonEditor.UI/res/darkstyle/darkstyle.qrc
