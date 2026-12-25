@@ -50,7 +50,8 @@ struct ItemListDisplay {
 
 class MainController {
  public:
-    MainController();
+    MainController() = default;
+    thewarrior::models::TextureContainer &getTextureContainerForEdition();
     const thewarrior::models::ItemStore &getItemStore() const;
     std::shared_ptr<thewarrior::models::ItemStore> getItemStoreForEdition();
     std::unique_ptr<commoneditor::ui::TextureDTO> getItemStoreTexture();
@@ -66,7 +67,6 @@ class MainController {
     bool saveGameData();
     bool isDirty() const;
     bool deleteItem(const std::string &id);
-    bool setItemStoreTexture(std::unique_ptr<commoneditor::ui::TextureDTO> textureDTO);
  private:
     std::string m_resourcesPath;
     std::string m_gameDataFilePath;

@@ -25,7 +25,7 @@
 #include "errorMessage.hpp"
 #include "itemType.hpp"
 #include "mainForm.hpp"
-#include "editSingleTextureForm.hpp"
+#include "manageTexturesForm.hpp"
 #include "specialFolders.hpp"
 
 using commoneditor::ui::ErrorMessage;
@@ -144,7 +144,7 @@ void MainForm::connectUIActions() {
     connect(ui.action_DarkTheme, &QAction::triggered, this, &MainForm::action_DarkTheme_Click);
     connect(ui.action_About, &QAction::triggered, this, &MainForm::action_About_Click);
     connect(ui.action_Save, &QAction::triggered, this, &MainForm::action_SaveItemStore_Click);
-    connect(ui.action_ManageTextures, &QAction::triggered, this, &MainForm::action_ManageItemsTexture_Click);
+    connect(ui.action_ManageTextures, &QAction::triggered, this, &MainForm::action_ManageTextures_Click);
     connect(ui.action_AddItem, &QAction::triggered, this, &MainForm::onPushButtonAddItemClick);
     connect(ui.action_EditItem, &QAction::triggered, this, &MainForm::onPushButtonEditItemClick);
     connect(ui.action_DeleteItem, &QAction::triggered, this, &MainForm::onPushButtonDeleteItemClick);
@@ -339,14 +339,12 @@ QIcon MainForm::getCategoryIcon(const std::string &categoryName) const {
     return QIcon(":/item.png");
 }
 
-void MainForm::action_ManageItemsTexture_Click() {
-    EditSingleTextureForm editItemTextureForm(this, getResourcesPath(), m_controller.getItemStoreTexture());
-    if (editItemTextureForm.exec() == QDialog::Accepted) {
-        auto textureInfo = editItemTextureForm.getTextureInfo();
-        if (!m_controller.setItemStoreTexture(std::move(textureInfo))) {
-             ErrorMessage::show(m_controller.getLastError());
-             return;
-        }
+void MainForm::action_ManageTextures_Click() {
+    ManageTexturesForm manageTexturesForm(this,
+        getResourcesPath(),
+        *m_controller.getItemStoreForEdition());
+    manageTexturesForm.exec();
+    if (manageTexturesForm.isDirty()) {
         refreshItemsTable();
         refreshWindowTitle();
     }

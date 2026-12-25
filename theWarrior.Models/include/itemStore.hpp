@@ -22,6 +22,7 @@ class ItemStore {
     std::vector<std::shared_ptr<Item>> getItems() const;
     const std::shared_ptr<const Item> findItem(const std::string &id) const;
     bool isItemExists(const std::string &id) const;
+    bool isTextureUsed(const std::string &name) const;
     bool addItem(std::shared_ptr<Item> item);
     bool replaceItem(std::string oldId, std::shared_ptr<Item> item);
     bool removeItem(const std::string &id);

@@ -43,7 +43,7 @@ Q_OBJECT
     void refreshCategoriesTable();
     void refreshItemsTable();
     QIcon getCategoryIcon(const std::string &categoryName) const;
-    void action_ManageItemsTexture_Click();
+    void action_ManageTextures_Click();
     const std::string &getExecutablePath();
     const std::string &getResourcesPath();
     void setAppStylesheet(const std::string &style);

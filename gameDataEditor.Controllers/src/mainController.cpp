@@ -28,7 +28,10 @@ using namespace thewarrior::storage;
 
 namespace gamedataeditor::controllers {
 
-MainController::MainController() {}
+TextureContainer &MainController::getTextureContainerForEdition()
+{
+    return m_gameData->getItemStoreForEdition()->getTextureContainerForEdition();
+}
 
 const ItemStore &MainController::getItemStore() const {
     return m_gameData->getItemStore();
@@ -43,10 +46,9 @@ std::unique_ptr<commoneditor::ui::TextureDTO> MainController::getItemStoreTextur
     const auto &textureContainer = itemStore.getTextureContainer();
     if (textureContainer.getCount() == 0) {
         return nullptr;
-    } else {
-        auto textureInfo =  textureContainer.getTextures().begin()->getTextureInfo();
-        return std::make_unique<commoneditor::ui::TextureDTO>(TextureUtils::TextureInfoToTextureDTO(textureInfo));
     }
+    auto textureInfo =  textureContainer.getTextures().begin()->getTextureInfo();
+    return std::make_unique<commoneditor::ui::TextureDTO>(TextureUtils::TextureInfoToTextureDTO(textureInfo));
 }
 
 const std::string &MainController::getLastError() const { return m_lastError; }
@@ -78,16 +80,18 @@ MainController::getItemsFromCategory(const std::string &categoryName) const {
             case ItemType::Weapon: {
                 const auto weapon = std::static_pointer_cast<WeaponItem>(item);
                 specificFields =
-                    WeaponListFields{WeaponItem::getBodyPartAsString(
-                                         weapon->getSlotInBodyPart()),
-                                     weapon->getAttackGain()};
+                    WeaponListFields {
+                        WeaponItem::getBodyPartAsString(weapon->getSlotInBodyPart()),
+                        weapon->getAttackGain(), 
+                    };
                 break;
             }
             case ItemType::Armor: {
                 const auto armor = std::static_pointer_cast<ArmorItem>(item);
                 specificFields = ArmorListFields{
                     ArmorItem::getBodyPartAsString(armor->getSlotInBodyPart()),
-                    armor->getDefenseGain()};
+                    armor->getDefenseGain(),
+                };
                 break;
             }
             case ItemType::StatsItem: {
@@ -106,9 +110,11 @@ MainController::getItemsFromCategory(const std::string &categoryName) const {
                         return std::string();
                     }();
                 specificFields =
-                    StatsItemListFields{statChanging, statsItem->getGain(),
-                                        statsItem->getLimitOfOneApplied(),
-                                        statsItem->getDurationInTurn()};
+                    StatsItemListFields{
+                        statChanging, statsItem->getGain(),
+                        statsItem->getLimitOfOneApplied(),
+                        statsItem->getDurationInTurn(),
+                    };
                 break;
             }
             case ItemType::Item:
@@ -120,7 +126,8 @@ MainController::getItemsFromCategory(const std::string &categoryName) const {
                 .defaultBuyPrice = item->getDefaultBuyPrice(),
                 .defaultSellPrice = item->getDefaultSellPrice(),
                 .specificFields = std::move(specificFields),
-                .description = item->getOptionalDescription()};
+                .description = item->getOptionalDescription(),
+            };
         };
         std::ranges::transform(items | std::views::filter(filterByItemType),
                                std::back_inserter(retval),
@@ -277,29 +284,5 @@ bool MainController::deleteItem(const std::string &id) {
     }
     return true;
 }
-
-bool MainController::setItemStoreTexture(std::unique_ptr<commoneditor::ui::TextureDTO> textureDTO) {
-    if (textureDTO == nullptr) {
-        m_lastError = "The texture info cannot be null";
-        return false;
-    }
-    auto &itemTextureContainer = m_gameData->getItemStoreForEdition()->getTextureContainerForEdition();
-    auto textureInfo = TextureUtils::TextureDTOToTextureInfo(*textureDTO);
-    if (itemTextureContainer.getCount() == 0) {
-        if (!itemTextureContainer.addTexture(textureInfo)) {
-            m_lastError = "Unable to add the texture to the item store";
-            return false;
-        }
-    } else {
-        const auto &textureName = itemTextureContainer.getTextures().begin()->getName();
-        if (!itemTextureContainer.replaceTexture(textureName, textureInfo)) {
-            m_lastError = "Unable to replace the texture in the item store";
-            return false;       
-        }
-    }
-    return true;
-
-}
-
 
 } // namespace gamedataeditor::controllers

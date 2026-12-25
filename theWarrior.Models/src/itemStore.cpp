@@ -40,6 +40,11 @@ bool ItemStore::isItemExists(const std::string &id) const {
     return this->findItem(id) != nullptr;
 }
 
+bool ItemStore::isTextureUsed(const std::string &name) const {
+    return std::ranges::any_of(m_items, [&name](const auto &entry) {
+        return entry.second->getTextureName() == name;
+    });
+}
 
 bool ItemStore::addItem(std::shared_ptr<Item> item) {
     bool wasInserted = m_items.insert({ item->getId(), item }).second;

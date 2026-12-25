@@ -1,30 +1,35 @@
-#ifndef GAMEDATAEDITOR_SRC_EDITSINGLETEXTUREFORM_HPP_
-#define GAMEDATAEDITOR_SRC_EDITSINGLETEXTUREFORM_HPP_
+
+#ifndef GAMEDATAEDITOR_SRC_EDITTEXTUREFORM_HPP_
+#define GAMEDATAEDITOR_SRC_EDITTEXTUREFORM_HPP_
 
 #include <memory>
 #include <string>
 #include <vector>
 #include "editTextureFormController.hpp"
-#include "ui_editSingleTextureForm.h"
+#include "ui_editTextureForm.h"
 
-class EditSingleTextureForm : public QDialog {
+class EditTextureForm : public QDialog {
 Q_OBJECT
 
  public:
-    explicit EditSingleTextureForm(QWidget *parent,
+    EditTextureForm(QWidget *parent,
             const std::string &resourcesPath,
-            std::unique_ptr<commoneditor::ui::TextureDTO> originalTexture);
+            std::unique_ptr<commoneditor::ui::TextureDTO> originalTexture,
+            const std::vector<std::string> &allTextureNames,
+            bool isTextureAlreadyUsed = false);
+            
     std::unique_ptr<commoneditor::ui::TextureDTO> getTextureInfo() const;
 
  private:
-    Ui::editSingleTextureFormClass ui;
+    Ui::editTextureFormClass ui;
     bool m_isEditMode;
-    std::vector<std::string> m_emptyNameVector;
+    bool m_isTextureAlreadyUsed;
     commoneditor::ui::EditTextureFormController m_controller;
     void loadExistingItemToForm();
     void refreshTextureImage();
     void refreshZoomDisplayValue();
     void onPushButtonOK();
+    void onLineEditNameTextChanged(const QString &text);
     void onPushButtonOpenFilenameClick();
     void onSpinBoxTileWidthValueChanged(int value);
     void onSpinBoxTileHeightValueChanged(int value);
@@ -33,4 +38,4 @@ Q_OBJECT
     void onPushButtonGridWhiteClick();
 };
 
-#endif  // GAMEDATAEDITOR_SRC_EDITSINGLETEXTUREFORM_HPP_
+#endif  // GAMEDATAEDITOR_SRC_EDITTEXTUREFORM_HPP_

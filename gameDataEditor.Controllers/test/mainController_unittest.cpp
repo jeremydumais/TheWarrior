@@ -77,7 +77,6 @@ TEST_F(MainControllerLoadedGameData, ReadingGameDataDoesNotMarkItDirty) {
     controller.getItemStoreTexture();
     EXPECT_FALSE(controller.isDirty());
     EXPECT_FALSE(controller.deleteItem("absent"));
-    EXPECT_FALSE(controller.setItemStoreTexture(nullptr));
     EXPECT_FALSE(controller.isDirty());
 }
 
@@ -124,20 +123,6 @@ TEST_F(MainControllerSampleWithOneItemPerCategory, SavingPreservesAllItemTypesAn
     }
 }
 
-TEST_F(MainControllerLoadedGameData, TextureChangesAreDirtyButIdenticalReplacementIsClean) {
-    const commoneditor::ui::TextureDTO texture{"ItemsTile", "items.png", 512, 256, 32, 16};
-    ASSERT_TRUE(controller.setItemStoreTexture(std::make_unique<commoneditor::ui::TextureDTO>(texture)));
-    EXPECT_TRUE(controller.isDirty());
-    ASSERT_TRUE(controller.saveGameData());
-    EXPECT_FALSE(controller.isDirty());
-    ASSERT_TRUE(controller.setItemStoreTexture(std::make_unique<commoneditor::ui::TextureDTO>(texture)));
-    EXPECT_FALSE(controller.isDirty());
-    auto changed = std::make_unique<commoneditor::ui::TextureDTO>(texture);
-    changed->filename = "changed.png";
-    ASSERT_TRUE(controller.setItemStoreTexture(std::move(changed)));
-    EXPECT_TRUE(controller.isDirty());
-}
-
 TEST_F(MainControllerSampleWithOneItem, FailedSaveKeepsDirtyStateAndAllowsRetry) {
     const auto path = std::filesystem::path(resources.path().toStdString()) / "gamedata" / "gameData.gdt";
     ASSERT_TRUE(std::filesystem::remove(path));
@@ -149,35 +134,6 @@ TEST_F(MainControllerSampleWithOneItem, FailedSaveKeepsDirtyStateAndAllowsRetry)
     ASSERT_TRUE(std::filesystem::remove(path));
     ASSERT_TRUE(controller.saveGameData()) << controller.getLastError();
     EXPECT_FALSE(controller.isDirty());
-}
-
-TEST_F(MainControllerLoadedGameData, setItemStoreTexture_PickerUsesUpdatedTexture)
-{
-    TexturePickerController picker(controller.getItemStore().getTextureContainer());
-    auto texture = std::make_unique<commoneditor::ui::TextureDTO>();
-    texture->name = "ItemsTile";
-    texture->filename = "original-items-texture.png";
-    texture->width = 512;
-    texture->height = 256;
-    texture->tileWidth = 32;
-    texture->tileHeight = 16;
-    ASSERT_TRUE(controller.setItemStoreTexture(std::move(texture))) << controller.getLastError();
-    ASSERT_EQ(std::vector<std::string>{"ItemsTile"}, picker.getTextureNames());
-    ASSERT_EQ("/resources/textures/original-items-texture.png",
-              picker.getTextureFileName("/resources", "ItemsTile"));
-
-    auto replacement = std::make_unique<commoneditor::ui::TextureDTO>();
-    replacement->name = "ItemsTile";
-    replacement->filename = "replacement-items-texture.png";
-    replacement->width = 256;
-    replacement->height = 128;
-    replacement->tileWidth = 16;
-    replacement->tileHeight = 16;
-    ASSERT_TRUE(controller.setItemStoreTexture(std::move(replacement))) << controller.getLastError();
-    ASSERT_EQ(std::vector<std::string>{"ItemsTile"}, picker.getTextureNames());
-    ASSERT_EQ("/resources/textures/replacement-items-texture.png",
-              picker.getTextureFileName("/resources", "ItemsTile"));
-    ASSERT_EQ(1, picker.getTextureIndexFromPosition(Point(17, 127), "ItemsTile"));
 }
 
 TEST_F(MainControllerSampleWithOneItem, getItemCategories_ReturnOneCategory)
@@ -463,67 +419,6 @@ TEST_F(MainControllerWithTexture, getItemStoreTexture_ReturnsAllFieldsAsIndepend
     texture->filename = "changed.png";
     texture->width = 128;
     expectOriginalTexture();
-}
-
-TEST_F(MainControllerWithTexture, setItemStoreTexture_ReplacesAllFieldsWithoutAddingTexture) {
-    auto replacement = std::make_unique<commoneditor::ui::TextureDTO>(
-        commoneditor::ui::TextureDTO{"ItemsTile", "replacement.png", 128, 64, 8, 4});
-    ASSERT_TRUE(controller.setItemStoreTexture(std::move(replacement))) << controller.getLastError();
-    EXPECT_EQ(1, controller.getItemStore().getTextureContainer().getCount());
-    const auto actual = controller.getItemStoreTexture();
-    ASSERT_NE(nullptr, actual);
-    EXPECT_EQ("ItemsTile", actual->name);
-    EXPECT_EQ("replacement.png", actual->filename);
-    EXPECT_EQ(128, actual->width);
-    EXPECT_EQ(64, actual->height);
-    EXPECT_EQ(8, actual->tileWidth);
-    EXPECT_EQ(4, actual->tileHeight);
-}
-
-TEST_F(MainControllerLoadedGameData, setItemStoreTexture_NullInputLeavesEmptyStore) {
-    EXPECT_FALSE(controller.setItemStoreTexture(nullptr));
-    EXPECT_EQ("The texture info cannot be null", controller.getLastError());
-    EXPECT_EQ(0, controller.getItemStore().getTextureContainer().getCount());
-}
-
-TEST_F(MainControllerWithTexture, setItemStoreTexture_NullInputPreservesExistingTexture) {
-    EXPECT_FALSE(controller.setItemStoreTexture(nullptr));
-    EXPECT_EQ("The texture info cannot be null", controller.getLastError());
-    expectOriginalTexture();
-}
-
-TEST_F(MainControllerLoadedGameData, setItemStoreTexture_InvalidInputLeavesEmptyStore) {
-    auto invalid = std::make_unique<commoneditor::ui::TextureDTO>(
-        commoneditor::ui::TextureDTO{"ItemsTile", "items.png", 0, 256, 32, 16});
-    EXPECT_FALSE(controller.setItemStoreTexture(std::move(invalid)));
-    EXPECT_EQ("Unable to add the texture to the item store", controller.getLastError());
-    EXPECT_EQ(0, controller.getItemStore().getTextureContainer().getCount());
-}
-
-TEST_F(MainControllerWithTexture, setItemStoreTexture_InvalidReplacementPreservesExistingTexture) {
-    auto invalid = std::make_unique<commoneditor::ui::TextureDTO>(
-        commoneditor::ui::TextureDTO{"ItemsTile", "replacement.png", 512, 256, 0, 16});
-    EXPECT_FALSE(controller.setItemStoreTexture(std::move(invalid)));
-    EXPECT_EQ("Unable to replace the texture in the item store", controller.getLastError());
-    expectOriginalTexture();
-}
-
-TEST_F(MainControllerWithTexture, setItemStoreTexture_DuplicateNamePreservesBothTextures) {
-    ASSERT_TRUE(controller.getItemStoreForEdition()->getTextureContainerForEdition().addTexture(
-        TextureInfo{"OtherTile", "other.png", 64, 32, 8, 4}));
-    auto duplicate = std::make_unique<commoneditor::ui::TextureDTO>(
-        commoneditor::ui::TextureDTO{"OtherTile", "replacement.png", 128, 64, 16, 8});
-    EXPECT_FALSE(controller.setItemStoreTexture(std::move(duplicate)));
-    EXPECT_EQ("Unable to replace the texture in the item store", controller.getLastError());
-    const auto &container = controller.getItemStore().getTextureContainer();
-    ASSERT_EQ(2, container.getCount());
-    const auto original = container.getTextureByName("ItemsTile");
-    ASSERT_TRUE(original.has_value());
-    EXPECT_EQ("items.png", original->get().getFilename());
-    const auto other = container.getTextureByName("OtherTile");
-    ASSERT_TRUE(other.has_value());
-    EXPECT_EQ("other.png", other->get().getFilename());
-    EXPECT_EQ(64, other->get().getWidth());
 }
 
 TEST_F(MainControllerLoadedGameData, StatsListIncludesVitalityStrengthAndDuration) {

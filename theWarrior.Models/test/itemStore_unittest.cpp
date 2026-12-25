@@ -82,6 +82,28 @@ TEST_F(ItemStoreWithTwoItems, isItemExists_ExistingItem2_ReturnTrue)
     ASSERT_TRUE(itemStore.isItemExists("shd002"));
 }
 
+TEST_F(DefaultConstructedItemStore, isTextureUsed_WithNoItems_ReturnFalse)
+{
+    EXPECT_FALSE(itemStore.isTextureUsed("tex1"));
+}
+
+TEST_F(ItemStoreWithTwoItems, isTextureUsed_WithRegisteredButUnreferencedTexture_ReturnFalse)
+{
+    ASSERT_TRUE(itemStore.getTextureContainerForEdition().addTexture(
+        {"tex2", "tex2.png", 128, 128, 16, 16}));
+
+    EXPECT_FALSE(itemStore.isTextureUsed("tex2"));
+}
+
+TEST_F(ItemStoreWithTwoItems, isTextureUsed_ReturnsTrueUntilLastReferenceIsRemoved)
+{
+    EXPECT_TRUE(itemStore.isTextureUsed("tex1"));
+    ASSERT_TRUE(itemStore.removeItem("shd001"));
+    EXPECT_TRUE(itemStore.isTextureUsed("tex1"));
+    ASSERT_TRUE(itemStore.removeItem("shd002"));
+    EXPECT_FALSE(itemStore.isTextureUsed("tex1"));
+}
+
 TEST_F(DefaultConstructedItemStore, addItem_NonExistingItem_ReturnTrue)
 {
     ASSERT_TRUE(itemStore.addItem(std::make_shared<Item>(ItemCreationInfo { "shd001", "Wooden Shield", "tex1", 1})));

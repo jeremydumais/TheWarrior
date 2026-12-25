@@ -1,16 +1,22 @@
 #include <gtest/gtest.h>
+#include "itemStore.hpp"
 #include "manageTexturesController.hpp"
-#include "textureContainer.hpp"
 #include "textureDTO.hpp"
 
 using commoneditor::ui::TextureDTO;
 using commoneditor::ui::ManageTextureController;
-using thewarrior::models::TextureContainer;
+using thewarrior::models::Item;
+using thewarrior::models::ItemCreationInfo;
+using thewarrior::models::ItemStore;
 
 class MapTextureControllerWith2Textures : public ::testing::Test {
+ protected:
+    ItemStore itemStore;
+
  public:
     MapTextureControllerWith2Textures()
-        : controller(textureContainer) {
+        : controller(itemStore) {
+            auto &textureContainer = itemStore.getTextureContainerForEdition();
             textureContainer.addTexture({
                     "tex1", "tex1.png",
                     256, 128,
@@ -23,9 +29,6 @@ class MapTextureControllerWith2Textures : public ::testing::Test {
                     });
         }
     ManageTextureController controller;
-
- private:
-        TextureContainer textureContainer;
 };
 
 TEST_F(MapTextureControllerWith2Textures, getTextures_Return2Textures) {
@@ -98,4 +101,22 @@ TEST_F(MapTextureControllerWith2Textures, replaceTexture_WithNewValidTexture_Ret
     ASSERT_EQ(256, actual->height);
     ASSERT_EQ(16, actual->tileWidth);
     ASSERT_EQ(32, actual->tileHeight);
+}
+
+TEST_F(MapTextureControllerWith2Textures, removeTexture_ReferencedByItem_ReturnFalse) {
+    ASSERT_TRUE(itemStore.addItem(std::make_shared<Item>(
+        ItemCreationInfo{"itm001", "Item 1", "tex1", 0, ""})));
+
+    EXPECT_FALSE(controller.removeTexture("tex1"));
+    EXPECT_EQ("The texture is used by an item.", controller.getLastError());
+    EXPECT_NE(nullptr, controller.getTextureByName("tex1"));
+}
+
+TEST_F(MapTextureControllerWith2Textures, removeTexture_OnlyOtherTextureReferenced_ReturnTrue) {
+    ASSERT_TRUE(itemStore.addItem(std::make_shared<Item>(
+        ItemCreationInfo{"itm001", "Item 1", "tex1", 0, ""})));
+
+    EXPECT_TRUE(controller.removeTexture("tex2"));
+    EXPECT_EQ(nullptr, controller.getTextureByName("tex2"));
+    EXPECT_NE(nullptr, controller.getTextureByName("tex1"));
 }
