@@ -42,9 +42,7 @@ MainForm::MainForm(QWidget *parent, const std::string &resourcesPath, const std:
     ui(Ui::MainForm()),
     m_functionAfterShownCalled(false),
     m_userConfigFolder(configFolder),
-    m_executablePath(""),
-    m_resourcesPath(resourcesPath),
-    m_controller(MainController()) {
+    m_resourcesPath(resourcesPath) {
     ui.setupUi(this);
 
     // Check if the user configuration folder exist
@@ -250,7 +248,7 @@ void MainForm::closeEvent(QCloseEvent *event) {
 
 void MainForm::refreshCategoriesTable() {
     // Get the selected category
-    std::string selectedCategory = "";
+    std::string selectedCategory;
     auto currentCategoryItems = ui.tableWidgetItemCategories->selectedItems();
     if (currentCategoryItems.length() == 1) {
         selectedCategory = currentCategoryItems[0]->text().toStdString();
@@ -260,7 +258,7 @@ void MainForm::refreshCategoriesTable() {
     int index = 0;
     for (const std::string &category : m_controller.getItemCategories()) {
         ui.tableWidgetItemCategories->insertRow(index);
-        auto categoryRow = new QTableWidgetItem(category.c_str());
+        auto *categoryRow = new QTableWidgetItem(category.c_str());
         categoryRow->setIcon(getCategoryIcon(category));
         auto font = categoryRow->font();
         font.setPointSize(16);
@@ -292,8 +290,8 @@ void MainForm::refreshItemsTable() {
         int index = 0;
         for (const auto &item : itemsToDisplay) {
             ui.tableWidgetItems->insertRow(index);
-            auto idItem = new QTableWidgetItem(item.id.c_str());
-            if (itemIdsWithIcon.find(item.id) != itemIdsWithIcon.end()) {
+            auto *idItem = new QTableWidgetItem(item.id.c_str());
+            if (itemIdsWithIcon.contains(item.id)) {
                 idItem->setIcon(itemIdsWithIcon[item.id]);
             }
             ui.tableWidgetItems->setItem(index, 0, idItem);
@@ -326,7 +324,7 @@ void MainForm::refreshItemsTable() {
     ui.tableWidgetItems->setSortingEnabled(sortingEnabled);
 }
 
-QIcon MainForm::getCategoryIcon(const std::string &categoryName) const {
+QIcon MainForm::getCategoryIcon(const std::string &categoryName) {
     if (categoryName == "Weapon") {
         return QIcon(":/sword.png");
     } 
@@ -398,7 +396,7 @@ void MainForm::onTableWidgetItemCategoriesSelectionChanged() {
 }
 
 void MainForm::onTableWidgetItemsDoubleClicked(QTableWidgetItem *item) {
-    if (item) {
+    if (item != nullptr) {
         onPushButtonEditItemClick();
     }
 }
@@ -426,8 +424,7 @@ void MainForm::onPushButtonEditItemClick() {
     if (auto itemId = getSelectedItemId(); itemId.has_value()) {
         auto itemType = m_controller.getItemTypeFromItemId(itemId.value());
         if (itemType.has_value()) {
-            std::unique_ptr<QDialog> dialog = getItemTypeForm(itemType.value(),
-                    itemId.value());
+            std::unique_ptr<QDialog> dialog = getItemTypeForm(itemType.value(), itemId.value());
             if (dialog != nullptr && dialog->exec() == QDialog::Accepted) {
                 refreshWindowTitle();
                 refreshCategoriesTable();
@@ -465,7 +462,7 @@ std::optional<std::string> MainForm::getSelectedItemId() const {
     return std::nullopt;
 }
 
-std::unique_ptr<QDialog> MainForm::getItemTypeForm(ItemType itemType, std::optional<std::string> itemIdToEdit) {
+std::unique_ptr<QDialog> MainForm::getItemTypeForm(ItemType itemType, const std::optional<std::string> &itemIdToEdit) {
     std::unique_ptr<QDialog> dialog = nullptr;
     switch (itemType) {
         case ItemType::Item:

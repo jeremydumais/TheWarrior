@@ -25,6 +25,8 @@ EditArmorItemForm::EditArmorItemForm(QWidget *parent,
         if (!loadExistingItemToForm()) {
             QTimer::singleShot(0, this, SLOT(close()));
         }
+        ui.lineEditId->setEnabled(false);
+        ui.comboBoxSlotInBodyPart->setEnabled(false);
     }
 }
 

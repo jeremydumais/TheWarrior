@@ -42,7 +42,7 @@ Q_OBJECT
     bool saveGameData();
     void refreshCategoriesTable();
     void refreshItemsTable();
-    QIcon getCategoryIcon(const std::string &categoryName) const;
+    static QIcon getCategoryIcon(const std::string &categoryName);
     void action_ManageTextures_Click();
     const std::string &getExecutablePath();
     const std::string &getResourcesPath();
@@ -55,7 +55,8 @@ Q_OBJECT
     void onPushButtonEditItemClick();
     void onPushButtonDeleteItemClick();
     std::optional<std::string> getSelectedItemId() const;
-    std::unique_ptr<QDialog> getItemTypeForm(thewarrior::models::ItemType itemType, std::optional<std::string> itemIdToEdit);
+    std::unique_ptr<QDialog> getItemTypeForm(thewarrior::models::ItemType itemType, 
+                                             const std::optional<std::string> &itemIdToEdit);
 };
 
 #endif  // GAMEDATAEDITOR_SRC_MAINFORM_HPP_
