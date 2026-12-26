@@ -39,7 +39,7 @@ PlayerStats Player::getStats() const {
         .defense = static_cast<float>(m_agility),
         .health = m_health,
         .maxHealth = m_maxHealth,
-        .experience = m_experience
+        .experience = m_experience,
     };
     // Add equipment stats
     if (m_equipment.getMainHand().has_value()) {

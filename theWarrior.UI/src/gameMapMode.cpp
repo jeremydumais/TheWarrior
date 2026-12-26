@@ -101,8 +101,10 @@ bool GameMapMode::initialize(
     m_map = std::make_shared<GameMap>(1, 1);
     m_glPlayer = std::make_shared<GLPlayer>(gameState.getPlayer());
     m_glPlayer->initialize(resourcesPath, worldState);
-    m_glPlayer->m_playerMoveCompleted.connect(
-        boost::bind(&GameMapMode::onPlayerMoveCompleted, this));
+    m_glPlayer->m_playerMoveCompleted.connect(boost::bind(&GameMapMode::onPlayerMoveCompleted, this));
+    // Recalculate the equipment stats of the player in case game data has been adjusted
+    // Resolve carried and equipped IDs from compatible saves against current definitions.
+    m_glPlayer->getEquipment().refreshStats(*m_controller.getItemStore());
     m_glFormService->initialize(m_shaderProgram, textService);
     m_glBattleWindow.initialize(resourcesPath, m_glPlayer, textService,
                                 m_controller.getMonsterStore(),
@@ -750,10 +752,10 @@ void GameMapMode::processAction(MapTileTriggerAction action,
     case MapTileTriggerAction::OpenChest: {
         // Convert the properties to an OpenChestActionProperties object
         auto props = OpenChestActionPropertiesConverter::fromMap(properties);
+        bool chestConsumed = true;
         // Check if the item has already been taken
         auto tileIndex = m_map->getTileIndexFromCoord(tilePosition);
-        if (!m_controller.isTileActionAlreadyProcessed(
-                m_controller.getCurrentMapName(), tileIndex)) {
+        if (!m_controller.isTileActionAlreadyProcessed(m_controller.getCurrentMapName(), tileIndex)) {
             if (props.getContentType() == ChestContentType::Item) {
                 const auto &itemIdInside = props.getItemId();
                 // Find the item in the item store
@@ -761,15 +763,22 @@ void GameMapMode::processAction(MapTileTriggerAction action,
                 if (m_elementFoundSound != nullptr) {
                     Mix_PlayChannel(-1, m_elementFoundSound.get(), 0);
                 }
-                m_controller.addItemToInventory(
-                    dynamic_cast<Player *>(m_glPlayer.get()), itemIdInside);
-                // Display the item on the screen
-                auto msg = std::make_unique<ItemFoundMessageDTO>();
-                msg->message = fmt::format("You found a {0}!", item.name);
-                msg->maxDurationInMilliseconds = 2000;
-                msg->itemId = item.id;
-                msg->textureName = item.textureName;
-                m_controller.addMessageToPipeline(std::move(msg));
+                if (m_controller.addItemToInventory(dynamic_cast<Player *>(m_glPlayer.get()), itemIdInside)) {
+                    auto msg = std::make_unique<ItemFoundMessageDTO>();
+                    msg->message = fmt::format("You found a {0}!", item.name);
+                    msg->maxDurationInMilliseconds = 2000;
+                    msg->itemId = item.id;
+                    msg->textureName = item.textureName;
+                    m_controller.addMessageToPipeline(std::move(msg));
+                } else {
+                    auto msg = std::make_unique<ItemFoundMessageDTO>();
+                    msg->message = fmt::format("You found a {0}, but your inventory is full!", item.name);
+                    msg->maxDurationInMilliseconds = 2000;
+                    msg->itemId = item.id;
+                    msg->textureName = item.textureName;
+                    m_controller.addMessageToPipeline(std::move(msg));
+                    chestConsumed = false;
+                }
             } else if (props.getContentType() == ChestContentType::Gold) {
                 if (m_elementFoundSound != nullptr) {
                     Mix_PlayChannel(-1, m_elementFoundSound.get(), 0);
@@ -786,11 +795,12 @@ void GameMapMode::processAction(MapTileTriggerAction action,
                 msg->maxDurationInMilliseconds = 2000;
                 m_controller.addMessageToPipeline(std::move(msg));
             }
-            m_controller.addTileActionProcessed(m_controller.getCurrentMapName(), tileIndex);
+            if (chestConsumed) {
+                m_controller.addTileActionProcessed(m_controller.getCurrentMapName(), tileIndex);
+            }
         }
-        if (tile != nullptr) {
-            tile->setObjectTextureIndex(
-                stoi(properties.at("objectTextureIndexOpenedChest")));
+        if (tile != nullptr && chestConsumed) {
+            tile->setObjectTextureIndex(stoi(properties.at("objectTextureIndexOpenedChest")));
             // Update the GLTile
             auto iter = find_if(m_glTiles.begin(), m_glTiles.end(),
                                 [&tilePosition](GLTile &glTile) {
@@ -1220,12 +1230,11 @@ void GameMapMode::loadMapTextures() {
 }
 
 bool GameMapMode::loadStores() {
-    if (!m_controller.loadItemStore(fmt::format(
-            "{0}/items/itemstore.itm", m_controller.getResourcesPath()))) {
-        std::cerr << "Unable to load the item store : "
-                  << m_controller.getLastError() << "\n";
+    if (!m_controller.loadGameData(fmt::format("{0}/gamedata/gameData.gdt", m_controller.getResourcesPath()))) {
+        std::cerr << "Unable to load game data : " << m_controller.getLastError() << "\n";
         return false;
     }
+
     if (!m_controller.loadMonsterStore(
             fmt::format("{0}/monsters/monsterstore.mon",
                         m_controller.getResourcesPath()))) {

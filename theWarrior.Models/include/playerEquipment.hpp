@@ -12,6 +12,8 @@
 
 namespace thewarrior::models {
 
+class ItemStore;
+
 typedef boost::optional<boost::variant<WeaponItem, ArmorItem>> VariantEquipment;
 
 enum class SecondaryHandType {
@@ -45,6 +47,7 @@ class PlayerEquipment {
     void setLowerBody(boost::optional<ArmorItem> armor);
     void setHands(boost::optional<ArmorItem> armor);
     void setFeet(boost::optional<ArmorItem> armor);
+    void refreshStats(const ItemStore &itemStore);
 
  private:
     friend class boost::serialization::access;

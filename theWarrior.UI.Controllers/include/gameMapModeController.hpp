@@ -5,6 +5,7 @@
 #include <set>
 #include <string>
 #include <boost/signals2.hpp>
+#include "gameData.hpp"
 #include "itemDTO.hpp"
 #include "itemStore.hpp"
 #include "messageDTO.hpp"
@@ -26,6 +27,7 @@ class GameMapModeController {
     const std::string &getResourcesPath() const;
     const std::string &getCurrentMapName() const;
     const std::string &getLastError() const;
+    std::shared_ptr<thewarrior::models::GameData> getGameData();
     std::shared_ptr<thewarrior::models::ItemStore> getItemStore();
     std::shared_ptr<thewarrior::models::MonsterStore> getMonsterStore();
     std::shared_ptr<thewarrior::models::WorldState> getWorldState();
@@ -51,7 +53,7 @@ class GameMapModeController {
     bool currentNPCDialogueMessageHasNextPage() const;
     void advanceCurrentNPCDialogueMessagePage();
     void addTileActionProcessed(const std::string &mapName, int tileIndex);
-    bool loadItemStore(const std::string &filePath);
+    bool loadGameData(const std::string &filePath);
     bool loadMonsterStore(const std::string &filePath);
     bool saveGameState(thewarrior::models::Player &player);
     void completeStory(const thewarrior::models::StoryId &storyId);
@@ -62,7 +64,8 @@ class GameMapModeController {
     std::string m_resourcesPath;
     std::shared_ptr<thewarrior::models::WorldState> m_worldState = nullptr;
     std::set<thewarrior::models::StoryId> m_completedStoryIds;
-    std::shared_ptr<thewarrior::models::ItemStore> m_itemStore;
+    std::shared_ptr<thewarrior::models::GameData> m_gameData;
+    std::shared_ptr<thewarrior::models::ItemStore> m_itemStore;  // To keep compatibility with the initial ItemStore (prior to GameData)
     std::shared_ptr<thewarrior::models::MonsterStore> m_monsterStore;
     std::shared_ptr<thewarrior::ui::models::MessagePipeline> m_messagePipeline;
     static constexpr size_t NPCDialogueLinesPerPage = 3;

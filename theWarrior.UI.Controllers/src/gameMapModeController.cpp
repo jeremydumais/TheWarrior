@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include "gameDataStorage.hpp"
 #include "gameMapModeController.hpp"
 #include "gameState.hpp"
 #include "gameStateMetadata.hpp"
@@ -32,10 +33,10 @@ namespace fs = std::filesystem;
 namespace thewarrior::ui::controllers {
 
 GameMapModeController::GameMapModeController()
-    : m_itemStore(std::make_shared<ItemStore>()),
+    : m_gameData(std::make_shared<GameData>()),
+    m_itemStore(std::make_shared<ItemStore>()),
     m_monsterStore(std::make_shared<MonsterStore>()),
-    m_messagePipeline(std::make_shared<MessagePipeline>()) {
-}
+    m_messagePipeline(std::make_shared<MessagePipeline>()) {}
 
 void GameMapModeController::initialize(const std::string &resourcesPath,
                                        std::shared_ptr<thewarrior::models::WorldState> worldState,
@@ -55,6 +56,10 @@ const std::string &GameMapModeController::getCurrentMapName() const {
 
 const std::string &GameMapModeController::getLastError() const {
     return m_lastError;
+}
+
+std::shared_ptr<GameData> GameMapModeController::getGameData() {
+    return m_gameData;
 }
 
 std::shared_ptr<ItemStore> GameMapModeController::getItemStore() {
@@ -280,10 +285,12 @@ void GameMapModeController::addTileActionProcessed(const std::string &mapName, i
     m_worldState->addTileActionProcessed(mapName, tileIndex);
 }
 
-bool GameMapModeController::loadItemStore(const std::string &filePath) {
-    storage::ItemStoreStorage storage;
+bool GameMapModeController::loadGameData(const std::string &filePath) {
+    GameDataStorage storage;
+    m_gameData = std::make_shared<GameData>();
     try {
-        storage.loadItemStore(filePath, m_itemStore);
+        storage.loadGameData(filePath, m_gameData);
+        m_itemStore = std::make_shared<ItemStore>(m_gameData->getItemStore());
         return true;
     }
     catch(const std::exception &err) {

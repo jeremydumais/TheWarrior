@@ -1,4 +1,5 @@
 #include "playerEquipment.hpp"
+#include "itemStore.hpp"
 #include <fmt/format.h>
 #include <stdexcept>
 
@@ -128,6 +129,38 @@ void PlayerEquipment::setFeet(boost::optional<ArmorItem> armor)
 {
     validateFeet(armor);
     m_feet = armor;
+}
+
+void PlayerEquipment::refreshStats(const ItemStore &itemStore)
+{
+    const auto refreshWeapon = [&itemStore](WeaponItem &weapon) {
+        const auto item = itemStore.findItem(weapon.getId());
+        if (const auto *definition = dynamic_cast<const WeaponItem *>(item.get())) {
+            weapon.setAttackGain(definition->getAttackGain());
+        }
+    };
+    const auto refreshArmor = [&itemStore](ArmorItem &armor) {
+        const auto item = itemStore.findItem(armor.getId());
+        if (const auto *definition = dynamic_cast<const ArmorItem *>(item.get())) {
+            armor.setDefenseGain(definition->getDefenseGain());
+        }
+    };
+
+    if (m_mainHand) {
+        refreshWeapon(*m_mainHand);
+    }
+    if (m_secondaryHand) {
+        if (auto *weapon = boost::get<WeaponItem>(&*m_secondaryHand)) {
+            refreshWeapon(*weapon);
+        } else if (auto *armor = boost::get<ArmorItem>(&*m_secondaryHand)) {
+            refreshArmor(*armor);
+        }
+    }
+    for (auto *slot : {&m_head, &m_upperBody, &m_lowerBody, &m_hands, &m_feet}) {
+        if (*slot) {
+            refreshArmor(**slot);
+        }
+    }
 }
 
 SecondaryHandType getVariantEquipmentType(VariantEquipment variantEquipment)

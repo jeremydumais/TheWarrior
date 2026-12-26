@@ -1,5 +1,7 @@
 #include "playerEquipment.hpp"
+#include "itemStore.hpp"
 #include <gtest/gtest.h>
+#include <memory>
 
 using namespace thewarrior::models;
 
@@ -55,6 +57,96 @@ TEST_F(PlayerEquipmentSample1, Constructor_ReturnPlayerEquipmentSample)
     ASSERT_EQ(getArmorSample4(), playerEquipment.getLowerBody().get());
     ASSERT_EQ(getArmorSample5(), playerEquipment.getHands().get());
     ASSERT_EQ(getArmorSample6(), playerEquipment.getFeet().get());
+}
+
+TEST_F(PlayerEquipmentSample1, refreshStats_UpdatesBonusesInEveryOccupiedSlot)
+{
+    ItemStore itemStore;
+    auto sword = std::make_shared<WeaponItem>(getWeaponSample1());
+    sword->setAttackGain(8.0F);
+    sword->setName("Renamed sword");
+    sword->setSlotInBodyPart(WeaponBodyPart::SecondaryHand);
+    ASSERT_TRUE(itemStore.addItem(sword));
+
+    const auto addArmorDefinition = [&itemStore](ArmorItem armor, float defenseGain) {
+        armor.setDefenseGain(defenseGain);
+        return itemStore.addItem(std::make_shared<ArmorItem>(armor));
+    };
+    ASSERT_TRUE(addArmorDefinition(getArmorSample1(), 9.0F));
+    ASSERT_TRUE(addArmorDefinition(getArmorSample2(), 4.0F));
+    ASSERT_TRUE(addArmorDefinition(getArmorSample3(), 5.0F));
+    ASSERT_TRUE(addArmorDefinition(getArmorSample4(), 6.0F));
+    ASSERT_TRUE(addArmorDefinition(getArmorSample5(), 7.0F));
+    ASSERT_TRUE(addArmorDefinition(getArmorSample6(), 0.0F));
+
+    playerEquipment.refreshStats(itemStore);
+
+    const auto &equippedSword = playerEquipment.getMainHand().value();
+    EXPECT_FLOAT_EQ(8.0F, equippedSword.getAttackGain());
+    EXPECT_EQ("Sword1", equippedSword.getName());
+    EXPECT_EQ(WeaponBodyPart::MainHand, equippedSword.getSlotInBodyPart());
+    const auto &equippedShield = boost::get<ArmorItem>(playerEquipment.getSecondaryHand().value());
+    EXPECT_FLOAT_EQ(9.0F, equippedShield.getDefenseGain());
+    EXPECT_FLOAT_EQ(4.0F, playerEquipment.getHead().value().getDefenseGain());
+    EXPECT_FLOAT_EQ(5.0F, playerEquipment.getUpperBody().value().getDefenseGain());
+    EXPECT_FLOAT_EQ(6.0F, playerEquipment.getLowerBody().value().getDefenseGain());
+    EXPECT_FLOAT_EQ(7.0F, playerEquipment.getHands().value().getDefenseGain());
+    EXPECT_FLOAT_EQ(0.0F, playerEquipment.getFeet().value().getDefenseGain());
+}
+
+TEST(PlayerEquipment_RefreshStats, UpdatesSecondaryHandWeaponAttack)
+{
+    auto weapon = getWeaponSample1();
+    weapon.setSlotInBodyPart(WeaponBodyPart::SecondaryHand);
+    PlayerEquipment playerEquipment;
+    playerEquipment.setSecondaryHand(VariantEquipment(weapon));
+
+    ItemStore itemStore;
+    weapon.setAttackGain(2.0F);
+    ASSERT_TRUE(itemStore.addItem(std::make_shared<WeaponItem>(weapon)));
+
+    playerEquipment.refreshStats(itemStore);
+
+    const auto &equippedWeapon = boost::get<WeaponItem>(playerEquipment.getSecondaryHand().value());
+    EXPECT_FLOAT_EQ(2.0F, equippedWeapon.getAttackGain());
+}
+
+TEST_F(PlayerEquipmentSample1, refreshStats_KeepsBonusesForMissingOrMismatchedDefinitions)
+{
+    ItemStore itemStore;
+    auto armor = std::make_shared<ArmorItem>(getArmorSample1());
+    armor->setId(getWeaponSample1().getId());
+    ASSERT_TRUE(itemStore.addItem(armor));
+    auto weapon = std::make_shared<WeaponItem>(getWeaponSample1());
+    weapon->setId(getArmorSample2().getId());
+    ASSERT_TRUE(itemStore.addItem(weapon));
+
+    playerEquipment.refreshStats(itemStore);
+
+    EXPECT_FLOAT_EQ(getWeaponSample1().getAttackGain(),
+                    playerEquipment.getMainHand().value().getAttackGain());
+    EXPECT_FLOAT_EQ(getArmorSample2().getDefenseGain(),
+                    playerEquipment.getHead().value().getDefenseGain());
+    EXPECT_FLOAT_EQ(getArmorSample6().getDefenseGain(),
+                    playerEquipment.getFeet().value().getDefenseGain());
+}
+
+TEST(PlayerEquipment_RefreshStats, KeepsEmptySlotsEmpty)
+{
+    PlayerEquipment playerEquipment;
+    ItemStore itemStore;
+    ASSERT_TRUE(itemStore.addItem(std::make_shared<WeaponItem>(getWeaponSample1())));
+    ASSERT_TRUE(itemStore.addItem(std::make_shared<ArmorItem>(getArmorSample2())));
+
+    playerEquipment.refreshStats(itemStore);
+
+    EXPECT_FALSE(playerEquipment.getMainHand().has_value());
+    EXPECT_FALSE(playerEquipment.getSecondaryHand().has_value());
+    EXPECT_FALSE(playerEquipment.getHead().has_value());
+    EXPECT_FALSE(playerEquipment.getUpperBody().has_value());
+    EXPECT_FALSE(playerEquipment.getLowerBody().has_value());
+    EXPECT_FALSE(playerEquipment.getHands().has_value());
+    EXPECT_FALSE(playerEquipment.getFeet().has_value());
 }
 
 TEST(PlayerEquipment_Constructor, WithSecondaryWeaponInMainHand_ThrowInvalidArgument)

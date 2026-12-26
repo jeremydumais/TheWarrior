@@ -214,8 +214,7 @@ void MainController::setResourcesPath(const std::string &resourcesPath) {
 }
 
 bool MainController::loadOrCreateGameData() {
-    m_gameDataFilePath =
-        fmt::format("{}/gamedata/gameData.gdt", m_resourcesPath);
+    m_gameDataFilePath = fmt::format("{}/gamedata/gameData.gdt", m_resourcesPath);
     try {
         const std::filesystem::path gameDataPath(m_gameDataFilePath);
         if (!std::filesystem::exists(gameDataPath)) {
