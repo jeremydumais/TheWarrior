@@ -21,6 +21,7 @@ constexpr int DefenseIcon = 2;
 constexpr int ScrollDownIcon = 3;
 constexpr int ScrollUpIcon = 4;
 constexpr int RightArrowIcon = 5;
+constexpr int UnknownItemIcon = 6;
 
 std::string formatStatValue(float value, bool showPositiveSign = false) {
     auto formatted = showPositiveSign

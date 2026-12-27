@@ -45,7 +45,7 @@ class GLMerchantShop : public GLPopupWindow {
     GLPurchaseConfirmationDialog m_confirmationDialog;
     GLTexture m_shopIconsGLTexture = {
         thewarrior::models::Texture(thewarrior::models::TextureInfo {
-            "weaponArmorShop", "weaponArmorShop.png", 192, 32, 32, 32}), 0};
+            "weaponArmorShop", "weaponArmorShop.png", 224, 32, 32, 32}), 0};
     bool m_confirmationDisplayed = false;
     Uint64 m_lastMoveTicks = 0;
 

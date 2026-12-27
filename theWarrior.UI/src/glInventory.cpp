@@ -107,22 +107,33 @@ void GLInventory::generateGLInventory() {
     // Inventory objects
     for (const auto &itemMap : m_inventory->getItemsWithIndex()) {
         const auto rowAndCol = getRowAndColFromInventoryIndex(itemMap.first);
+        // Assume that the object is unknown from the item store first
+        const Texture *texture = &m_inventoryIconsGLTexture.texture;
+        int textureId = 0;
+        unsigned int textureGLId = m_inventoryIconsGLTexture.glTextureId;
+        // -----------------------------------------------------------
+        auto textureFromItemStore = m_itemStore->getTextureContainer().getTextureByName(itemMap.second->getTextureName());
+        if (textureFromItemStore.has_value() && m_texturesGLItemStore->contains(itemMap.second->getTextureName())) {
+            texture = &textureFromItemStore.value().get();
+            textureId = itemMap.second->getTextureIndex();
+            textureGLId = m_texturesGLItemStore->at(itemMap.second->getTextureName());
+        }
         generateQuad(m_glObjects,
-                     { 365.0F + (rowAndCol.x() * SLOTSIZE) + (rowAndCol.x() * SPACING),
-                         100.0F + (rowAndCol.y() * SLOTSIZE) + (rowAndCol.y() * SPACING) },
-                     { ITEMSIZE, ITEMSIZE },
-                     &m_itemStore->getTextureContainer().getTextureByName(itemMap.second->getTextureName()).value().get(),
-                     itemMap.second->getTextureIndex(),
-                     m_texturesGLItemStore->at(itemMap.second->getTextureName()));
+                    { 365.0F + (rowAndCol.x() * SLOTSIZE) + (rowAndCol.x() * SPACING),
+                        100.0F + (rowAndCol.y() * SLOTSIZE) + (rowAndCol.y() * SPACING) },
+                    { ITEMSIZE, ITEMSIZE },
+                    texture,
+                    textureId,
+                    textureGLId);
         m_glObjects.back().grayedOut = m_battleMode && !canUseInBattle(*itemMap.second);
     }
 
     const auto stats = m_glPlayer->getStats();
-    generateQuad(m_glObjects, {660.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 0, m_inventoryIconsGLTexture.glTextureId);
+    generateQuad(m_glObjects, {660.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 1, m_inventoryIconsGLTexture.glTextureId);
     addTextObject({fmt::format("{0}/{1}", stats.health, stats.maxHealth), {700.0F, 36.0F}, 0.3F});
-    generateQuad(m_glObjects, {800.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 1, m_inventoryIconsGLTexture.glTextureId);
+    generateQuad(m_glObjects, {800.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 2, m_inventoryIconsGLTexture.glTextureId);
     addTextObject({fmt::format("{0}", stats.attack), {840.0F, 36.0F}, 0.3F});
-    generateQuad(m_glObjects, {900.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 2, m_inventoryIconsGLTexture.glTextureId);
+    generateQuad(m_glObjects, {900.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 3, m_inventoryIconsGLTexture.glTextureId);
     addTextObject({fmt::format("{0}", stats.defense), {940.0F, 36.0F}, 0.3F});
     generateDetailsInfo();
     if (m_inputMode == InventoryInputMode::StatsItemPopup ||
@@ -165,16 +176,25 @@ void GLInventory::generateDetailsInfo() {
     auto item = m_inventory->getItem(m_inventoryCursorPosition);
     if (item != nullptr) {
         // Display icon
-        auto iconTexture = &m_itemStore->getTextureContainer().getTextureByName(item->getTextureName()).value().get();
-        m_glDetailsIconTextureId = m_texturesGLItemStore->at(item->getTextureName());
+        // Assume that the object is unknown from the item store first
+        const Texture *texture = &m_inventoryIconsGLTexture.texture;
+        int textureId = 0;
+        unsigned int textureGLId = m_inventoryIconsGLTexture.glTextureId;
+        // -----------------------------------------------------------
+        auto textureFromItemStore = m_itemStore->getTextureContainer().getTextureByName(item->getTextureName());
+        if (textureFromItemStore.has_value() && m_texturesGLItemStore->contains(item->getTextureName())) {
+            texture = &textureFromItemStore.value().get();
+            textureId = item->getTextureIndex();
+            textureGLId = m_texturesGLItemStore->at(item->getTextureName());
+        }
         Point<float> iconPosition(m_detailsBoxPosition.x() + (DETAILSBOXSIZE.width() / 2.0F) - (SLOTSIZE / 2.0F),
                                   m_detailsBoxPosition.y() + 60.0F);
         generateQuad(m_glObjects,
                      iconPosition,
                      {SLOTSIZE, SLOTSIZE},
-                     iconTexture,
-                     item->getTextureIndex(),
-                     m_texturesGLItemStore->at(item->getTextureName()));
+                     texture,
+                     textureId,
+                     textureGLId);
         m_glObjects.back().grayedOut = m_battleMode && !canUseInBattle(*item);
         generateDetailLabelXCentered(item->getName(), 160.0F, 0.4F);
         int index = 0;
@@ -206,7 +226,7 @@ void GLInventory::generateDetailsInfo() {
 
 void GLInventory::generateWeaponDetails(std::shared_ptr<const Item> item, float yPosition) {
     const auto *weapon = dynamic_cast<const WeaponItem*>(item.get());
-    if (weapon) {
+    if (weapon != nullptr) {
         const auto &equipment = m_glPlayer->getEquipment();
         bool showDefenseLossSection = false;
         float defenseLoss = 0.0F;
@@ -252,7 +272,7 @@ void GLInventory::generateWeaponDetails(std::shared_ptr<const Item> item, float 
 
 void GLInventory::generateArmorDetails(std::shared_ptr<const Item> item, float yPosition) {
     const auto *armor = dynamic_cast<const ArmorItem*>(item.get());
-    if (armor) {
+    if (armor != nullptr) {
         const auto &equipment = m_glPlayer->getEquipment();
         bool showAttackLossSection = false;
         float attackLoss = 0.0F;
@@ -304,10 +324,10 @@ void GLInventory::generateArmorDetails(std::shared_ptr<const Item> item, float y
 
 void GLInventory::generateStatsItemDetails(std::shared_ptr<const Item> item, float yPosition) {
     const auto *statsItem = dynamic_cast<const StatsItem *>(item.get());
-    if (statsItem && statsItem->getLimitOfOneApplied()) {
+    if (statsItem != nullptr && statsItem->getLimitOfOneApplied()) {
         generateDetailLabelXCentered("Limit of one applied.", yPosition, 0.4F, GLColor::LightGray);
     }
-    if (statsItem && statsItem->getDurationInTurn() > 0) {
+    if (statsItem != nullptr && statsItem->getDurationInTurn() > 0) {
         generateDetailLabelXCentered(fmt::format("Last {0} seconds.", statsItem->getDurationInTurn()),
                             yPosition + 25.0F,
                             0.4F, GLColor::LightGray);

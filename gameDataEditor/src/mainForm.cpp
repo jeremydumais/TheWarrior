@@ -450,10 +450,8 @@ void MainForm::onPushButtonDeleteItemClick() {
                 if (referencesResult.empty()) {
                     ErrorMessage::show("Unable to remove the item.", m_controller.getLastError());
                 } else {
-                    //TODO: Display the references result;
                     ItemDeletionReferencesResultForm referenceForm(this, referencesResult);
                     referenceForm.exec();
-
                 }
             }
             refreshWindowTitle();

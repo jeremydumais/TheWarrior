@@ -16,6 +16,7 @@ constexpr float SlotSpacing = 8.0F;
 constexpr int GoldIcon = 0;
 constexpr int AttackIcon = 1;
 constexpr int DefenseIcon = 2;
+constexpr int UnknownItemIcon = 6;
 }
 
 GLSellItems::GLSellItems() : GLPopupWindow({1080.0F, 570.0F}) {
@@ -163,12 +164,20 @@ void GLSellItems::generateGLElements() {
                      index == m_cursorPosition ? 1 : 0, m_slotsGLTexture.glTextureId);
         const auto item = m_glPlayer->getInventory()->getItem(index);
         if (item) {
-            const auto texture = m_itemStore->getTextureContainer().getTextureByName(item->getTextureName());
-            const auto textureId = m_texturesGLItemStore->find(item->getTextureName());
-            if (texture && textureId != m_texturesGLItemStore->end()) {
-                generateQuad(m_glObjects, {position.x() + 7.0F, position.y() + 7.0F}, {56.0F, 56.0F},
-                             &texture->get(), item->getTextureIndex(), textureId->second);
+            // Assume that the object is unknown from the item store first
+            const Texture *texture = &m_shopIconsGLTexture.texture;
+            int textureId = UnknownItemIcon;
+            unsigned int textureGLId = m_shopIconsGLTexture.glTextureId;
+            // -----------------------------------------------------------
+            const auto textureFromItemStore = m_itemStore->getTextureContainer().getTextureByName(item->getTextureName());
+            if (textureFromItemStore.has_value() && m_texturesGLItemStore->contains(item->getTextureName())) {
+                texture = &textureFromItemStore.value().get();
+                textureId = item->getTextureIndex();
+                textureGLId = m_texturesGLItemStore->find(item->getTextureName())->second;
             }
+            generateQuad(m_glObjects, {position.x() + 7.0F, position.y() + 7.0F}, {56.0F, 56.0F},
+                            texture, textureId, textureGLId);
+        
         }
     }
     const auto selected = m_glPlayer->getInventory()->getItem(m_cursorPosition);
@@ -176,11 +185,19 @@ void GLSellItems::generateGLElements() {
         addXCenteredTextObject({"Select an item", {0.0F, 195.0F}, 0.34F}, 865.0F, 190.0F);
         return;
     }
-    const auto texture = m_itemStore->getTextureContainer().getTextureByName(selected->getTextureName());
-    const auto textureId = m_texturesGLItemStore->find(selected->getTextureName());
-    if (texture && textureId != m_texturesGLItemStore->end()) {
-        generateQuad(m_glObjects, {108.0F, 135.0F}, {80.0F, 80.0F}, &texture->get(), selected->getTextureIndex(), textureId->second);
+    // Assume that the object is unknown from the item store first
+    const Texture *texture = &m_shopIconsGLTexture.texture;
+    int textureId = UnknownItemIcon;
+    unsigned int textureGLId = m_shopIconsGLTexture.glTextureId;
+    // -----------------------------------------------------------
+    const auto textureFromItemStore = m_itemStore->getTextureContainer().getTextureByName(selected->getTextureName());
+    if (textureFromItemStore.has_value() && m_texturesGLItemStore->contains(selected->getTextureName())) {
+        texture = &textureFromItemStore.value().get();
+        textureId = selected->getTextureIndex();
+        textureGLId = m_texturesGLItemStore->find(selected->getTextureName())->second;
     }
+    generateQuad(m_glObjects, {108.0F, 135.0F}, {80.0F, 80.0F}, texture, textureId, textureGLId);
+
     addXCenteredTextObject({selected->getName(), {0.0F, 250.0F}, 0.37F}, 15.0F, 265.0F);
     const auto wrapped = m_textService->prepareTextForDisplay({240.0F, 110.0F}, selected->getOptionalDescription(), 0.28F);
     std::size_t line = 0;

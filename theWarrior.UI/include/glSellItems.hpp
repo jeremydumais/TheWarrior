@@ -40,7 +40,7 @@ class GLSellItems : public GLPopupWindow {
     GLTexture m_slotsGLTexture = { thewarrior::models::Texture(thewarrior::models::TextureInfo {
         "emptySlot", "item_slot.png", 768, 256, 256, 256}), 0};
     GLTexture m_shopIconsGLTexture = { thewarrior::models::Texture(thewarrior::models::TextureInfo {
-        "weaponArmorShop", "weaponArmorShop.png", 192, 32, 32, 32}), 0};
+        "weaponArmorShop", "weaponArmorShop.png", 224, 32, 32, 32}), 0};
     Uint64 m_lastMoveTicks = 0;
     unsigned int getSellPrice(const thewarrior::models::Item &item) const;
     void moveCursor(int x, int y);

@@ -34,6 +34,17 @@ class GLCharacterWindow : public GLPopupWindow {
     std::shared_ptr<GLPlayer> m_glPlayer;
     std::shared_ptr<thewarrior::models::ItemStore> m_itemStore;
     const std::map<std::string, unsigned int> *m_texturesGLItemStore;
+    GLTexture m_characterWindowIconsGLTexture = {
+      .texture = thewarrior::models::Texture(thewarrior::models::TextureInfo {
+         .name =  "characterWindow", 
+         .filename = "character_window.png", 
+         .width = 32, 
+         .height = 32, 
+         .tileWidth = 32, 
+         .tileHeight = 32,
+      }), 
+      .glTextureId = 0,
+    };
     std::shared_ptr<InputDevicesState> m_inputDevicesState = nullptr;
     MenuSounds m_menuSounds;
     GLTexture m_slotsGLTexture;

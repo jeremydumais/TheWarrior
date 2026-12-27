@@ -33,7 +33,7 @@ and the constitution set the project principles and the scope of architectural a
 
 | Executable | Responsibility and content boundary | Entry directory |
 | --- | --- | --- |
-| `TheWarrior` | Runs the game, reads maps, item and monster stores, and manages independent player saves. | [theWarrior/src](../../theWarrior/src/) |
+| `TheWarrior` | Runs the game, reads maps, Game Data and the monster store, and manages independent player saves. | [theWarrior/src](../../theWarrior/src/) |
 | `MapEditor` | Authors maps with tiles, triggers, encounter zones, NPC conversations, and merchant inventories. Reads configured item and monster stores for authoring references. | [mapEditor/src](../../mapEditor/src/) |
 | `MonsterEditor` | Edits monster definitions and their texture metadata in monster stores. | [monsterEditor/src](../../monsterEditor/src/) |
 | `GameDataEditor` | Edits item definitions, prices, and texture metadata in the game-data archive. It can seed a missing archive from the standalone item store. | [gameDataEditor/src](../../gameDataEditor/src/) |
@@ -60,14 +60,14 @@ flowchart LR
     DataEditor -.->|reads when seeding| Items
     DataEditor -.->|reads and writes| GameData
     Runtime -.->|reads| Maps
-    Runtime -.->|reads| Items
+    Runtime -.->|reads| GameData
     Runtime -.->|reads| Monsters
     Runtime -.->|reads and writes| Saves
 ```
 
-The runtime loads `resources/items/itemstore.itm` from its resource tree. The Game Data Editor saves
-`resources/gamedata/gameData.gdt`. Verify which file a proposed content change must affect before
-assuming that an editor change reaches the game.
+The game loads its global item store from `resources/gamedata/gameData.gdt`, which the Game Data
+Editor writes. A load failure prevents session initialization. The Map Editor still reads its
+configured standalone item stores. [Item and save ownership](data-ownership.md#runtime-state-and-save-ownership)
 
 [Runtime content loading](../../theWarrior.UI/src/gameMapMode.cpp) · [Game-data editor controller](../../gameDataEditor.Controllers/src/mainController.cpp) · [Map editor store loading](../../mapEditor.Controllers/src/mainController.cpp) · [Monster editor store loading](../../monsterEditor.Controllers/src/mainController.cpp)
 

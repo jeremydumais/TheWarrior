@@ -66,8 +66,8 @@ Current limitations from source review.
 - The runtime selects the first trigger matching the event and ignores authored conditions.
 - Chests triggered by stepping or directional input can share a reward record and skip the opened
   appearance update. See [processed tile actions](data-ownership.md#reference-integrity) for the saved key.
-- If the inventory is full or the item ID fails to resolve, the game can mark the chest as collected
-  and show a reward message without giving the player an item.
+- If the inventory is full or the item ID fails to resolve, the item chest remains unclaimed.
+  Both failures take the inventory-full message path.
 
 [Map gameplay](../../theWarrior.UI/src/gameMapMode.cpp) · [Trigger lookup](../../theWarrior.Models/src/mapTile.cpp) · [World state tests](../../theWarrior.Models/test/worldState_unittest.cpp) · [Encounter configuration](../../resources/gameplay.json) · [Cooldown tests](../../theWarrior.UI.Models/test/encounterCooldown_unittest.cpp)
 
@@ -92,9 +92,17 @@ same continuation used on victory. Its next node can therefore run even though t
 
 The inventory holds one item per slot and has a fixed capacity. Players can move items between slots,
 swap occupied slots, or confirm dropping an item. Equipping an item uses its assigned slot. The
-secondary hand accepts a designated off-hand weapon or armor such as a shield. When the old gear can
-be found in the item store, replacing it returns it to the inventory slot used for the new gear.
-Equipment changes are made through inventory. The Character window displays equipment.
+secondary hand accepts a designated off-hand weapon or armor such as a shield. Equipment changes
+are made through inventory. The Character window displays equipment.
+
+Carried items remain usable according to their type after their definition is removed. The
+inventory, Character window, and merchant sell screen show a question mark when the item's
+texture name has no matching entry in the current item textures. A removed item can still show
+its original icon if it shares an available texture sheet.
+
+Replacing equipped gear returns the current store definition of the old gear to the selected
+inventory slot. If that definition is missing, the old gear is lost and the new gear stays in
+inventory as well as becoming equipped.
 
 | Category | Player-facing actions outside battle |
 | --- | --- |
@@ -113,10 +121,10 @@ Equipment changes are made through inventory. The Character window displays equi
   The weapons and armor shop previews attack and defense with the selected gear equipped. The stats
   item shop shows how many copies of the selected item the player carries.
 - **Selling** — When a conversation offers selling, the player selects an occupied inventory slot and
-  confirms. The current sale path accepts carried items independently of the merchant's purchase
-  list. Equipped items sit outside that selection.
-- **Pricing** — Definitions supply default buy and sell prices. A merchant inventory can override
-  either price for an item. Selling without an associated inventory uses the default sell price.
+  confirms. The sale path accepts carried items even if their ID is absent from the merchant's
+  purchase list or the runtime item store. Equipped items sit outside that selection.
+- **Pricing** — The current definition supplies the default buy price. The carried item supplies
+  the default sell price. A merchant inventory can override either price by item ID.
 
 [Purchase behavior](../../theWarrior.UI/src/glMerchantShop.cpp) · [Sale behavior](../../theWarrior.UI/src/glSellItems.cpp) · [Merchant inventory tests](../../theWarrior.Models/test/merchantInventory_unittest.cpp) · [Example authored inn](../../resources/maps/krikruVillage-Inn.map)
 

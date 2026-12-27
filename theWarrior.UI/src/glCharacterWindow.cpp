@@ -30,6 +30,7 @@ void GLCharacterWindow::initialize(const std::string &resourcePath,
     m_inputDevicesState = inputDevicesState;
     m_menuSounds.initialize(resourcePath);
     m_textureService.loadTexture(m_slotsGLTexture);
+    m_textureService.loadTexture(m_characterWindowIconsGLTexture);
 }
 
 void GLCharacterWindow::update() {
@@ -127,13 +128,24 @@ void GLCharacterWindow::addSlot(Point<float> location) {
 }
 
 void GLCharacterWindow::addItemToSlot(const Item *item, Point<float> location) {
-    auto iconTexture = &m_itemStore->getTextureContainer().getTextureByName(item->getTextureName()).value().get();
+    //TODO: v0.7 Manage the unknown item
+    // Assume that the object is unknown from the item store first
+    const Texture *texture = &m_characterWindowIconsGLTexture.texture;
+    int textureId = 0;
+    unsigned int textureGLId = m_characterWindowIconsGLTexture.glTextureId;
+    // -----------------------------------------------------------
+    auto textureFromItemStore = m_itemStore->getTextureContainer().getTextureByName(item->getTextureName());
+    if (textureFromItemStore.has_value() && m_texturesGLItemStore->contains(item->getTextureName())) {
+        texture = &textureFromItemStore.value().get();
+        textureId = item->getTextureIndex();
+        textureGLId = m_texturesGLItemStore->at(item->getTextureName());
+    }
     generateQuad(m_glObjects,
                     location,
                     {ITEMSIZE, ITEMSIZE},
-                    iconTexture,
-                    item->getTextureIndex(),
-                    m_texturesGLItemStore->at(item->getTextureName()));
+                    texture,
+                    textureId,
+                    textureGLId);
 }
 
 void GLCharacterWindow::render() {
