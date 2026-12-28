@@ -100,9 +100,10 @@ inventory, Character window, and merchant sell screen show a question mark when 
 texture name has no matching entry in the current item textures. A removed item can still show
 its original icon if it shares an available texture sheet.
 
-Replacing equipped gear returns the current store definition of the old gear to the selected
-inventory slot. If that definition is missing, the old gear is lost and the new gear stays in
-inventory as well as becoming equipped.
+Replacing equipped gear returns the old piece, with its equipped values, to the inventory slot
+that held the new piece. This works even when the inventory is full or the old piece's definition
+has been removed from Game Data. Equipping into an empty equipment slot frees the inventory slot.
+If the inventory update fails, the previous equipment stays in place.
 
 | Category | Player-facing actions outside battle |
 | --- | --- |

@@ -3,6 +3,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include "glInventory.hpp"
 #include "armorItem.hpp"
 #include "point.hpp"
@@ -18,6 +20,24 @@ const float SPACING = 10.F;
 const float SLOTSIZE = 80.0F;
 const float ITEMSIZE = 70.0F;
 const Size<float> DETAILSBOXSIZE = { 324.0F, 448.0F };
+
+namespace {
+
+template<typename EquipmentItem>
+std::shared_ptr<const Item> copyEquippedItem(const boost::optional<EquipmentItem> &item) {
+    return item ? std::make_shared<EquipmentItem>(*item) : nullptr;
+}
+
+std::shared_ptr<const Item> copyEquippedItem(const VariantEquipment &item) {
+    if (!item) {
+        return nullptr;
+    }
+    return boost::apply_visitor([](const auto &equipped) -> std::shared_ptr<const Item> {
+        return std::make_shared<std::decay_t<decltype(equipped)>>(equipped);
+    }, *item);
+}
+
+}  // namespace
 
 GLInventory::GLInventory()
     : GLPopupWindow({ 1000.0F, 570.0F }) {
@@ -640,57 +660,65 @@ void GLInventory::prepareDropItemPopup() {
 }
 
 void GLInventory::equipCurrentElement() {
-    auto item = m_inventory->getItem(m_inventoryCursorPosition);
-    auto &equipment = m_glPlayer->getEquipment();
-    if (item != nullptr) {
-        if (item->getType() == ItemType::Weapon) {
-            const auto *weapon = dynamic_cast<const WeaponItem*>(item.get());
-            if (weapon != nullptr && weapon->getSlotInBodyPart() == WeaponBodyPart::MainHand) {
-                auto currentEquipedId = equipment.getMainHand().has_value() ?
-                                        boost::optional<std::string>(equipment.getMainHand()->getId()) :
-                                        boost::none;
-                equipment.setMainHand(*weapon);
-                completeEquipTransaction(currentEquipedId);
-                if (m_equipWeaponSound != nullptr) {
-                    Mix_PlayChannel(-1, m_equipWeaponSound.get(), 0);
-                }
-            } else if (weapon != nullptr && weapon->getSlotInBodyPart() == WeaponBodyPart::SecondaryHand) {
-                auto currentEquipedId = getSecondaryHandEquipId(equipment);
-                equipment.setSecondaryHand(VariantEquipment(*weapon));
-                completeEquipTransaction(currentEquipedId);
-                if (m_equipWeaponSound != nullptr) {
-                    Mix_PlayChannel(-1, m_equipWeaponSound.get(), 0);
-                }
-            }
-        } else if (item->getType() == ItemType::Armor) {
-            const auto *armor = dynamic_cast<const ArmorItem*>(item.get());
-            if (armor != nullptr) {
-                boost::optional<std::string> currentEquipedId = boost::none;
-                if (armor->getSlotInBodyPart() == ArmorBodyPart::SecondaryHand) {
-                    currentEquipedId = getSecondaryHandEquipId(equipment);
-                    equipment.setSecondaryHand(VariantEquipment(*armor));
-                }  else if (armor->getSlotInBodyPart() == ArmorBodyPart::Head) {
-                    currentEquipedId = getArmorItemEquipId(equipment.getHead());
-                    equipment.setHead(*armor);
-                } else if (armor->getSlotInBodyPart() == ArmorBodyPart::UpperBody) {
-                    currentEquipedId = getArmorItemEquipId(equipment.getUpperBody());
-                    equipment.setUpperBody(*armor);
-                } else if (armor->getSlotInBodyPart() == ArmorBodyPart::LowerBody) {
-                    currentEquipedId = getArmorItemEquipId(equipment.getLowerBody());
-                    equipment.setLowerBody(*armor);
-                } else if (armor->getSlotInBodyPart() == ArmorBodyPart::Hands) {
-                    currentEquipedId = getArmorItemEquipId(equipment.getHands());
-                    equipment.setHands(*armor);
-                } else if (armor->getSlotInBodyPart() == ArmorBodyPart::Feet) {
-                    currentEquipedId = getArmorItemEquipId(equipment.getFeet());
-                    equipment.setFeet(*armor);
-                }
-                completeEquipTransaction(currentEquipedId);
-                if (m_equipArmorSound != nullptr) {
-                    Mix_PlayChannel(-1, m_equipArmorSound.get(), 0);
-                }
-            }
+    const auto item = m_inventory->getItem(m_inventoryCursorPosition);
+    if (!item) {
+        return;
+    }
+
+    // Prepare the equipment change before modifying the inventory.
+    auto equipment = m_glPlayer->getEquipment();
+    std::shared_ptr<const Item> oldItem;
+    Mix_Chunk *equipSound = nullptr;
+    if (const auto *weapon = dynamic_cast<const WeaponItem *>(item.get())) {
+        switch (weapon->getSlotInBodyPart()) {
+        case WeaponBodyPart::MainHand:
+            oldItem = copyEquippedItem(equipment.getMainHand());
+            equipment.setMainHand(*weapon);
+            break;
+        case WeaponBodyPart::SecondaryHand:
+            oldItem = copyEquippedItem(equipment.getSecondaryHand());
+            equipment.setSecondaryHand(VariantEquipment(*weapon));
+            break;
+        default:
+            return;
         }
+        equipSound = m_equipWeaponSound.get();
+    } else if (const auto *armor = dynamic_cast<const ArmorItem *>(item.get())) {
+        switch (armor->getSlotInBodyPart()) {
+        case ArmorBodyPart::Head:
+            oldItem = copyEquippedItem(equipment.getHead());
+            equipment.setHead(*armor);
+            break;
+        case ArmorBodyPart::UpperBody:
+            oldItem = copyEquippedItem(equipment.getUpperBody());
+            equipment.setUpperBody(*armor);
+            break;
+        case ArmorBodyPart::LowerBody:
+            oldItem = copyEquippedItem(equipment.getLowerBody());
+            equipment.setLowerBody(*armor);
+            break;
+        case ArmorBodyPart::Hands:
+            oldItem = copyEquippedItem(equipment.getHands());
+            equipment.setHands(*armor);
+            break;
+        case ArmorBodyPart::Feet:
+            oldItem = copyEquippedItem(equipment.getFeet());
+            equipment.setFeet(*armor);
+            break;
+        case ArmorBodyPart::SecondaryHand:
+            oldItem = copyEquippedItem(equipment.getSecondaryHand());
+            equipment.setSecondaryHand(VariantEquipment(*armor));
+            break;
+        default:
+            return;
+        }
+        equipSound = m_equipArmorSound.get();
+    } else {
+        return;
+    }
+
+    if (completeEquipTransaction(std::move(equipment), oldItem) && equipSound != nullptr) {
+        Mix_PlayChannel(-1, equipSound, 0);
     }
 }
 
@@ -707,27 +735,16 @@ void GLInventory::applyCurrentStatsItem() {
     }
 }
 
-boost::optional<std::string> GLInventory::getSecondaryHandEquipId(const PlayerEquipment &equipment) const {
-    if (equipment.getSecondaryHandType() == SecondaryHandType::Weapon) {
-        return boost::optional<std::string>(boost::get<WeaponItem>(equipment.getSecondaryHand().get()).getId());
-    }
-    if (equipment.getSecondaryHandType() == SecondaryHandType::Armor) {
-        return boost::optional<std::string>(boost::get<ArmorItem>(equipment.getSecondaryHand().get()).getId());
-    }
-    return boost::none;
-}
-
-boost::optional<std::string> GLInventory::getArmorItemEquipId(const boost::optional<ArmorItem> &armor) const {
-    return armor.has_value() ? boost::optional<std::string>(armor->getId()) : boost::none;
-}
-
-void GLInventory::completeEquipTransaction(const boost::optional<std::string> &currentEquipedId) {
-    if (currentEquipedId.has_value()) {
-        m_inventory->replaceItem(m_inventoryCursorPosition, m_itemStore->findItem(currentEquipedId.get()));
-    } else {
-        m_inventory->dropItem(m_inventoryCursorPosition);
+bool GLInventory::completeEquipTransaction(PlayerEquipment &&equipment,
+                                           const std::shared_ptr<const Item> &oldItem) {
+    const bool inventoryUpdated = oldItem
+        ? m_inventory->replaceItem(m_inventoryCursorPosition, oldItem)
+        : m_inventory->dropItem(m_inventoryCursorPosition);
+    if (inventoryUpdated) {
+        m_glPlayer->getEquipment() = std::move(equipment);
     }
     changeMode(InventoryInputMode::List);
+    return inventoryUpdated;
 }
 
 }  // namespace thewarrior::ui

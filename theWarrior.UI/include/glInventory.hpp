@@ -138,12 +138,9 @@ class GLInventory : public GLPopupWindow {
     void prepareDropItemPopup();
     void equipCurrentElement();
     void applyCurrentStatsItem();
-    boost::optional<std::string> getSecondaryHandEquipId(
-        const thewarrior::models::PlayerEquipment &equipment) const;
-    boost::optional<std::string> getArmorItemEquipId(
-        const boost::optional<thewarrior::models::ArmorItem> &armor) const;
-    void completeEquipTransaction(
-        const boost::optional<std::string> &currentEquipedId);
+    bool completeEquipTransaction(
+        thewarrior::models::PlayerEquipment &&equipment,
+        const std::shared_ptr<const thewarrior::models::Item> &oldItem);
 };
 
 } // namespace thewarrior::ui
