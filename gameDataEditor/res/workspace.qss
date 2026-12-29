@@ -90,3 +90,17 @@ QDialog#editTextureFormClass QSlider::sub-page:horizontal { background: #4679ed;
 QDialog#editTextureFormClass QSlider::handle:horizontal { width: 14px; margin: -5px 0; border-radius: 7px; background: #9bbaff; }
 QLabel#labelZoomValue { min-width: 52px; color: #b7cdff; }
 QDialog#editTextureFormClass QLineEdit:read-only { color: #c4d0e5; }
+
+/* Texture picker */
+QDialog#texturePickerFormClass QScrollArea, QFrame#tilePanel {
+    background: #20252e; border: 1px solid #414d61; border-radius: 6px;
+}
+QWidget#scrollAreaWidgetContents_2, QLabel#labelSelectedTexture { background: #11151b; }
+QLabel#previewTitle { font-weight: bold; }
+QLabel#dimensions { color: #abb8cd; padding-left: 6px; }
+QLabel#labelSelectedTexture { border: 1px solid #353e4e; border-radius: 5px; }
+QDialog#texturePickerFormClass QPushButton#pushButtonOK:disabled { background: #303947; color: #98a4b9; border-color: #414d61; }
+QDialog#texturePickerFormClass QScrollBar:horizontal { background: #1c2028; height: 11px; margin: 0; }
+QDialog#texturePickerFormClass QScrollBar::handle:horizontal { background: #505c71; min-width: 32px; border-radius: 4px; }
+QDialog#texturePickerFormClass QScrollBar::add-line:horizontal, QDialog#texturePickerFormClass QScrollBar::sub-line:horizontal { width: 0; }
+QDialog#texturePickerFormClass QScrollBar::add-page:horizontal, QDialog#texturePickerFormClass QScrollBar::sub-page:horizontal { background: none; }

@@ -26,14 +26,17 @@ public:
     PickerResult getResult() const;
 private:
     Ui::texturePickerFormClass ui;
-    const std::string &m_resourcesPath;
+    std::string m_resourcesPath;
+    QPixmap m_sheet;
+    QSize m_tileSize;
+    QFrame *m_outline;
     gamedataeditor::controllers::TexturePickerController m_controller;
     void onPushButtonCancelClick();
     void onPushButtonOKClick();
     void refreshTextureComboBox();
     void onLabelImageTextureMouseReleaseEvent(QMouseEvent *event);
-    void displaySelectedTile(const std::string &textureName,
-            int textureIndex);
+    void displaySelectedTile();
+    void refreshSheet();
     void onComboBoxTextureCurrentIndexChanged();
 };
 

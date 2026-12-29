@@ -18,9 +18,9 @@ public:
     bool isTextureExist(const std::string &name) const;
     int getTextureIndexFromPosition(const thewarrior::models::Point<> &pos, const std::string &textureName) const;
     QPixmap getTextureTileImageFromTexture(const QPixmap *sourcePixmap, int tileIndex, const std::string &textureName) const;
+    std::optional<std::reference_wrapper<const thewarrior::models::Texture>> getTextureByName(const std::string &name) const;
 private:
     const thewarrior::models::TextureContainer &m_textureContainer;
-    std::optional<std::reference_wrapper<const thewarrior::models::Texture>> getTextureByName(const std::string &name) const;
 };
 
 } // namespace gamedataeditor::controllers
