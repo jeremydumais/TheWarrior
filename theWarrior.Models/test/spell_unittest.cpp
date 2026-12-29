@@ -1,0 +1,150 @@
+#include "spell.hpp"
+#include <gtest/gtest.h>
+#include <stdexcept>
+
+using namespace std;
+using namespace thewarrior::models;
+
+SpellCreationInfo makeSpellInfo() {
+    return {.id = "SPL001",
+            .name = "Healing Light",
+            .description = "Restores health",
+            .requiredLevel = 3,
+            .effectType = SpellEffectType::HealthRestoration,
+            .mpCost = 5,
+            .magnitude = 12,
+            .durationInTurn = 2,
+            .usageContext = SpellUsageContext::BattleAndExploration,};
+}
+
+TEST(Spell, SerializationConstructorInitializesStringFields) {
+    const Spell spell;
+
+    EXPECT_EQ("tmp999", spell.getId());
+    EXPECT_EQ("<temp spell>", spell.getName());
+    EXPECT_EQ("tmp", spell.getDescription());
+}
+
+TEST(Spell, ConstructorCopiesCreationInfo) {
+    const Spell spell(makeSpellInfo());
+
+    EXPECT_EQ("SPL001", spell.getId());
+    EXPECT_EQ("Healing Light", spell.getName());
+    EXPECT_EQ("Restores health", spell.getDescription());
+    EXPECT_EQ(3U, spell.getRequiredLevel());
+    EXPECT_EQ(SpellEffectType::HealthRestoration, spell.getEffectType());
+    EXPECT_EQ(5, spell.getMpCost());
+    EXPECT_EQ(12, spell.getMagnitude());
+    EXPECT_EQ(2U, spell.getDurationInTurn());
+    EXPECT_EQ(SpellUsageContext::BattleAndExploration, spell.getUsageContext());
+}
+
+TEST(Spell, ConstructorAcceptsZeroMpCostAndMagnitude) {
+    SpellCreationInfo info = makeSpellInfo();
+    info.mpCost = 0;
+    info.magnitude = 0;
+
+    const Spell spell(info);
+
+    EXPECT_EQ(0, spell.getMpCost());
+    EXPECT_EQ(0, spell.getMagnitude());
+}
+
+TEST(Spell, ConstructorRejectsNegativeMpCost) {
+    SpellCreationInfo info = makeSpellInfo();
+    info.mpCost = -1;
+
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorRejectsNegativeMagnitude) {
+    SpellCreationInfo info = makeSpellInfo();
+    info.magnitude = -1;
+
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorRejectsEmptyId) {
+    SpellCreationInfo info = makeSpellInfo();
+    info.id = "   ";
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorRejectsIdWithInvalidLength) {
+    SpellCreationInfo info = makeSpellInfo();
+    info.id = "short";
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorRejectsEmptyName) {
+    SpellCreationInfo info = makeSpellInfo();
+    info.name = "  ";
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorRejectsEmptyDescription) {
+    SpellCreationInfo info = makeSpellInfo();
+    info.description = "  ";
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, SettersUpdateAllFields) {
+    Spell spell(makeSpellInfo());
+
+    spell.setId("SPL002");
+    spell.setName("Strong Heal");
+    spell.setDescription("Restores more health");
+    spell.setRequiredLevel(4);
+    spell.setEffectType(SpellEffectType::TemporaryDefense);
+    spell.setMpCost(8);
+    spell.setMagnitude(20);
+    spell.setDurationInTurn(3);
+    spell.setUsageContext(SpellUsageContext::BattleOnly);
+
+    EXPECT_EQ("SPL002", spell.getId());
+    EXPECT_EQ("Strong Heal", spell.getName());
+    EXPECT_EQ("Restores more health", spell.getDescription());
+    EXPECT_EQ(4U, spell.getRequiredLevel());
+    EXPECT_EQ(SpellEffectType::TemporaryDefense, spell.getEffectType());
+    EXPECT_EQ(8, spell.getMpCost());
+    EXPECT_EQ(20, spell.getMagnitude());
+    EXPECT_EQ(3U, spell.getDurationInTurn());
+    EXPECT_EQ(SpellUsageContext::BattleOnly, spell.getUsageContext());
+}
+
+TEST(Spell, SetMpCostRejectsNegativeValueWithoutChangingCurrentValue) {
+    Spell spell(makeSpellInfo());
+
+    EXPECT_THROW(spell.setMpCost(-1), std::invalid_argument);
+    EXPECT_EQ(5, spell.getMpCost());
+}
+
+TEST(Spell, SetMagnitudeRejectsNegativeValueWithoutChangingCurrentValue) {
+    Spell spell(makeSpellInfo());
+
+    EXPECT_THROW(spell.setMagnitude(-1), std::invalid_argument);
+    EXPECT_EQ(12, spell.getMagnitude());
+}
+
+TEST(Spell, SetIdRejectsInvalidValuesWithoutChangingCurrentValue) {
+    Spell spell(makeSpellInfo());
+
+    EXPECT_THROW(spell.setId("  "), std::invalid_argument);
+    EXPECT_EQ("SPL001", spell.getId());
+    EXPECT_THROW(spell.setId("short"), std::invalid_argument);
+    EXPECT_EQ("SPL001", spell.getId());
+}
+
+TEST(Spell, SetNameRejectsEmptyValueWithoutChangingCurrentValue) {
+    Spell spell(makeSpellInfo());
+
+    EXPECT_THROW(spell.setName("  "), std::invalid_argument);
+    EXPECT_EQ("Healing Light", spell.getName());
+}
+
+TEST(Spell, SetDescriptionRejectsEmptyValueWithoutChangingCurrentValue) {
+    Spell spell(makeSpellInfo());
+
+    EXPECT_THROW(spell.setDescription("  "), std::invalid_argument);
+    EXPECT_EQ("Restores health", spell.getDescription());
+}

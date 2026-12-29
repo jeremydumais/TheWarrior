@@ -40,6 +40,8 @@ add_executable(${PROJECT_UNITTEST_NAME} ${INCLUDE_PATH}
   ${CMAKE_CURRENT_SOURCE_DIR}/merchantInventory_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/npc_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/rgbItemColor_unittest.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/spell_unittest.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/spellStore_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/worldState_unittest.cpp)
 
 target_link_libraries(${PROJECT_UNITTEST_NAME} PRIVATE

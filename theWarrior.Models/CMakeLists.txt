@@ -33,6 +33,8 @@ set(PROJECT_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/conversationScenario.cp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/monsterZone.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/monsterZoneMonsterEncounter.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/rgbItemColor.cpp
+                         ${CMAKE_CURRENT_SOURCE_DIR}/src/spell.cpp
+                         ${CMAKE_CURRENT_SOURCE_DIR}/src/spellStore.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/gameState.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/worldState.cpp)
 

@@ -1,0 +1,78 @@
+#pragma once
+
+#include <string>
+#include <boost/serialization/access.hpp>
+#include <boost/serialization/nvp.hpp>
+#include <boost/serialization/string.hpp>
+#include <boost/serialization/version.hpp>
+#include "spellEffectType.hpp"
+#include "spellUsageContext.hpp"
+
+namespace thewarrior::models {
+
+struct SpellCreationInfo {
+    std::string id;
+    std::string name;
+    std::string description;
+    unsigned int requiredLevel;
+    SpellEffectType effectType;
+    int mpCost;
+    int magnitude;
+    unsigned int durationInTurn;
+    SpellUsageContext usageContext;
+};
+
+class Spell {
+ public:
+    Spell();  // Used only for Boost Serialization
+    explicit Spell(const SpellCreationInfo &spellInfo);
+    const std::string &getId() const;
+    const std::string &getName() const;
+    const std::string &getDescription() const;
+    unsigned int getRequiredLevel() const;
+    SpellEffectType getEffectType() const;
+    int getMpCost() const;
+    int getMagnitude() const;
+    unsigned int getDurationInTurn() const;
+    SpellUsageContext getUsageContext() const;
+
+    void setId(const std::string &id);
+    void setName(const std::string &name);
+    void setDescription(const std::string &description);
+    void setRequiredLevel(unsigned int requiredLevel);
+    void setEffectType(SpellEffectType effectType);
+    void setMpCost(int mpCost);
+    void setMagnitude(int magnitude);
+    void setDurationInTurn(unsigned int durationInTurn);
+    void setUsageContext(SpellUsageContext usageContext);
+
+ private:
+    friend class boost::serialization::access;
+    std::string m_id;
+    std::string m_name;
+    std::string m_description;
+    unsigned int m_requiredLevel;
+    SpellEffectType m_effectType;
+    int m_mpCost;
+    int m_magnitude;
+    unsigned int m_durationInTurn;
+    SpellUsageContext m_usageContext; 
+       
+    // Serialization method
+    template<class Archive>
+    void serialize(Archive & ar, const unsigned int /*version*/) {
+        ar & m_id;
+        ar & m_name;
+        ar & m_description;
+        ar & m_requiredLevel;
+        ar & m_effectType;
+        ar & m_mpCost;
+        ar & m_magnitude;
+        ar & m_durationInTurn;
+        ar & m_usageContext;
+    }
+};
+
+}  // namespace thewarrior::models
+
+BOOST_CLASS_VERSION(thewarrior::models::Spell, 2)
