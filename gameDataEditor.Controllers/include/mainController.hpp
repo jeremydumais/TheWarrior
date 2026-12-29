@@ -56,7 +56,6 @@ struct ItemMapReference {
 class MainController {
  public:
     MainController() = default;
-    thewarrior::models::TextureContainer &getTextureContainerForEdition();
     const thewarrior::models::ItemStore &getItemStore() const;
     std::shared_ptr<thewarrior::models::ItemStore> getItemStoreForEdition();
     std::unique_ptr<commoneditor::ui::TextureDTO> getItemStoreTexture();

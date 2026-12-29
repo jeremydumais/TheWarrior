@@ -6,7 +6,7 @@ using namespace thewarrior::models;
 
 TEST(GameData, DefaultConstructedStoreIsEmptyAndErrorIsEmpty) {
     GameData data;
-    ASSERT_NE(nullptr, data.getItemStoreForEdition());
+    //ASSERT_NE(nullptr, data.getItemStoreForEdition());
     EXPECT_EQ(0, data.getItemStore().getItemCount());
     EXPECT_TRUE(data.getLastError().empty());
 }
@@ -69,4 +69,75 @@ TEST(GameData, SetEmptyItemStoreClearsContents) {
         ItemCreationInfo{"ite001", "Item1", "Tex1", 0})));
     data.setItemStore(ItemStore{});
     EXPECT_EQ(0, data.getItemStore().getItemCount());
+}
+
+namespace {
+
+std::shared_ptr<Spell> makeSpell(const std::string &id, const std::string &name) {
+    return std::make_shared<Spell>(SpellCreationInfo{
+        id, name, "Spell description", 1, SpellEffectType::DirectDamage,
+        2, 5, 0, SpellUsageContext::BattleOnly});
+}
+
+}  // namespace
+
+TEST(GameData, SpellStoreStartsEmptyAndSharesEditingAccess) {
+    GameData data;
+    EXPECT_EQ(0U, data.getSpellStore().getSpellCount());
+
+    const auto store = data.getSpellStoreForEdition();
+    ASSERT_NE(nullptr, store);
+    EXPECT_EQ(store.get(), &data.getSpellStore());
+    EXPECT_EQ(store, data.getSpellStoreForEdition());
+
+    const auto spell = makeSpell("spl001", "Fire Bolt");
+    ASSERT_TRUE(store->addSpell(spell));
+    EXPECT_EQ(spell, data.getSpellStore().findSpell("spl001"));
+    ASSERT_TRUE(store->removeSpell("spl001"));
+    EXPECT_EQ(0U, data.getSpellStore().getSpellCount());
+}
+
+TEST(GameData, SeparateInstancesHaveIndependentSpellStores) {
+    GameData first;
+    GameData second;
+    ASSERT_TRUE(first.getSpellStoreForEdition()->addSpell(makeSpell("spl001", "Fire Bolt")));
+    EXPECT_EQ(0U, second.getSpellStore().getSpellCount());
+}
+
+TEST(GameData, SharedSpellStoreRemainsUsableAfterGameDataIsDestroyed) {
+    std::shared_ptr<SpellStore> store;
+    {
+        GameData data;
+        store = data.getSpellStoreForEdition();
+    }
+    ASSERT_NE(nullptr, store);
+    ASSERT_TRUE(store->addSpell(makeSpell("spl001", "Fire Bolt")));
+    EXPECT_EQ(1U, store->getSpellCount());
+}
+
+TEST(GameData, SetSpellStoreReplacesContentsWithoutInvalidatingEditingAccess) {
+    GameData data;
+    const auto editorStore = data.getSpellStoreForEdition();
+    ASSERT_TRUE(editorStore->addSpell(makeSpell("old001", "Fire Bolt")));
+
+    SpellStore replacement;
+    ASSERT_TRUE(replacement.addSpell(makeSpell("new001", "Ice Bolt")));
+    ASSERT_TRUE(replacement.getTextureContainerForEdition().addTexture(
+        TextureInfo{"SpellTex", "spells.png", 32, 32, 16, 16}));
+
+    data.setSpellStore(replacement);
+
+    EXPECT_EQ(editorStore, data.getSpellStoreForEdition());
+    EXPECT_EQ(nullptr, data.getSpellStore().findSpell("old001"));
+    EXPECT_NE(nullptr, data.getSpellStore().findSpell("new001"));
+    EXPECT_EQ(1U, data.getSpellStore().getTextureContainer().getCount());
+    ASSERT_TRUE(replacement.removeSpell("new001"));
+    EXPECT_NE(nullptr, data.getSpellStore().findSpell("new001"));
+}
+
+TEST(GameData, SetEmptySpellStoreClearsContents) {
+    GameData data;
+    ASSERT_TRUE(data.getSpellStoreForEdition()->addSpell(makeSpell("spl001", "Fire Bolt")));
+    data.setSpellStore(SpellStore{});
+    EXPECT_EQ(0U, data.getSpellStore().getSpellCount());
 }

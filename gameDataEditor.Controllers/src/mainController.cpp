@@ -33,11 +33,6 @@ using namespace thewarrior::storage;
 
 namespace gamedataeditor::controllers {
 
-TextureContainer &MainController::getTextureContainerForEdition()
-{
-    return m_gameData->getItemStoreForEdition()->getTextureContainerForEdition();
-}
-
 const ItemStore &MainController::getItemStore() const {
     return m_gameData->getItemStore();
 }
