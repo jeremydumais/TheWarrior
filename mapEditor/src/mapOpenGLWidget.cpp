@@ -395,10 +395,13 @@ void MapOpenGLWidget::keyPressEvent(QKeyEvent *event) {
             event->accept();
             return;
         }
-        emit onNPCSpawnPositionPickerToolCanceled();
-    } else {
-        QOpenGLWidget::keyPressEvent(event);
+        if (m_selection.currentMode == SelectionMode::NPCSpawnPositionPickerTool) {
+            event->accept();
+            emit onNPCSpawnPositionPickerToolCanceled();
+            return;
+        }
     }
+    QOpenGLWidget::keyPressEvent(event);
 }
 
 void MapOpenGLWidget::mousePressEvent(QMouseEvent *event) {

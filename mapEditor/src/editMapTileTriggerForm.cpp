@@ -1,11 +1,10 @@
-#include "editMapTileTriggerForm.hpp"
-#include "editConversationScenarioForm.hpp"
 #include <fmt/format.h>
 #include <QFileDialog>
 #include <QImageReader>
 #include <algorithm>
 #include <boost/optional/optional.hpp>
 #include "editConversationScenarioForm.hpp"
+#include "editMapTileTriggerForm.hpp"
 #include "editTileActionChangeMapPropertiesForm.hpp"
 #include "editTileActionOpenChestPropertiesForm.hpp"
 #include "errorMessage.hpp"
@@ -118,7 +117,9 @@ void EditMapTileTriggerForm::onPushButtonTileActionPropertiesClick() {
         }
     } else if (ui.comboBoxAction->currentIndex() == static_cast<int>(MapTileTriggerAction::OpenChest)) {
         EditTileActionOpenChestPropertiesForm formEdit(this,
-                m_controller.getUpdatedTrigger().actionProperties);
+                m_controller.getUpdatedTrigger().actionProperties,
+                m_controller.getGLComponentController()->getGameData(),
+                m_resourcesPath);
         if (formEdit.exec() == QDialog::Accepted) {
             m_controller.setActionProperties(formEdit.getUpdatedProperties());
         }

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "errorMessage.hpp"
+#include "gameData.hpp"
 #include "glComponentController.hpp"
 #include "mainForm_GLComponent.hpp"
 #include "mapTile.hpp"
@@ -14,6 +15,7 @@
 #include "selectionMode.hpp"
 
 using commoneditor::ui::ErrorMessage;
+using thewarrior::models::GameData;
 using thewarrior::models::GameMap;
 using thewarrior::models::MapTile;
 using thewarrior::models::Point;
@@ -121,6 +123,10 @@ void MainForm_GLComponent::setCurrentMap(const std::shared_ptr<GameMap> &map) {
 
 void MainForm_GLComponent::setResourcesPath(const std::string &path) {
     this->m_glWidget->setResourcesPath(path);
+}
+
+void MainForm_GLComponent::setGameData(const std::shared_ptr<GameData> &gameData) {
+    this->m_controller.setGameData(gameData);
 }
 
 void MainForm_GLComponent::setSelectionMode(SelectionMode mode) {

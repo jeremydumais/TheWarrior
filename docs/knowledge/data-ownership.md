@@ -25,7 +25,7 @@ ownership and lifetime from the definition it came from.
 
 | Entity | Scope | Authoritative definition or state | Authoring application | Runtime consumer | Persistence |
 | --- | --- | --- | --- | --- | --- |
-| Game data and item definitions | Global game content | `GameData` archive embeds the global item store | Game Data Editor | Game Data Editor and the game. The Map Editor uses configured standalone stores | `.gdt` for Game Data, `.itm` for standalone stores |
+| Game data and item definitions | Global game content | `GameData` archive embeds the global item store | Game Data Editor | Game Data Editor, the game, and Map Editor item pickers | `.gdt` |
 | Equipment | Global definitions and per-character slots | Weapon and armor definitions in item stores. Equipped values belong to the player | Game Data Editor for definitions in `.gdt`. Player equips in the game | Character UI and combat | Definition archive and embedded values in `.bak` |
 | Monsters | Global definitions and per-battle instances | Monster store. Battle makes a mutable copy per encounter | Monster Editor | Encounters and battles | `.mon` definitions. Battle copies are transient |
 | Maps | Per map | `GameMap` tile and content definitions | Map Editor | Exploration and transitions | `.map` |
@@ -42,11 +42,13 @@ ownership and lifetime from the definition it came from.
 
 ## Content authoring and consumption
 
-Both [gameData.gdt](../../resources/gamedata/gameData.gdt) and [itemstore.itm](../../resources/items/itemstore.itm)
-are tracked. The Game Data Editor loads and saves `.gdt`. If the archive is missing, the editor
-seeds it from `.itm` and reports an error if the seed is unavailable. The game requires `.gdt`
-at session initialization. The Map Editor reads standalone stores from its configured list, so
-its item choices can differ from what the game resolves.
+The Game Data Editor loads and saves [gameData.gdt](../../resources/gamedata/gameData.gdt).
+If the archive is missing, the editor attempts to seed it from `items/itemstore.itm` in the
+resource tree. Seeding requires a separately supplied file and reports an error when it is unavailable.
+
+The game and Map Editor load `.gdt` from the resource tree. The Map Editor uses it for merchant
+item choices and chest reward browsing. Picker previews use the archive's texture metadata and
+images from the resource tree. Maps continue to store item IDs and merchant price overrides.
 
 The Map Editor writes whole map archives, including embedded NPCs, scenarios, and merchant lists.
 The Monster Editor writes monster store archives. The game reads map files and the fixed
@@ -55,7 +57,7 @@ the build output. Resource copying and archive import are separate operations.
 
 ```mermaid
 flowchart LR
-    Items["Standalone itemstore.itm"]
+    Items["Legacy itemstore.itm if supplied"]
     Editor["Game Data Editor"]
     Archive["Game-data archive gameData.gdt"]
     MapEditor["Map Editor"]
@@ -66,8 +68,8 @@ flowchart LR
 
     Items -->|seed when archive is absent| Editor
     Editor -->|reads and writes| Archive
-    Items -->|when configured| MapEditor
     Archive -->|runtime item definitions| Game
+    Archive -->|authoring item definitions| MapEditor
     MapEditor -->|reads and writes| Maps
     Maps -->|loaded directly| Game
     MonsterEditor -->|reads and writes| Monsters
@@ -75,14 +77,14 @@ flowchart LR
     Monsters -->|runtime monster store| Game
 ```
 
-[Editor archive import and save](../../gameDataEditor.Controllers/src/mainController.cpp) · [Import tests](../../gameDataEditor.Controllers/test/mainController_unittest.cpp) · [Map Editor store configuration](../../mapEditor.Controllers/src/manageItemStoreController.cpp) · [Resource staging](../../theWarrior/CMakeLists.txt)
+[Editor archive import and save](../../gameDataEditor.Controllers/src/mainController.cpp) · [Import tests](../../gameDataEditor.Controllers/test/mainController_unittest.cpp) · [Map Editor archive loader](../../mapEditor.Controllers/src/mainController.cpp) · [Map Editor startup](../../mapEditor/src/mainForm.cpp) · [Resource staging](../../theWarrior/CMakeLists.txt)
 
 ## File formats and persistence
 
 | File | Purpose | Producer → consumer | Mechanism and versioning |
 | --- | --- | --- | --- |
-| `.gdt` | Global Game Data definitions | Game Data Editor → game and Game Data Editor | Boost binary archive of versioned `GameData` and item types |
-| `.itm` | Standalone item definitions | Repository content → configured Map Editor and Game Data Editor archive seeding | Boost binary archive of `ItemStore` with polymorphic item types |
+| `.gdt` | Global Game Data definitions | Game Data Editor → game, Map Editor, and Game Data Editor | Boost binary archive of versioned `GameData` and item types |
+| `.itm` | Legacy standalone item definitions | Separately supplied seed → Game Data Editor archive seeding | Boost binary archive of `ItemStore` with polymorphic item types |
 | `.mon` | Standalone monster definitions | Monster Editor → game and configured Map Editor | Boost binary archive of `MonsterStore` with versioned monster records |
 | `.map` | Authored map and embedded content | Map Editor → Map Editor and game | Boost binary archive with map and nested model versions |
 | `.bak` | Player save payload | Game → game | Boost binary archive of versioned `GameState` and nested models |
@@ -119,13 +121,14 @@ allows repeated filenames, so separate entries for the same name and second can 
 | Reference | Establishment and current limits |
 | --- | --- |
 | Items | The game resolves authored item IDs against Game Data. Buy lists skip unresolved IDs, and item chests remain unclaimed if delivery fails. Before deleting an item, the Game Data Editor checks map files directly under `resources/maps/` for merchant entries and overrides, item chests, and conversation rewards. Saved items are outside that scan. |
+| Map Editor item references | Merchant authoring displays an unresolved item ID even when its preview is unavailable. The chest reward form also accepts an item ID entered as text and saves it without a Game Data lookup. |
 | Monsters | The Monster Editor removes definitions without scanning maps. Scripted fights reject missing monster IDs. Random battle setup throws on a missing monster. |
 | Merchant inventories and scenario nodes | The Map Editor blocks rename or deletion of inventories it finds referenced by conversations. The runtime resolves shop actions by name on the current map. A missing inventory or buy list with no resolvable items ends the conversation. Scenario traversal checks node IDs and rejects missing targets. |
 | Maps and processed tile actions | Transitions carry a filename and destination coordinates. Processed rewards are indexed by map name and tile index. Facing-tile interactions supply the target tile. Stepping and directional input use index 0 for chest rewards because those paths omit the tile position. A rename or change to tile layout can change which saved keys resolve. |
 | Story IDs | Authored conditions and actions share string IDs. The saved completion set supplies visibility checks. Scenario selection has the runtime limitation described in [Game design](game-design.md#storyline-and-world-progression). |
 | Texture and audio references | Authored texture names resolve to archive-local metadata and image filenames. Map and monster music resolve by filename under resources. Missing NPC textures generate a load error, while missing battle-specific music falls back to regular battle music. |
 
-[Item deletion](../../gameDataEditor.Controllers/src/mainController.cpp) · [Merchant editor guard](../../mapEditor/src/components/merchantInventoryListComponent.cpp) · [Conversation validation](../../theWarrior.UI.Controllers/src/conversationController.cpp) · [Map and resource resolution](../../theWarrior.UI/src/gameMapMode.cpp) · [Trigger dispatch defaults](../../theWarrior.UI/include/gameMapMode.hpp) · [Monster deletion](../../monsterEditor.Controllers/src/manageMonsterController.cpp) · [Shop lookup](../../theWarrior.UI/src/glMerchantShop.cpp)
+[Item deletion](../../gameDataEditor.Controllers/src/mainController.cpp) · [Merchant authoring](../../mapEditor/src/editMerchantInventoryForm.cpp) · [Chest authoring](../../mapEditor/src/editTileActionOpenChestPropertiesForm.cpp) · [Merchant editor guard](../../mapEditor/src/components/merchantInventoryListComponent.cpp) · [Conversation validation](../../theWarrior.UI.Controllers/src/conversationController.cpp) · [Map and resource resolution](../../theWarrior.UI/src/gameMapMode.cpp) · [Trigger dispatch defaults](../../theWarrior.UI/include/gameMapMode.hpp) · [Monster deletion](../../monsterEditor.Controllers/src/manageMonsterController.cpp) · [Shop lookup](../../theWarrior.UI/src/glMerchantShop.cpp)
 
 ## Backward compatibility
 

@@ -128,7 +128,6 @@ void GLCharacterWindow::addSlot(Point<float> location) {
 }
 
 void GLCharacterWindow::addItemToSlot(const Item *item, Point<float> location) {
-    //TODO: v0.7 Manage the unknown item
     // Assume that the object is unknown from the item store first
     const Texture *texture = &m_characterWindowIconsGLTexture.texture;
     int textureId = 0;

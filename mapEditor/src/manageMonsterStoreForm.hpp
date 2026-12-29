@@ -3,7 +3,6 @@
 #define MANAGEMONSTERSTOREFORM_H
 
 #include "ui_manageMonsterStoreForm.h"
-#include "itemStoreInfo.hpp"
 #include "manageMonsterStoreController.hpp"
 #include "qTableWidgetKeyPressWatcher.h"
 #include <qdialog.h>

@@ -31,6 +31,7 @@ Q_OBJECT
     void setOnlyOneMonsterZoneForMap(bool value);
     void disableFieldsChangeEvent();
     void enableFieldsChangeEvent();
+    void refreshGameDataAvailability();
 
  private:
     Ui::TilePropsComponent ui;

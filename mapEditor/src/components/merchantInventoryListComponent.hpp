@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "gameData.hpp"
 #include "glComponentController.hpp"
 #include "mainForm_GLComponent.hpp"
 #include "merchantInventory.hpp"
@@ -15,7 +16,6 @@
 #include "merchantInventoryListComponentController.hpp"
 #include "qTableWidgetKeyPressWatcher.h"
 #include "ui_merchantInventoryListComponent.h"
-#include "types.hpp"
 
 class MerchantInventoryListComponent : public QWidget {
     Q_OBJECT
@@ -29,10 +29,9 @@ class MerchantInventoryListComponent : public QWidget {
     void refreshMerchantInventories();
     void disableFieldsChangeEvent();
     void enableFieldsChangeEvent();
-    /*std::vector<mapeditor::controllers::MonsterZoneDTO> getMonsterZones() const;
-    std::optional<const mapeditor::controllers::MonsterZoneDTO> getSelectedMonsterZoneInMonsterZoneList() const;*/
-    void setItemStores(const std::shared_ptr<mapeditor::controllers::ContainerOfItemStore> &itemStores);
+    void setGameData(const std::shared_ptr<thewarrior::models::GameData> &gameData);
     void setResourcesPath(const std::string &resourcesPath);
+    void refreshGameDataAvailability();
  signals:
     void merchantInventoryAdded(mapeditor::controllers::MerchantInventoryDTO merchantInventoryDTO);
     void merchantInventoryUpdated(const std::string &name, mapeditor::controllers::MerchantInventoryDTO merchantInventoryDTO);

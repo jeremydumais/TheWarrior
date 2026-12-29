@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 #include <boost/optional/optional.hpp>
+#include "gameData.hpp"
 #include "glComponentController.hpp"
 #include "merchantInventoryDTO.hpp"
-#include "types.hpp"
 
 namespace mapeditor::controllers {
 
@@ -20,15 +20,15 @@ class MerchantInventoryListComponentController {
     std::vector<MerchantInventoryDTO> getMerchantInventories() const;
     std::optional<std::reference_wrapper<MerchantInventoryDTO>> getMerchantInventoryByName(const std::string &name) const;
 
-    std::shared_ptr<ContainerOfItemStore> getItemStores() const;
+    std::shared_ptr<thewarrior::models::GameData> getGameData() const;
     std::vector<std::string> getAlreadyUsedMerchantInventoryNames() const;
     bool isMerchantInventoryUsed(const std::string &name) const;
 
-    void setItemStores(const std::shared_ptr<ContainerOfItemStore> &itemStores);
+    void setGameData(const std::shared_ptr<thewarrior::models::GameData> &gameData);
  private:
     GLComponentController *m_glComponentController = nullptr;
     std::string m_lastError;
-    std::shared_ptr<mapeditor::controllers::ContainerOfItemStore> m_itemStores;
+    std::shared_ptr<thewarrior::models::GameData> m_gameData = nullptr;
 };
 
 }  // namespace mapeditor::controllers

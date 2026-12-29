@@ -34,9 +34,9 @@ and the constitution set the project principles and the scope of architectural a
 | Executable | Responsibility and content boundary | Entry directory |
 | --- | --- | --- |
 | `TheWarrior` | Runs the game, reads maps, Game Data and the monster store, and manages independent player saves. | [theWarrior/src](../../theWarrior/src/) |
-| `MapEditor` | Authors maps with tiles, triggers, encounter zones, NPC conversations, and merchant inventories. Reads configured item and monster stores for authoring references. | [mapEditor/src](../../mapEditor/src/) |
+| `MapEditor` | Authors maps with tiles, triggers, encounter zones, NPC conversations, and merchant inventories. Reads Game Data for item selection and configured monster stores for encounter authoring. | [mapEditor/src](../../mapEditor/src/) |
 | `MonsterEditor` | Edits monster definitions and their texture metadata in monster stores. | [monsterEditor/src](../../monsterEditor/src/) |
-| `GameDataEditor` | Edits item definitions, prices, and texture metadata in the game-data archive. It can seed a missing archive from the standalone item store. | [gameDataEditor/src](../../gameDataEditor/src/) |
+| `GameDataEditor` | Edits item definitions, prices, and texture metadata in the game-data archive. Its legacy seeding path requires a separately supplied standalone item store. | [gameDataEditor/src](../../gameDataEditor/src/) |
 
 Each executable starts its own application. The exchanges below occur through files, and the component
 diagram shows direct linkage to shared libraries. Current item editing lives within the Game Data Editor.
@@ -48,13 +48,13 @@ flowchart LR
     MonsterEditor["MonsterEditor"]
     DataEditor["GameDataEditor"]
     Maps["Map files"]
-    Items["Standalone item stores"]
+    Items["Legacy itemstore.itm if supplied"]
     Monsters["Monster stores"]
     GameData["Game-data archive"]
     Saves["Save files and metadata database"]
 
     MapEditor -.->|reads and writes| Maps
-    MapEditor -.->|reads configured| Items
+    MapEditor -.->|reads| GameData
     MapEditor -.->|reads configured| Monsters
     MonsterEditor -.->|reads and writes| Monsters
     DataEditor -.->|reads when seeding| Items
@@ -65,9 +65,11 @@ flowchart LR
     Runtime -.->|reads and writes| Saves
 ```
 
-The game loads its global item store from `resources/gamedata/gameData.gdt`, which the Game Data
-Editor writes. A load failure prevents session initialization. The Map Editor still reads its
-configured standalone item stores. [Item and save ownership](data-ownership.md#runtime-state-and-save-ownership)
+The game and Map Editor load the global item store from `resources/gamedata/gameData.gdt`, which
+the Game Data Editor writes. A load failure prevents game session initialization. The Map Editor
+reports the failure and disables Merchant Inventory and tile trigger controls. Other map editing
+and saving stay available.
+[Item and save ownership](data-ownership.md#runtime-state-and-save-ownership)
 
 [Runtime content loading](../../theWarrior.UI/src/gameMapMode.cpp) · [Game-data editor controller](../../gameDataEditor.Controllers/src/mainController.cpp) · [Map editor store loading](../../mapEditor.Controllers/src/mainController.cpp) · [Monster editor store loading](../../monsterEditor.Controllers/src/mainController.cpp)
 
@@ -183,8 +185,9 @@ These observations identify boundaries to check during impact analysis.
   I/O with SQLite operations. Assess both when changing save creation, discovery, or retention.
   [Save orchestration](../../theWarrior.UI.Controllers/src/gameMapModeController.cpp) · [Metadata repository](../../theWarrior.Storage/src/sqliteGameStateRepository.cpp)
 - **Authoring and runtime reference checks span files.** Maps refer to records from the item and
-  monster stores, and editors can select from configured stores. Check which identifiers and stores
-  the released game resolves before evaluating a content rename, deletion, or format change.
+  monster stores, and the Map Editor can select monsters from configured stores. Check which
+  identifiers and stores the released game resolves before evaluating a content rename, deletion,
+  or format change.
   [Map editor store loading](../../mapEditor.Controllers/src/mainController.cpp) · [Runtime store loading](../../theWarrior.UI/src/gameMapMode.cpp) · [Merchant lookup](../../theWarrior.UI/src/glMerchantShop.cpp)
 - **Platform support needs source-level checks.** User data folders have platform branches. The
   game and all three editors use Linux-specific `/proc/self/exe` lookup to locate their default

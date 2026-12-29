@@ -7,7 +7,9 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "gameData.hpp"
 #include "itemPricingDTO.hpp"
+#include "itemStore.hpp"
 #include "merchantInventory.hpp"
 #include "merchantInventoryDTO.hpp"
 #include "types.hpp"
@@ -19,13 +21,14 @@ class EditMerchantInventoryFormController {
     struct ItemPropertiesDTO : public ItemPricingDTO {
       std::string name;
     };
-    EditMerchantInventoryFormController(const std::shared_ptr<ContainerOfItemStore> &itemStores,
+    EditMerchantInventoryFormController(const std::shared_ptr<thewarrior::models::GameData> &gameData,
                                         const std::string &resourcesPath,
                                         thewarrior::models::MerchantInventoryType inventoryType,
                                         const std::optional<MerchantInventoryDTO> &selectedMerchantInventory,
                                         const std::vector<std::string> &alreadyUsedMerchantInventoryNames);
     const std::string &getLastError() const;
-    const std::shared_ptr<ContainerOfItemStore> &getItemStores() const;
+    const std::shared_ptr<thewarrior::models::GameData> &getGameData() const;
+    const thewarrior::models::ItemStore &getItemStore() const;
     const std::string &getResourcesPath() const;
     thewarrior::models::MerchantInventoryType getInventoryType() const;
     const std::vector<MerchantInventoryItemDTO> &getItems() const;
@@ -42,7 +45,7 @@ class EditMerchantInventoryFormController {
 
  private:
     std::string m_lastError;
-    std::shared_ptr<ContainerOfItemStore> m_itemStores;
+    std::shared_ptr<thewarrior::models::GameData> m_gameData;
     std::string m_resourcesPath;
     thewarrior::models::MerchantInventoryType m_inventoryType;
     std::optional<MerchantInventoryDTO> m_selectedMerchantInventory;

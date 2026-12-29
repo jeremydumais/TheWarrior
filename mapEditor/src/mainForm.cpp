@@ -19,7 +19,6 @@
 #include "constants.hpp"
 #include "errorMessage.hpp"
 #include "gameMapStorage.hpp"
-#include "manageItemStoreForm.hpp"
 #include "manageMonsterStoreForm.hpp"
 #include "mapView.hpp"
 #include "merchantInventoryDTO.hpp"
@@ -55,11 +54,14 @@ MainForm::MainForm(QWidget *parent,
     if (!m_controller.loadConfigurationFile()) {
         ErrorMessage::show(m_controller.getLastError());
     }
-    m_controller.loadConfiguredItemStores();
+    if (!m_controller.loadGameData()) {
+        ErrorMessage::show("Unable to load the game data file. Some functionalities will be disabled.", m_controller.getLastError());
+    }
     m_controller.loadConfiguredMonsterStores();
 
     m_glComponent.initializeUIObjects(ui.mapOpenGLWidget);
     m_glComponent.setResourcesPath(m_controller.getResourcesPath());
+    m_glComponent.setGameData(m_controller.getGameData());
     m_glComponent.setSelectionMode(SelectionMode::Select);
 
     m_controller.setGLComponentController(m_glComponent.getControllerPtr());
@@ -128,6 +130,7 @@ void MainForm::componentInitialization() {
     m_tilePropsComponent = std::make_shared<TilePropsComponent>(this,
             &m_glComponent,
             m_glComponent.getControllerPtr());
+    m_tilePropsComponent->refreshGameDataAvailability();
     ui.toolBox->addItem(m_tilePropsComponent.get(), "Tile properties");
 
     m_textureListComponent = std::make_shared<TextureListComponent>(this,
@@ -151,8 +154,9 @@ void MainForm::componentInitialization() {
     m_merchantInventoryListComponent = std::make_shared<MerchantInventoryListComponent>(this,
             &m_glComponent,
             m_glComponent.getControllerPtr());
-    m_merchantInventoryListComponent->setItemStores(m_controller.getItemStores());
+    m_merchantInventoryListComponent->setGameData(m_controller.getGameData());
     m_merchantInventoryListComponent->setResourcesPath(m_controller.getResourcesPath());
+    m_merchantInventoryListComponent->refreshGameDataAvailability();
     ui.toolBox->addItem(m_merchantInventoryListComponent.get(), "Merchant Inventory");
 
     ui.toolBox->removeItem(0);
@@ -189,7 +193,6 @@ void MainForm::connectUIActions() {
     connect(ui.action_DarkTheme, &QAction::triggered, this, &MainForm::action_DarkTheme_Click);
     connect(ui.action_DisplayGrid, &QAction::triggered, this, &MainForm::action_DisplayGrid_Click);
     connect(ui.action_DisplayNPCs, &QAction::triggered, this, &MainForm::action_DisplayNPCs_Click);
-    connect(ui.action_ItemStore, &QAction::triggered, this, &MainForm::action_ManageItemStore_Click);
     connect(ui.action_MonsterStore, &QAction::triggered, this, &MainForm::action_ManageMonsterStore_Click);
     connect(ui.action_Select, &QAction::triggered, this, &MainForm::action_SelectClick);
     connect(ui.action_MoveMap, &QAction::triggered, this, &MainForm::action_MoveMapClick);
@@ -416,12 +419,6 @@ void MainForm::action_DisplayNPCs_Click() {
     if (!m_controller.setDisplayNPCsConfigState(isNPCsDisplayed)) {
         ErrorMessage::show(m_controller.getLastError());
     }
-}
-
-void MainForm::action_ManageItemStore_Click() {
-    ManageItemStoreForm manageItemStoreForm(this, m_controller.getResourcesPath(), m_controller.getUserConfigFolder());
-    manageItemStoreForm.exec();
-    m_controller.loadConfiguredItemStores();
 }
 
 void MainForm::action_ManageMonsterStore_Click() {

@@ -3,22 +3,21 @@
 #include <optional>
 #include <ranges>
 #include <string>
-#include "addMerchantInventoryItemForm.hpp"
+#include <utility>
+#include "inventoryItemPickerForm.hpp"
 #include "errorMessage.hpp"
-#include "merchantInventory.hpp"
-#include "types.hpp"
+#include "gameData.hpp"
 
 using commoneditor::ui::ErrorMessage;
-using mapeditor::controllers::ContainerOfItemStore;
-using thewarrior::models::MerchantInventoryType;
+using thewarrior::models::ItemType;
 
-AddMerchantInventoryItemForm::AddMerchantInventoryItemForm(QWidget *parent,
-                                 const std::shared_ptr<ContainerOfItemStore> &itemStores,
+InventoryItemPickerForm::InventoryItemPickerForm(QWidget *parent,
+                                 const std::shared_ptr<thewarrior::models::GameData> &gameData,
                                  const std::string &resourcesPath,
-                                 MerchantInventoryType inventoryType)
+                                 std::set<ItemType> allowedItemTypes)
 : QDialog(parent),
-ui(Ui::addMerchantInventoryItemFormClass()),
-m_controller(itemStores, resourcesPath, inventoryType) {
+ui(Ui::inventoryItemPickerFormClass()),
+m_controller(gameData, resourcesPath, std::move(allowedItemTypes)) {
     ui.setupUi(this);
     setWindowIcon(QIcon(":/MapEditor Icon.png"));
     this->setFixedSize(this->geometry().size());
@@ -28,30 +27,30 @@ m_controller(itemStores, resourcesPath, inventoryType) {
     refreshCategoriesTable();
 }
 
-std::string AddMerchantInventoryItemForm::getResult() const {
+std::string InventoryItemPickerForm::getResult() const {
     return m_result;
 }
 
-void AddMerchantInventoryItemForm::initializeCategoriesTableControl() {
+void InventoryItemPickerForm::initializeCategoriesTableControl() {
     ui.tableWidgetItemCategories->setFixedWidth(300);
     ui.tableWidgetItemCategories->setHorizontalHeaderItem(0, new QTableWidgetItem("Categories"));
 }
 
-void AddMerchantInventoryItemForm::initializeItemsTableControl() {
+void InventoryItemPickerForm::initializeItemsTableControl() {
     ui.tableWidgetItems->setHorizontalHeaderItem(0, new QTableWidgetItem("Id"));
     ui.tableWidgetItems->setHorizontalHeaderItem(1, new QTableWidgetItem("Name"));
     ui.tableWidgetItems->setHorizontalHeaderItem(2, new QTableWidgetItem("Description"));
     ui.tableWidgetItems->setColumnWidth(1, 200);
 }
 
-void AddMerchantInventoryItemForm::connectUIActions() {
-    connect(ui.pushButtonOK, &QPushButton::clicked, this, &AddMerchantInventoryItemForm::onPushButtonOKClick);
-    connect(ui.pushButtonCancel, &QPushButton::clicked, this, &AddMerchantInventoryItemForm::reject);
-    connect(ui.tableWidgetItemCategories->selectionModel(), &QItemSelectionModel::selectionChanged, this, &AddMerchantInventoryItemForm::onTableWidgetItemCategoriesSelectionChanged);
-    connect(ui.tableWidgetItems, &QTableWidget::itemDoubleClicked, this, &AddMerchantInventoryItemForm::onPushButtonOKClick);
+void InventoryItemPickerForm::connectUIActions() {
+    connect(ui.pushButtonOK, &QPushButton::clicked, this, &InventoryItemPickerForm::onPushButtonOKClick);
+    connect(ui.pushButtonCancel, &QPushButton::clicked, this, &InventoryItemPickerForm::reject);
+    connect(ui.tableWidgetItemCategories->selectionModel(), &QItemSelectionModel::selectionChanged, this, &InventoryItemPickerForm::onTableWidgetItemCategoriesSelectionChanged);
+    connect(ui.tableWidgetItems, &QTableWidget::itemDoubleClicked, this, &InventoryItemPickerForm::onPushButtonOKClick);
 }
 
-void AddMerchantInventoryItemForm::refreshCategoriesTable() {
+void InventoryItemPickerForm::refreshCategoriesTable() {
     // Get the selected category
     std::string selectedCategory;
     auto currentCategoryItems = ui.tableWidgetItemCategories->selectedItems();
@@ -76,7 +75,7 @@ void AddMerchantInventoryItemForm::refreshCategoriesTable() {
     }
 }
 
-void AddMerchantInventoryItemForm::refreshItemsTable() {
+void InventoryItemPickerForm::refreshItemsTable() {
     ui.tableWidgetItems->model()->removeRows(0, ui.tableWidgetItems->rowCount());
     auto currentItemCategorySelections = ui.tableWidgetItemCategories->selectionModel()->selectedRows();
     if (currentItemCategorySelections.length() == 1) {
@@ -85,7 +84,7 @@ void AddMerchantInventoryItemForm::refreshItemsTable() {
         std::vector<std::string> itemIds;
         std::ranges::transform(itemsToDisplay,
                 std::back_inserter(itemIds),
-                [](const mapeditor::controllers::AddMerchantInventoryItemFormController::ItemListDisplay &itemDisplay) -> std::string { return itemDisplay.id; });
+                [](const mapeditor::controllers::InventoryItemPickerFormController::ItemListDisplay &itemDisplay) -> std::string { return itemDisplay.id; });
         auto itemIdsWithIcon = m_controller.getIconsFromItemIds(itemIds, m_controller.getResourcesPath());
         int index = 0;
         for (const auto &item : itemsToDisplay) {
@@ -102,11 +101,11 @@ void AddMerchantInventoryItemForm::refreshItemsTable() {
     }
 }
 
-void AddMerchantInventoryItemForm::onTableWidgetItemCategoriesSelectionChanged() {
+void InventoryItemPickerForm::onTableWidgetItemCategoriesSelectionChanged() {
     refreshItemsTable();
 }
 
-void AddMerchantInventoryItemForm::onPushButtonOKClick() {
+void InventoryItemPickerForm::onPushButtonOKClick() {
     auto itemId = getSelectedItemId();
     if (!itemId.has_value()) {
         ErrorMessage::show("You must select an item from the list");
@@ -116,7 +115,7 @@ void AddMerchantInventoryItemForm::onPushButtonOKClick() {
     accept();
 }
 
-std::optional<std::string> AddMerchantInventoryItemForm::getSelectedItemId() const {
+std::optional<std::string> InventoryItemPickerForm::getSelectedItemId() const {
     auto selectedRows = ui.tableWidgetItems->selectionModel()->selectedRows();
     if (selectedRows.count() == 1) {
         return selectedRows[0].data().toString().toStdString();
@@ -124,7 +123,7 @@ std::optional<std::string> AddMerchantInventoryItemForm::getSelectedItemId() con
     return std::nullopt;
 }
 
-QIcon AddMerchantInventoryItemForm::getCategoryIcon(const std::string &categoryName) {
+QIcon InventoryItemPickerForm::getCategoryIcon(const std::string &categoryName) {
     if (categoryName == "Weapon") {
         return QIcon(":/sword.png");
     }

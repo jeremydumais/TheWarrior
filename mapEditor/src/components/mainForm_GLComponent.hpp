@@ -8,6 +8,7 @@
 #include <vector>
 #include "gameMap.hpp"
 #include "../mapOpenGLWidget.hpp"
+#include "gameData.hpp"
 #include "glComponentController.hpp"
 #include "mapTile.hpp"
 #include "mapView.hpp"
@@ -38,6 +39,7 @@ class MainForm_GLComponent : public QWidget {
     bool isClipboardEmpty() const;
     void setCurrentMap(const std::shared_ptr<thewarrior::models::GameMap> &map);
     void setResourcesPath(const std::string &path);
+    void setGameData(const std::shared_ptr<thewarrior::models::GameData> &gameData);
     void setSelectionMode(SelectionMode mode);
     void restorePreviousSelectionMode();
     void setMapFocus();

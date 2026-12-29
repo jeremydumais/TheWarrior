@@ -9,6 +9,7 @@
 #include <vector>
 #include "ui_editMerchantInventoryForm.h"
 #include "editMerchantInventoryFormController.hpp"
+#include "gameData.hpp"
 #include "merchantInventory.hpp"
 #include "merchantInventoryDTO.hpp"
 #include "qTableWidgetKeyPressWatcher.h"
@@ -19,7 +20,7 @@ Q_OBJECT
 
  public:
     EditMerchantInventoryForm(QWidget *parent,
-                        const std::shared_ptr<mapeditor::controllers::ContainerOfItemStore> &itemStores,
+                        const std::shared_ptr<thewarrior::models::GameData> &gameData,
                         const std::string &resourcesPath,
                         thewarrior::models::MerchantInventoryType inventoryType,
                         const std::optional<mapeditor::controllers::MerchantInventoryDTO> &selectedMerchantInventory,

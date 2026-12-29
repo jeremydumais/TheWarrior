@@ -6,14 +6,15 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/filesystem.hpp>
 #include "configurationManager.hpp"
+#include "gameDataStorage.hpp"
 #include "itemStore.hpp"
 #include "itemStoreStorage.hpp"
 #include "mainController.hpp"
-#include "manageItemStoreController.hpp"
 #include "manageMonsterStoreController.hpp"
 #include "merchantInventoryDTO.hpp"
 #include "monsterStore.hpp"
@@ -23,11 +24,13 @@
 #include "types.hpp"
 
 using commoneditor::ui::TextureDTO;
+using thewarrior::models::GameData;
 using thewarrior::models::GameMap;
 using thewarrior::models::ItemStore;
 using thewarrior::models::MonsterStore;
 using thewarrior::models::Texture;
 using thewarrior::storage::ConfigurationManager;
+using thewarrior::storage::GameDataStorage;
 using thewarrior::storage::ItemStoreStorage;
 using thewarrior::storage::MonsterStoreStorage;
 using thewarrior::utils::SpecialFolders;
@@ -76,8 +79,8 @@ const std::shared_ptr<ContainerOfMonsterStore> &MainController::getMonsterStores
     return m_monsterStores;
 }
 
-const std::shared_ptr<ContainerOfItemStore> &MainController::getItemStores() const {
-    return m_itemStores;
+const std::shared_ptr<GameData> &MainController::getGameData() const {
+    return m_gameData;
 }
 
 bool MainController::canDisableCanSteppedOnForSelectedTiles() const {
@@ -225,30 +228,18 @@ bool MainController::removeMonsterZone(const std::string &name) {
     return true;
 }
 
-bool MainController::loadConfiguredItemStores() {
-    if (m_itemStores == nullptr) {
-        m_itemStores = std::make_shared<ContainerOfItemStore>();
+bool MainController::loadGameData() {
+    GameDataStorage storage;
+    std::shared_ptr<GameData> store = std::make_shared<GameData>();
+    try {
+        storage.loadGameData(fmt::format("{0}/gamedata/gameData.gdt", m_resourcesPath), store);
+        m_gameData = std::move(store);
+        return true;
     }
-    ManageItemStoreController manageItemStoreController(m_resourcesPath, m_userConfigFolder);
-    if (!manageItemStoreController.loadItemStore()) {
-        m_lastError = fmt::format("Unable to load configured item store list. {0}",
-                                  manageItemStoreController.getLastError());
+    catch(const std::exception &err) {
+        m_lastError = err.what();
         return false;
     }
-    m_itemStores->clear();
-    for (const auto &itemStoreInfo : manageItemStoreController.getItemStores()) {
-        ItemStoreStorage storage;
-        std::shared_ptr<ItemStore> store = std::make_shared<ItemStore>();
-        try {
-            storage.loadItemStore(fmt::format("{0}/items/{1}", m_resourcesPath, itemStoreInfo.filename), store);
-            m_itemStores->insert({ itemStoreInfo.name, store });
-        }
-        catch(const std::exception &err) {
-            m_lastError = err.what();
-            return false;
-        }
-    }
-    return true;
 }
 
 bool MainController::loadConfiguredMonsterStores() {

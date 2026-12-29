@@ -5,27 +5,25 @@
 #include <ranges>
 #include <string>
 #include <vector>
+#include "itemStore.hpp"
 #include "itemIconProvider.hpp"
 #include "textureUtils.hpp"
 
 using commoneditor::ui::TextureUtils;
+using thewarrior::models::ItemStore;
 
 namespace mapeditor::controllers {
 
 std::map<std::string, QIcon> ItemIconProvider::getIconsFromItemIds(
-    const std::shared_ptr<ContainerOfItemStore> &itemStores,
+    const ItemStore &itemStore,
     const std::vector<std::string> &itemIds,
     const std::string &resourcesPath) {
-    if (itemStores->empty()) {
-        return {};
-    }
 
     std::map<std::string, QIcon> retval;
     std::map<std::string, std::shared_ptr<QPixmap>> textures;
-    const auto itemStore = itemStores->begin()->second;
 
     for (const auto &itemId : itemIds) {
-        const auto &item = itemStore->findItem(itemId);
+        const auto &item = itemStore.findItem(itemId);
         if (item) {
             const auto &textureName = item->getTextureName();
             auto textureIter = std::ranges::find_if(textures,
@@ -33,7 +31,7 @@ std::map<std::string, QIcon> ItemIconProvider::getIconsFromItemIds(
                     return texturePixmap.first == textureName;
                 });
             std::shared_ptr<QPixmap> pixmap = nullptr;
-            auto texture = itemStore->getTextureContainer().getTextureByName(textureName);
+            auto texture = itemStore.getTextureContainer().getTextureByName(textureName);
             if (texture.has_value()) {
                 if (textureIter == textures.end()) {
                     const auto completeTexturePath = fmt::format("{0}/textures/{1}", resourcesPath, texture->get().getFilename());
@@ -53,5 +51,6 @@ std::map<std::string, QIcon> ItemIconProvider::getIconsFromItemIds(
     }
     return retval;
 }
+
 
 }  // namespace mapeditor::controllers

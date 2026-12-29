@@ -175,6 +175,14 @@ void TilePropsComponent::disableFieldsChangeEvent() {
 void TilePropsComponent::enableFieldsChangeEvent() {
     m_disableFieldsChangedEvent = false;
 }
+    
+void TilePropsComponent::refreshGameDataAvailability() {
+    const bool isGameDataAvailable = m_controller.getGLComponentController()->getGameData() != nullptr;
+    ui.tableWidgetMapTileTriggers->setEnabled(isGameDataAvailable);
+    ui.pushButtonAddTileEvent->setEnabled(isGameDataAvailable);
+    ui.pushButtonEditTileEvent->setEnabled(isGameDataAvailable);
+    ui.pushButtonDeleteTileEvent->setEnabled(isGameDataAvailable);
+}
 
 void TilePropsComponent::refreshEventList(const std::set<mapeditor::controllers::MapTileTriggerDTO> &triggers) {
     ui.tableWidgetMapTileTriggers->model()->removeRows(0, ui.tableWidgetMapTileTriggers->rowCount());
@@ -246,6 +254,7 @@ void TilePropsComponent::onTileSelected(std::vector<MapTileDTO> tiles) {
     refreshEventList(m_controller.getTilesCommonTriggers());
     m_disableFieldsChangedEvent = false;
     setEnabledWidgetsInLayout(ui.verticalLayout_4, true);
+    refreshGameDataAvailability();
     refreshMonsterZoneComboBoxEnableStatus();
 }
 
@@ -303,7 +312,6 @@ bool isChildWidgetOfAnyLayout(QLayout *layout, QWidget *widget) {
             return true;
         }
     }
-
     return false;
 }
 

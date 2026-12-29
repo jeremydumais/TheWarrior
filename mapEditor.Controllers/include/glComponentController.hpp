@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <boost/optional/optional.hpp>
+#include "gameData.hpp"
 #include "gameMap.hpp"
 #include "mapTile.hpp"
 #include "mapTileDTO.hpp"
@@ -27,6 +28,7 @@ class GLComponentController {
     std::shared_ptr<thewarrior::models::GameMap> getMap() const;
     const std::string &getLastError() const;
     const std::string &getMapMusicFileName() const;
+    std::shared_ptr<thewarrior::models::GameData> getGameData() const;
     int getBattleLandscapeTextureIndex() const;
     std::vector<thewarrior::models::MapTile *> getCurrentMapTiles();
     std::vector<MapTileDTO> getSelectedMapTiles() const;
@@ -63,6 +65,7 @@ class GLComponentController {
             int offsetBottom);
     void setMapMusicFilename(const std::string &filename);
     void setMapBattleLandscapeTextureIndex(int index);
+    void setGameData(const std::shared_ptr<thewarrior::models::GameData> &gameData);
     void setLastSelectedTexture(const std::string &name, int index);
     void setLastSelectedObject(const std::string &name, int index);
     void clearLastSelectedTexture();
@@ -101,6 +104,7 @@ class GLComponentController {
  private:
     std::shared_ptr<thewarrior::models::GameMap> m_map;
     std::vector<thewarrior::models::MapTile *> m_currentMapTiles;
+    std::shared_ptr<thewarrior::models::GameData> m_gameData;
     std::set<int> m_selectedIndices;
     std::vector<std::shared_ptr<thewarrior::models::GameMap>> m_editHistory;
     size_t m_historyCurrentIndex;

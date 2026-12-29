@@ -8,7 +8,7 @@ include_directories(PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 add_executable(${PROJECT_UNITTEST_NAME} ${INCLUDE_PATH}
   ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/addMerchantInventoryItemFormController_unittest.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/inventoryItemPickerFormController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/containerOfMonsterStoreTestUtils.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/editMapTileTriggerFormController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/editConversationNodeBaseFormController_unittest.cpp
@@ -17,9 +17,7 @@ add_executable(${PROJECT_UNITTEST_NAME} ${INCLUDE_PATH}
   ${CMAKE_CURRENT_SOURCE_DIR}/editMonsterEncounterFormController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/editMonsterZoneFormController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/editNPCFormController_unittest.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/itemStoreInfoJSONSerializer_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/mainController_unittest.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/manageItemStoreController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/manageMonsterStoreController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/mapTileDTOUtils_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/mapTileTriggerDTOUtils_unittest.cpp

@@ -6,21 +6,21 @@
 #include <set>
 #include <string>
 #include <vector>
-#include "merchantInventory.hpp"
-#include "types.hpp"
+#include "gameData.hpp"
+#include "itemType.hpp"
 
 namespace mapeditor::controllers {
 
-class AddMerchantInventoryItemFormController {
+class InventoryItemPickerFormController {
  public:
     struct ItemListDisplay {
         std::string id;
         std::string name;
         std::string description;
     };
-    AddMerchantInventoryItemFormController(const std::shared_ptr<ContainerOfItemStore> &itemStores,
+    InventoryItemPickerFormController(const std::shared_ptr<thewarrior::models::GameData> &gameData,
                                           const std::string &resourcesPath,
-                                          thewarrior::models::MerchantInventoryType inventoryType);
+                                      std::set<thewarrior::models::ItemType> allowedItemTypes);
     const std::string &getResourcesPath() const;
     std::set<std::string> getItemCategories() const;
     std::vector<ItemListDisplay> getItemsFromCategory(const std::string &categoryName) const;
@@ -28,10 +28,9 @@ class AddMerchantInventoryItemFormController {
                                                      const std::string &resourcesPath) const;
 
  private:
-    std::shared_ptr<ContainerOfItemStore> m_itemStores;
+    std::shared_ptr<thewarrior::models::GameData> m_gameData;
     std::string m_resourcesPath;
-    thewarrior::models::MerchantInventoryType m_inventoryType;
-   
+    std::set<thewarrior::models::ItemType> m_allowedItemTypes;
 };
 
 }  // namespace mapeditor::controllers

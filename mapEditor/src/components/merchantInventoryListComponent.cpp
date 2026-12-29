@@ -10,16 +10,16 @@
 #include <vector>
 #include "editMerchantInventoryForm.hpp"
 #include "errorMessage.hpp"
+#include "gameData.hpp"
 #include "merchantInventory.hpp"
 #include "uiUtils.hpp"
-#include "types.hpp"
 #include "warningMessage.hpp"
 
 using commoneditor::ui::ErrorMessage;
 using commoneditor::ui::WarningMessage;
 using commoneditor::ui::UIUtils;
 using mapeditor::controllers::GLComponentController;
-using mapeditor::controllers::ContainerOfItemStore;
+using thewarrior::models::GameData;
 using thewarrior::models::MerchantInventoryType;
 
 MerchantInventoryListComponent::MerchantInventoryListComponent(QWidget *parent,
@@ -81,59 +81,27 @@ void MerchantInventoryListComponent::enableFieldsChangeEvent() {
     m_disableFieldsChangedEvent = false;
 }
 
-/*
-std::vector<MonsterZoneDTO> MonsterZoneListComponent::getMonsterZones() const {
-    return m_controller.getMonsterZones();
-}
-
-std::optional<const MonsterZoneDTO> MonsterZoneListComponent::getSelectedMonsterZoneInMonsterZoneList() const {
-    if (ui.tableWidgetMonsterZone->selectionModel()->hasSelection()) {
-        // Find the selected monster zone
-        const auto selectedRow = ui.tableWidgetMonsterZone->selectionModel()->selectedRows()[0];
-        auto selectedItemName { selectedRow.sibling(selectedRow.row(), 1).data().toString().toStdString() };
-        return m_controller.getMonsterZoneByName(selectedItemName);
-    } else {
-        return std::nullopt;
-    }
-}*/
-
-void MerchantInventoryListComponent::setItemStores(const std::shared_ptr<ContainerOfItemStore> &itemStores) {
-    m_controller.setItemStores(itemStores);
+void MerchantInventoryListComponent::setGameData(const std::shared_ptr<GameData> &gameData) {
+    m_controller.setGameData(gameData);
 }
 
 void MerchantInventoryListComponent::setResourcesPath(const std::string &resourcesPath) {
     m_resourcesPath = resourcesPath;
 }
-/*
-void MonsterZoneListComponent::confirmValidityOfOneMonsterZoneCheckBox() {
-    const auto &zones = m_controller.getMonsterZones();
-    if (zones.size() != 1 &&
-        ui.checkBoxOneMonsterZoneForAllTheMap->checkState() == Qt::CheckState::Checked) {
-        ui.checkBoxOneMonsterZoneForAllTheMap->setCheckState(Qt::CheckState::Unchecked);
-    }
-}
 
-std::string MonsterZoneListComponent::getMonsterZoneColor(const std::string &zoneName) const {
-    const auto &zone = m_controller.getMonsterZoneByName(zoneName);
-    if (zone.has_value()) {
-        return zone->m_colorValue;
-    }
-    return "";
+void MerchantInventoryListComponent::refreshGameDataAvailability() {
+    const bool isGameDataAvailable = m_controller.getGameData() != nullptr;
+    ui.tableWidgetMerchantInventory->setEnabled(isGameDataAvailable);
+    ui.pushButtonAddMerchantInventory->setEnabled(isGameDataAvailable);
+    ui.pushButtonEditMerchantInventory->setEnabled(isGameDataAvailable);
+    ui.pushButtonDeleteMerchantInventory->setEnabled(isGameDataAvailable);
 }
-
-bool MonsterZoneListComponent::isMonsterZonesEmpty() const {
-    return m_controller.isMonsterZonesEmpty();
-}
-
-bool MonsterZoneListComponent::isOnlyOneMonsterZoneChecked() const {
-    return ui.checkBoxOneMonsterZoneForAllTheMap->checkState() == Qt::CheckState::Checked;
-}*/
 
 void MerchantInventoryListComponent::onPushButtonAddMerchantInventory(MerchantInventoryType inventoryType) {
     m_glComponent->stopAutoUpdate();
     const std::vector<std::string> alreadyUsedMerchantInventoryNames = m_controller.getAlreadyUsedMerchantInventoryNames();
     EditMerchantInventoryForm formEditMerchantInventory(this,
-            m_controller.getItemStores(),
+            m_controller.getGameData(),
             m_resourcesPath,
             inventoryType,
             std::nullopt,
@@ -152,7 +120,7 @@ void MerchantInventoryListComponent::onPushButtonEditMerchantInventoryClick() {
         if (merchantInventory.has_value()) {
             const std::vector<std::string> alreadyUsedMerchantInventoryNames = m_controller.getAlreadyUsedMerchantInventoryNames();
             EditMerchantInventoryForm formEditMerchantInventory(this,
-                    m_controller.getItemStores(),
+                    m_controller.getGameData(),
                     m_resourcesPath,
                     merchantInventory->get().inventoryType,
                     merchantInventory.value(),

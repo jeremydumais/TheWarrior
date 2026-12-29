@@ -1,5 +1,6 @@
 <RCC>
   <qresource>
+    <file>browseInventoryItems.png</file>
     <file>shield.png</file>
     <file>sword.png</file>
     <file>statsitem.png</file>

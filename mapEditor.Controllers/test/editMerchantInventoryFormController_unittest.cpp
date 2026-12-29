@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "editMerchantInventoryFormController.hpp"
+#include "gameData.hpp"
 
 namespace mapeditor::controllers::editmerchantzoneformcontroller::unittest {
 
@@ -8,7 +9,7 @@ class EditMerchantInventoryFormControllerNameValidationTest : public ::testing::
     std::shared_ptr<EditMerchantInventoryFormController> makeController(
         const std::optional<MerchantInventoryDTO> &selectedMerchantInventory = std::nullopt) {
         return std::make_shared<EditMerchantInventoryFormController>(
-            std::make_shared<ContainerOfItemStore>(),
+            std::make_shared<thewarrior::models::GameData>(),
             "fakeResourcesPath",
             thewarrior::models::MerchantInventoryType::WeaponsAndArmors,
             selectedMerchantInventory,

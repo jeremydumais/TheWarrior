@@ -8,13 +8,16 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
-#include "addMerchantInventoryItemForm.hpp"
+#include "inventoryItemPickerForm.hpp"
 #include "editMerchantInventoryFormController.hpp"
 #include "editMerchantInventoryItemPriceOverrideForm.hpp"
 #include "errorMessage.hpp"
+#include "gameData.hpp"
 #include "itemPricingDTO.hpp"
+#include "itemType.hpp"
 #include "merchantInventory.hpp"
 #include "merchantInventoryDTO.hpp"
 #include "types.hpp"
@@ -24,17 +27,18 @@ using commoneditor::ui::ErrorMessage;
 using commoneditor::ui::UIUtils;
 using mapeditor::controllers::MerchantInventoryDTO;
 using mapeditor::controllers::ItemPricingDTO;
+using thewarrior::models::ItemType;
 using thewarrior::models::MerchantInventoryType;
 
 EditMerchantInventoryForm::EditMerchantInventoryForm(QWidget *parent,
-                                         const std::shared_ptr<mapeditor::controllers::ContainerOfItemStore> &itemStores,
+                                         const std::shared_ptr<thewarrior::models::GameData> &gameData,
                                          const std::string &resourcesPath,
                                          MerchantInventoryType inventoryType,
                                          const std::optional<MerchantInventoryDTO> &selectedMerchantInventory,
                                          const std::vector<std::string> &alreadyUsedMerchantInventoryNames)
     : QDialog(parent),
     ui(Ui::editMerchantInventoryFormClass()),
-    m_controller(itemStores, resourcesPath, inventoryType, selectedMerchantInventory, alreadyUsedMerchantInventoryNames) {
+    m_controller(gameData, resourcesPath, inventoryType, selectedMerchantInventory, alreadyUsedMerchantInventoryNames) {
     ui.setupUi(this);
     setWindowIcon(QIcon(":/MapEditor Icon.png"));
     this->setFixedSize(this->geometry().size());
@@ -135,13 +139,16 @@ void EditMerchantInventoryForm::onPushButtoOKItemClick() {
 }
 
 void EditMerchantInventoryForm::onPushButtonAddItemClick() {
-    AddMerchantInventoryItemForm formAddMerchantInventoryItem(this,
-        m_controller.getItemStores(),
+    const auto allowedItemTypes = m_controller.getInventoryType() == MerchantInventoryType::WeaponsAndArmors
+        ? std::set{ItemType::Weapon, ItemType::Armor}
+        : std::set{ItemType::StatsItem};
+    InventoryItemPickerForm formInventoryItemPicker(this,
+        m_controller.getGameData(),
         m_controller.getResourcesPath(),
-        m_controller.getInventoryType());
-    UIUtils::centerToScreen(&formAddMerchantInventoryItem);
-    if (formAddMerchantInventoryItem.exec() == QDialog::Accepted) {
-        const auto itemId = formAddMerchantInventoryItem.getResult();
+        allowedItemTypes);
+    UIUtils::centerToScreen(&formInventoryItemPicker);
+    if (formInventoryItemPicker.exec() == QDialog::Accepted) {
+        const auto itemId = formInventoryItemPicker.getResult();
         if (!m_controller.addItem(itemId)) {
             ErrorMessage::show(m_controller.getLastError());
             return;

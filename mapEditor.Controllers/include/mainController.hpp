@@ -5,6 +5,7 @@
 #include <vector>
 #include <boost/serialization/access.hpp>
 #include "configurationManager.hpp"
+#include "gameData.hpp"
 #include "gameMap.hpp"
 #include "glComponentController.hpp"
 #include "merchantInventoryDTO.hpp"
@@ -25,7 +26,7 @@ class MainController {
     const std::string &getUserConfigFolder() const;
     const std::vector<thewarrior::models::Texture>& getTextures() const;
     const std::shared_ptr<ContainerOfMonsterStore> &getMonsterStores() const;
-    const std::shared_ptr<ContainerOfItemStore> &getItemStores() const;
+    const std::shared_ptr<thewarrior::models::GameData> &getGameData() const;
     bool canDisableCanSteppedOnForSelectedTiles() const;
     void setGLComponentController(GLComponentController *controller);
     bool createMap(unsigned int width, unsigned int height);
@@ -43,7 +44,7 @@ class MainController {
     bool addMonsterZone(const MonsterZoneDTO &monsterZoneDTO);
     bool replaceMonsterZone(const std::string &name, const MonsterZoneDTO &monsterZoneDTO);
     bool removeMonsterZone(const std::string &name);
-    bool loadConfiguredItemStores();
+    bool loadGameData();
     bool loadConfiguredMonsterStores();
     bool addNPC(const NPCDTO &npcDTO);
     bool replaceNPC(const std::string &id, const NPCDTO &npcDTO);
@@ -81,7 +82,7 @@ class MainController {
     std::unique_ptr<thewarrior::storage::ConfigurationManager> m_configManager = nullptr;
     GLComponentController *m_glComponentController = nullptr;
     std::shared_ptr<thewarrior::models::GameMap> m_map = nullptr;
-    std::shared_ptr<ContainerOfItemStore> m_itemStores = nullptr;
+    std::shared_ptr<thewarrior::models::GameData> m_gameData = nullptr;
     std::shared_ptr<ContainerOfMonsterStore> m_monsterStores = nullptr;
 };
 

@@ -85,7 +85,9 @@ void NPCListComponent::setResourcesPath(const std::string &resourcesPath) {
 }
 
 void NPCListComponent::restoreEditForm(const Point<> &position) {
-    // Make sure you did not cancel with th ESC key
+    if (!m_editForm) {
+        return;
+    }
     if (position != Point<>(-1, -1)) {
         m_editForm->restoreFromPicker(position);
     }

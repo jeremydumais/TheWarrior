@@ -29,6 +29,7 @@
 
 using commoneditor::ui::TextureDTO;
 using commoneditor::ui::TextureUtils;
+using thewarrior::models::GameData;
 using thewarrior::models::MonsterZone;
 using thewarrior::models::NPC;
 using thewarrior::models::Texture;
@@ -70,6 +71,10 @@ const std::string &GLComponentController::getLastError() const {
 
 const std::string &GLComponentController::getMapMusicFileName() const {
     return m_map->getMusicFilename();
+}
+
+std::shared_ptr<thewarrior::models::GameData> GLComponentController::getGameData() const {
+    return m_gameData;
 }
 
 int GLComponentController::getBattleLandscapeTextureIndex() const {
@@ -289,6 +294,10 @@ const std::vector<thewarrior::models::MapTile> &GLComponentController::getClipbo
 
 const std::set<int> &GLComponentController::getClipboardSelectedTileIndices() const {
     return m_clipboardSelectedIndices;
+}
+
+void GLComponentController::setGameData(const std::shared_ptr<GameData> &gameData) {
+    m_gameData = gameData;
 }
 
 void GLComponentController::setLastSelectedTexture(const std::string &name,

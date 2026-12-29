@@ -10,20 +10,24 @@
 #include <boost/algorithm/string/case_conv.hpp>
 #include <boost/algorithm/string/trim.hpp>
 #include "editMerchantInventoryFormController.hpp"
+#include "gameData.hpp"
 #include "itemIconProvider.hpp"
 #include "itemPricingDTO.hpp"
+#include "itemStore.hpp"
 #include "merchantInventoryDTO.hpp"
 
+using thewarrior::models::GameData;
+using thewarrior::models::ItemStore;
 using thewarrior::models::MerchantInventoryType;
 
 namespace mapeditor::controllers {
 
-EditMerchantInventoryFormController::EditMerchantInventoryFormController(const std::shared_ptr<ContainerOfItemStore> &itemStores,
+EditMerchantInventoryFormController::EditMerchantInventoryFormController(const std::shared_ptr<GameData> &gameData,
     const std::string &resourcesPath,
     thewarrior::models::MerchantInventoryType inventoryType,
     const std::optional<MerchantInventoryDTO> &selectedMerchantInventory,
     const std::vector<std::string> &alreadyUsedMerchantInventoryNames) 
-: m_itemStores(itemStores),
+: m_gameData(gameData),
 m_resourcesPath(resourcesPath),
 m_inventoryType(inventoryType),
 m_selectedMerchantInventory(selectedMerchantInventory),
@@ -38,8 +42,12 @@ const std::string &EditMerchantInventoryFormController::getLastError() const {
     return m_lastError;
 }
 
-const std::shared_ptr<ContainerOfItemStore> &EditMerchantInventoryFormController::getItemStores() const {
-    return m_itemStores;
+const std::shared_ptr<GameData> &EditMerchantInventoryFormController::getGameData() const {
+    return m_gameData;
+}
+
+const ItemStore &EditMerchantInventoryFormController::getItemStore() const {
+    return m_gameData->getItemStore();
 }
 
 const std::string &EditMerchantInventoryFormController::getResourcesPath() const {
@@ -74,7 +82,7 @@ std::optional<std::reference_wrapper<EditMerchantInventoryFormController::ItemPr
 
 std::map<std::string, QIcon> EditMerchantInventoryFormController::getIconsFromItemIds(const std::vector<std::string> &itemIds,
                                                                                       const std::string &resourcesPath) const {
-    return ItemIconProvider::getIconsFromItemIds(m_itemStores, itemIds, resourcesPath);
+    return ItemIconProvider::getIconsFromItemIds(m_gameData->getItemStore(), itemIds, resourcesPath);
 }
 
 bool EditMerchantInventoryFormController::addItem(const std::string &itemId) {
@@ -126,11 +134,8 @@ void EditMerchantInventoryFormController::setOverridePrices(const std::string &i
 
 
 void EditMerchantInventoryFormController::generateItemsProperties() {
-    if (m_itemStores->empty()) {
-        return;
-    }
-
-    const auto items = m_itemStores->begin()->second->getItems();
+    const auto &itemStore = m_gameData->getItemStore();
+    const auto items = itemStore.getItems();
     for (const auto &item : items) {
         const auto iter = std::ranges::find_if(m_items, [&item](const MerchantInventoryItemDTO &itemDTO) {
             return itemDTO.id == item->getId();

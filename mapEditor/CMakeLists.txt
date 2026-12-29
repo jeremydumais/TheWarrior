@@ -1,6 +1,6 @@
 # Set project name
 set(PROJECT_NAME    "MapEditor")
-project(${PROJECT_NAME} VERSION 1.4.0)
+project(${PROJECT_NAME} VERSION 1.5.0)
 
 include_directories(${QT_INCLUDE_PATH}
                     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -30,12 +30,11 @@ set(PROJECT_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/components/textureSelectionDockWidget.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/components/mapPropsComponent.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/aboutBoxForm.cpp
-                         ${CMAKE_CURRENT_SOURCE_DIR}/src/addMerchantInventoryItemForm.cpp
+                         ${CMAKE_CURRENT_SOURCE_DIR}/src/inventoryItemPickerForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editConversationActionForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editConversationChoiceForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editConversationDialogueForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editConversationScenarioForm.cpp
-                         ${CMAKE_CURRENT_SOURCE_DIR}/src/editItemStoreForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editMerchantInventoryForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editMerchantInventoryItemPriceOverrideForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editMonsterEncounterForm.cpp
@@ -47,7 +46,6 @@ set(PROJECT_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editTileActionChangeMapPropertiesForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editTileActionOpenChestPropertiesForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/imageAttributionsForm.cpp
-                         ${CMAKE_CURRENT_SOURCE_DIR}/src/manageItemStoreForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/manageMonsterStoreForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/mapOpenGLWidget.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/monsterPickerForm.cpp

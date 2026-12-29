@@ -4,8 +4,10 @@
 #include <ranges>
 #include <boost/variant/get.hpp>
 #include "conversationScenario.hpp"
+#include "gameData.hpp"
 #include "merchantInventoryListComponentController.hpp"
-#include "types.hpp"
+
+using thewarrior::models::GameData;
 
 namespace mapeditor::controllers {
 
@@ -25,8 +27,8 @@ std::optional<std::reference_wrapper<MerchantInventoryDTO>> MerchantInventoryLis
     return m_glComponentController->getMerchantInventoryByName(name);
 }
 
-std::shared_ptr<ContainerOfItemStore> MerchantInventoryListComponentController::getItemStores() const {
-    return m_itemStores;
+std::shared_ptr<GameData> MerchantInventoryListComponentController::getGameData() const {
+    return m_gameData;
 }
 
 std::vector<std::string> MerchantInventoryListComponentController::getAlreadyUsedMerchantInventoryNames() const {
@@ -75,8 +77,8 @@ bool MerchantInventoryListComponentController::isMerchantInventoryUsed(const std
     return false;
 }
 
-void MerchantInventoryListComponentController::setItemStores(const std::shared_ptr<ContainerOfItemStore> &itemStores) {
-    m_itemStores = itemStores;
+void MerchantInventoryListComponentController::setGameData(const std::shared_ptr<thewarrior::models::GameData> &gameData) {
+    m_gameData = gameData;
 }
 
 }  // namespace mapeditor::controllers

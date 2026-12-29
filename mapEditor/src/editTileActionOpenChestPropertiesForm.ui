@@ -10,6 +10,12 @@
     <height>247</height>
    </rect>
   </property>
+  <property name="minimumSize">
+   <size>
+    <width>422</width>
+    <height>247</height>
+   </size>
+  </property>
   <property name="windowTitle">
    <string>Edit Open Chest Properties</string>
   </property>
@@ -94,31 +100,70 @@
       </size>
      </property>
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="pageItem">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+        <horstretch>0</horstretch>
+        <verstretch>0</verstretch>
+       </sizepolicy>
+      </property>
       <widget class="QWidget" name="formLayoutWidget_3">
        <property name="geometry">
         <rect>
          <x>0</x>
          <y>10</y>
-         <width>389</width>
-         <height>41</height>
+         <width>391</width>
+         <height>50</height>
         </rect>
        </property>
-       <layout class="QFormLayout" name="formLayout_4">
+       <layout class="QHBoxLayout" name="horizontalLayout_3">
         <property name="leftMargin">
          <number>30</number>
         </property>
-        <item row="0" column="0">
+        <item>
          <widget class="QLabel" name="label">
           <property name="text">
            <string>Item id inside :</string>
           </property>
          </widget>
         </item>
-        <item row="0" column="1">
-         <widget class="QLineEdit" name="lineEditItemIdInside"/>
+        <item>
+         <widget class="QLineEdit" name="lineEditItemIdInside">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pushButtonBrowseInventoryItem">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="text">
+           <string extracomment="Select"/>
+          </property>
+          <property name="icon">
+           <iconset resource="../res/global.qrc">
+            <normaloff>:/browseInventoryItems.png</normaloff>:/browseInventoryItems.png</iconset>
+          </property>
+          <property name="iconSize">
+           <size>
+            <width>22</width>
+            <height>22</height>
+           </size>
+          </property>
+         </widget>
         </item>
        </layout>
       </widget>
@@ -207,6 +252,13 @@
   </layout>
  </widget>
  <tabstops>
+  <tabstop>spinBoxObjectTextureIndexOpenedChest</tabstop>
+  <tabstop>radioButtonItem</tabstop>
+  <tabstop>radioButtonGold</tabstop>
+  <tabstop>radioButtonNothing</tabstop>
+  <tabstop>lineEditItemIdInside</tabstop>
+  <tabstop>pushButtonBrowseInventoryItem</tabstop>
+  <tabstop>spinBoxGoldAmount</tabstop>
   <tabstop>pushButtonOK</tabstop>
   <tabstop>pushButtonCancel</tabstop>
  </tabstops>
