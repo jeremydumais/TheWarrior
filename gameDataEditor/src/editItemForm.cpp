@@ -20,7 +20,9 @@ EditItemForm::EditItemForm(QWidget *parent,
 
     connectUIActions();
     if (m_itemIdToEdit.has_value()) {
-        this->setWindowTitle("Edit item");
+        setWindowTitle(tr("Edit item"));
+        ui.dialogTitle->setText(windowTitle());
+        ui.pushButtonOK->setText(tr("&Apply changes"));
         if (!loadExistingItemToForm()) {
             QTimer::singleShot(0, this, SLOT(close()));
         }
@@ -43,6 +45,7 @@ bool EditItemForm::loadExistingItemToForm()
         ui.lineEditTextureName->setText(existingItem->textureName.c_str());
         ui.spinBoxTextureIndex->setValue(existingItem->textureIndex);
         ui.lineEditOptionalDescription->setText(existingItem->optionalDescription.c_str());
+        ui.lineEditOptionalDescription->setCursorPosition(0);
         ui.spinBoxDefaultBuyPrice->setValue(static_cast<int>(existingItem->defaultBuyPrice));
         ui.spinBoxDefaultSellPrice->setValue(static_cast<int>(existingItem->defaultSellPrice));
     }

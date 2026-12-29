@@ -6,202 +6,280 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>570</width>
+    <width>610</width>
     <height>360</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Add armor item</string>
+   <string>Add armor</string>
   </property>
-  <layout class="QGridLayout" name="gridLayout">
-   <item row="1" column="0">
-    <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="dialogLayout">
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <property name="spacing">
+    <number>14</number>
+   </property>
+   <item>
+    <layout class="QHBoxLayout" name="heading">
      <item>
-      <layout class="QHBoxLayout" name="horizontalLayout">
-       <item>
-        <spacer name="horizontalSpacer">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>40</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
-        <widget class="QPushButton" name="pushButtonOK">
-         <property name="text">
-          <string>&amp;OK</string>
-         </property>
-         <property name="icon">
-          <iconset resource="../res/global.qrc">
-           <normaloff>:/commonEditor.UI/res/dialog-ok.svg</normaloff>:/commonEditor.UI/res/dialog-ok.svg</iconset>
-         </property>
-         <property name="default">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="pushButtonCancel">
-         <property name="text">
-          <string>&amp;Cancel</string>
-         </property>
-         <property name="icon">
-          <iconset resource="../res/global.qrc">
-           <normaloff>:/commonEditor.UI/res/dialog-close.svg</normaloff>:/commonEditor.UI/res/dialog-close.svg</iconset>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </item>
-    </layout>
-   </item>
-   <item row="0" column="0">
-    <layout class="QFormLayout" name="formLayout_3">
-     <item row="0" column="0">
-      <widget class="QLabel" name="label">
+      <widget class="QLabel" name="typeIcon">
        <property name="text">
-        <string>Id : </string>
+        <string/>
        </property>
-      </widget>
-     </item>
-     <item row="0" column="1">
-      <widget class="QLineEdit" name="lineEditId"/>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="label_2">
-       <property name="text">
-        <string>Name :</string>
+       <property name="pixmap">
+        <pixmap>:/shield.png</pixmap>
        </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QLineEdit" name="lineEditName"/>
-     </item>
-     <item row="4" column="0">
-      <widget class="QLabel" name="label_3">
-       <property name="text">
-        <string>Texture Name :</string>
+       <property name="scaledContents">
+        <bool>true</bool>
        </property>
-      </widget>
-     </item>
-     <item row="4" column="1">
-      <layout class="QHBoxLayout" name="horizontalLayout_3">
-       <item>
-        <widget class="QLineEdit" name="lineEditTextureName"/>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_4">
-         <property name="text">
-          <string>Texture Index :</string>
-         </property>
-         <property name="alignment">
-          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QSpinBox" name="spinBoxTextureIndex">
-         <property name="maximum">
-          <number>16777215</number>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="pushButtonTexturePicker">
-         <property name="text">
-          <string>Texture picker...</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </item>
-     <item row="8" column="0">
-      <widget class="QLabel" name="labelAttackGain">
-       <property name="text">
-        <string>Defense gain :</string>
+       <property name="minimumSize">
+        <size>
+         <width>32</width>
+         <height>32</height>
+        </size>
        </property>
-      </widget>
-     </item>
-     <item row="8" column="1">
-      <widget class="QLineEdit" name="lineEditDefenseGain">
        <property name="maximumSize">
         <size>
-         <width>80</width>
-         <height>16777215</height>
+         <width>32</width>
+         <height>32</height>
         </size>
        </property>
       </widget>
      </item>
-     <item row="5" column="0">
-      <widget class="QLabel" name="label_5">
+     <item>
+      <widget class="QLabel" name="dialogTitle">
        <property name="text">
-        <string>Description (Optional) : </string>
+        <string>Add armor</string>
        </property>
       </widget>
      </item>
-     <item row="5" column="1">
-      <widget class="QLineEdit" name="lineEditOptionalDescription"/>
+    </layout>
+   </item>
+   <item>
+    <layout class="QGridLayout" name="fields" columnstretch="0,2,0,1">
+     <property name="horizontalSpacing">
+      <number>12</number>
+     </property>
+     <property name="verticalSpacing">
+      <number>9</number>
+     </property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="lineEditNameLabel">
+       <property name="text">
+        <string>Name</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditName</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1" colspan="1">
+      <widget class="QLineEdit" name="lineEditName"/>
+     </item>
+     <item row="0" column="2">
+      <widget class="QLabel" name="lineEditIdLabel">
+       <property name="text">
+        <string>ID</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditId</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="3" colspan="1">
+      <widget class="QLineEdit" name="lineEditId"/>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="lineEditOptionalDescriptionLabel">
+       <property name="text">
+        <string>Description</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditOptionalDescription</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1" colspan="3">
+      <widget class="QLineEdit" name="lineEditOptionalDescription">
+       <property name="placeholderText">
+        <string>Optional</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0" colspan="4">
+      <widget class="QLabel" name="textureHeading">
+       <property name="text">
+        <string>TEXTURE</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="lineEditTextureNameLabel">
+       <property name="text">
+        <string>Texture name</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditTextureName</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1" colspan="1">
+      <widget class="QLineEdit" name="lineEditTextureName"/>
+     </item>
+     <item row="3" column="2">
+      <widget class="QLabel" name="spinBoxTextureIndexLabel">
+       <property name="text">
+        <string>Index</string>
+       </property>
+       <property name="buddy">
+        <cstring>spinBoxTextureIndex</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="3" colspan="1">
+      <widget class="QSpinBox" name="spinBoxTextureIndex">
+       <property name="maximum">
+        <number>16777215</number>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QPushButton" name="pushButtonTexturePicker">
+       <property name="text">
+        <string>Choose texture…</string>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="0" colspan="4">
+      <widget class="QLabel" name="pricesHeading">
+       <property name="text">
+        <string>DEFAULT PRICES</string>
+       </property>
+      </widget>
      </item>
      <item row="6" column="0">
-      <widget class="QLabel" name="label_7">
+      <widget class="QLabel" name="spinBoxDefaultBuyPriceLabel">
        <property name="text">
-        <string>Default Buy Price :</string>
+        <string>Buy</string>
+       </property>
+       <property name="buddy">
+        <cstring>spinBoxDefaultBuyPrice</cstring>
        </property>
       </widget>
      </item>
-     <item row="7" column="0">
-      <widget class="QLabel" name="label_8">
-       <property name="text">
-        <string>Default Sell Price :</string>
-       </property>
-      </widget>
-     </item>
-     <item row="6" column="1">
+     <item row="6" column="1" colspan="1">
       <widget class="QSpinBox" name="spinBoxDefaultBuyPrice">
        <property name="maximum">
         <number>999</number>
        </property>
       </widget>
      </item>
-     <item row="7" column="1">
+     <item row="6" column="2">
+      <widget class="QLabel" name="spinBoxDefaultSellPriceLabel">
+       <property name="text">
+        <string>Sell</string>
+       </property>
+       <property name="buddy">
+        <cstring>spinBoxDefaultSellPrice</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="3" colspan="1">
       <widget class="QSpinBox" name="spinBoxDefaultSellPrice">
        <property name="maximum">
         <number>999</number>
        </property>
       </widget>
      </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="label_6">
+     <item row="7" column="0" colspan="4">
+      <widget class="QLabel" name="attributesHeading">
        <property name="text">
-        <string>Slot in body part :</string>
+        <string>EQUIPMENT</string>
        </property>
       </widget>
      </item>
-     <item row="1" column="1">
+     <item row="8" column="0">
+      <widget class="QLabel" name="comboBoxSlotInBodyPartLabel">
+       <property name="text">
+        <string>Body slot</string>
+       </property>
+       <property name="buddy">
+        <cstring>comboBoxSlotInBodyPart</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="8" column="1" colspan="1">
       <widget class="QComboBox" name="comboBoxSlotInBodyPart"/>
+     </item>
+     <item row="8" column="2">
+      <widget class="QLabel" name="lineEditDefenseGainLabel">
+       <property name="text">
+        <string>Defense gain</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditDefenseGain</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="8" column="3" colspan="1">
+      <widget class="QLineEdit" name="lineEditDefenseGain">
+       </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="actions">
+     <item>
+      <spacer name="actionSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonCancel">
+       <property name="text">
+        <string>&amp;Cancel</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonOK">
+       <property name="text">
+        <string>&amp;Add armor</string>
+       </property>
+       <property name="default">
+        <bool>true</bool>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
   </layout>
  </widget>
  <tabstops>
-  <tabstop>lineEditId</tabstop>
-  <tabstop>comboBoxSlotInBodyPart</tabstop>
   <tabstop>lineEditName</tabstop>
+  <tabstop>lineEditId</tabstop>
+  <tabstop>lineEditOptionalDescription</tabstop>
   <tabstop>lineEditTextureName</tabstop>
   <tabstop>spinBoxTextureIndex</tabstop>
   <tabstop>pushButtonTexturePicker</tabstop>
-  <tabstop>lineEditOptionalDescription</tabstop>
   <tabstop>spinBoxDefaultBuyPrice</tabstop>
   <tabstop>spinBoxDefaultSellPrice</tabstop>
+  <tabstop>comboBoxSlotInBodyPart</tabstop>
   <tabstop>lineEditDefenseGain</tabstop>
-  <tabstop>pushButtonOK</tabstop>
   <tabstop>pushButtonCancel</tabstop>
+  <tabstop>pushButtonOK</tabstop>
  </tabstops>
  <resources>
   <include location="../res/global.qrc"/>

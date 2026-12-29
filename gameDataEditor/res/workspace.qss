@@ -1,0 +1,92 @@
+QMainWindow, QWidget#centralwidget, QTabWidget::pane, QMenuBar, QStatusBar {
+    background: #14171d; color: #e7ebf3; border: none;
+}
+QMenuBar::item { background: transparent; padding: 7px 12px; }
+QMenuBar::item:selected, QMenu::item:selected { background: #344975; }
+QMenu { background: #222630; color: #eef2fa; border: 1px solid #414856; }
+QMenu::item { padding: 7px 32px; }
+QFrame#sidebar, QTextBrowser#itemPreview, QTableWidget#tableWidgetItems {
+    background: #1c2028; border: 1px solid #343b48; border-radius: 7px;
+    color: #edf1f9; alternate-background-color: #20252e;
+}
+QLabel { color: #e8edf6; }
+QDialog { background: #1c2028; color: #edf1f9; }
+QDialog QGroupBox, QDialog QCheckBox, QDialog QRadioButton { color: #edf1f9; }
+QDialog QLineEdit, QDialog QAbstractSpinBox, QDialog QTextEdit, QDialog QPlainTextEdit, QDialog QComboBox, QDialog QTableWidget { background: #14171d; color: #edf1f9; selection-background-color: #344f84; }
+QDialog QPushButton { background: #292f3a; color: #edf1f9; border: 1px solid #505c71; border-radius: 4px; padding: 4px 8px; }
+QDialog QPushButton:hover, QDialog QPushButton:focus { border-color: #80a8ff; }
+QDialog QPushButton:disabled { color: #81899a; }
+QLabel#categoriesHeading { color: #9ba8bc; font-size: 12px; font-weight: bold; padding: 14px 8px 6px; border-top: 1px solid #363d49; }
+QListWidget#sections, QTableWidget#tableWidgetItemCategories {
+    background: transparent; color: #d5dce8; border: none; outline: none;
+}
+QListWidget#sections::item, QTableWidget#tableWidgetItemCategories::item { padding-left: 9px; border-radius: 5px; }
+QTableWidget#tableWidgetItems::item { padding: 0 6px; border-bottom: 1px solid #303642; }
+QListWidget#sections::item:hover, QTableWidget::item:hover { background: #2b3342; }
+QListWidget#sections::item:selected, QTableWidget::item:selected { background: #344f84; color: white; }
+QHeaderView::section { background: #292f3a; color: #ccd5e4; padding: 9px 6px; border: none; }
+QWidget#centralwidget QPushButton, QLineEdit#searchItems {
+    color: #e7edfa; background: #242a34; border: 1px solid #414b5c; border-radius: 5px;
+    padding: 7px 10px; min-height: 18px;
+}
+QLineEdit#searchItems { background: #191e26; selection-background-color: #3965b1; }
+QWidget#centralwidget QPushButton:hover { background: #303a4b; }
+QWidget#centralwidget QPushButton#pushButtonAddItem { background: #3065db; color: white; border-color: #5487fc; }
+QWidget#centralwidget QPushButton#pushButtonAddItem:hover { background: #4076eb; }
+QWidget#centralwidget QPushButton:disabled { color: #81899a; }
+QWidget#centralwidget QPushButton:focus, QLineEdit#searchItems:focus { border-color: #80a8ff; }
+QStatusBar { color: #abb8cd; }
+QScrollBar:vertical { background: #1c2028; width: 11px; margin: 0; }
+QScrollBar::handle:vertical { background: #505c71; min-height: 32px; border-radius: 4px; }
+QScrollBar::handle:vertical:hover { background: #71829d; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
+
+/* Item authoring */
+QDialog QLabel#dialogTitle { font-size: 21px; font-weight: bold; padding: 3px 0; }
+QDialog QLabel#textureHeading, QDialog QLabel#pricesHeading, QDialog QLabel#attributesHeading {
+    color: #98b9ff; font-size: 12px; font-weight: bold;
+    border-top: 1px solid #353e4e; padding-top: 11px; margin-top: 5px;
+}
+QDialog QLabel#referenceMessage { color: #becadd; }
+QDialog QLineEdit, QDialog QSpinBox, QDialog QComboBox {
+    border: 1px solid #414d61; border-radius: 5px; padding: 5px 8px; min-height: 20px;
+}
+QDialog QSpinBox { padding-right: 20px; }
+QDialog QSpinBox QLineEdit { border: none; padding: 0; }
+QDialog QLineEdit:focus, QDialog QSpinBox:focus, QDialog QComboBox:focus { border-color: #80a8ff; }
+QDialog QLineEdit:disabled, QDialog QComboBox:disabled { color: #a1aec4; background: #252b36; }
+QDialog QComboBox QAbstractItemView { background: #232b38; color: #edf1f9; selection-background-color: #344f84; }
+QDialog QPushButton#pushButtonOK, QDialog QPushButton#pushButtonCancel, QDialog QPushButton#pushButtonClose {
+    padding: 7px 16px; min-width: 64px;
+}
+QDialog QPushButton#pushButtonOK { background: #3065db; color: white; border-color: #5487fc; }
+QDialog QPushButton#pushButtonOK:hover, QDialog QPushButton#pushButtonOK:focus { background: #4076eb; }
+QDialog#addItemChooserFormClass QPushButton { border-radius: 7px; }
+QDialog#addItemChooserFormClass QPushButton:hover, QDialog#addItemChooserFormClass QPushButton:focus {
+    background: #304774; border-color: #80a8ff;
+}
+QDialog#itemDeletionReferencesResultFormClass QLabel#dialogTitle { color: #ffbf93; }
+QDialog QSpinBox::up-button, QDialog QSpinBox::down-button { width: 20px; background: #303947; }
+QDialog QSpinBox::up-button:hover, QDialog QSpinBox::down-button:hover { background: #40577d; }
+QDialog QSpinBox::up-arrow { image: url(:/qss_icons/rc/arrow_up.png); width: 12px; height: 12px; }
+QDialog QSpinBox::down-arrow { image: url(:/qss_icons/rc/arrow_down.png); width: 12px; height: 12px; }
+
+/* Texture library and tile preview */
+QTableWidget#tableWidgetTextures {
+    background: #171b22; alternate-background-color: #20252e;
+    border: 1px solid #343b48; border-radius: 6px;
+}
+QTableWidget#tableWidgetTextures::item { padding: 0 8px; border-bottom: 1px solid #303642; }
+QLabel#textureCount, QLabel#labelImage { color: #abb8cd; }
+QDialog#manageTexturesFormClass QPushButton { padding: 7px 12px; }
+QDialog#manageTexturesFormClass QPushButton#pushButtonAddTexture,
+QDialog#editTextureFormClass QPushButton:checked { background: #3065db; color: white; border-color: #5487fc; }
+QDialog#manageTexturesFormClass QPushButton#pushButtonAddTexture:hover { background: #4076eb; }
+QDialog#editTextureFormClass QScrollArea { border: 1px solid #414d61; border-radius: 6px; }
+QWidget#scrollAreaWidgetContents { background: #11151b; }
+QDialog#editTextureFormClass QSlider::groove:horizontal { height: 5px; background: #414d61; }
+QDialog#editTextureFormClass QSlider::sub-page:horizontal { background: #4679ed; }
+QDialog#editTextureFormClass QSlider::handle:horizontal { width: 14px; margin: -5px 0; border-radius: 7px; background: #9bbaff; }
+QLabel#labelZoomValue { min-width: 52px; color: #b7cdff; }
+QDialog#editTextureFormClass QLineEdit:read-only { color: #c4d0e5; }

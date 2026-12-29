@@ -20,23 +20,13 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QGridLayout" name="gridLayout">
     <item row="0" column="0">
-     <widget class="QTabWidget" name="tabWidgetSections">
-      <property name="currentIndex">
-       <number>0</number>
-      </property>
-      <widget class="QWidget" name="tabItems">
-       <attribute name="title">
-        <string>Items</string>
-       </attribute>
-       <layout class="QVBoxLayout" name="itemsLayout">
-        <item>
-         <layout class="QHBoxLayout" name="horizontalLayout">
-          <item>
-           <widget class="QSplitter" name="splitter">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <widget class="QTableWidget" name="tableWidgetItemCategories">
+     <widget class="QFrame" name="sidebar">
+      <layout class="QVBoxLayout" name="navigationLayout">
+       <item><widget class="QListWidget" name="sections"/></item>
+       <item><widget class="QLabel" name="categoriesHeading">
+        <property name="text"><string>CATEGORIES</string></property>
+       </widget></item>
+       <item><widget class="QTableWidget" name="tableWidgetItemCategories">
              <property name="font">
               <font>
                <pointsize>12</pointsize>
@@ -70,9 +60,76 @@
               <bool>false</bool>
              </attribute>
              <column/>
-            </widget>
+            </widget></item>
+       <item><widget class="QPushButton" name="saveButton">
+        <property name="text"><string>Save   Ctrl+S</string></property>
+       </widget></item>
+      </layout>
+     </widget>
+    </item>
+    <item row="0" column="1">
+     <widget class="QTabWidget" name="tabWidgetSections">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="tabItems">
+       <attribute name="title">
+        <string>Items</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="itemsLayout">
+        <item>
+         <layout class="QHBoxLayout" name="horizontalLayout">
+          <item>
+           <widget class="QSplitter" name="splitter">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
             <widget class="QWidget" name="verticalLayoutWidget">
              <layout class="QVBoxLayout" name="verticalLayout">
+              <item>
+               <layout class="QHBoxLayout" name="actionLayout">
+                <item><widget class="QLabel" name="categoryTitle">
+                 <property name="text"><string>Items</string></property>
+                </widget></item>
+                <item><widget class="QLineEdit" name="searchItems">
+                 <property name="placeholderText"><string>Search by name or ID</string></property>
+                 <property name="clearButtonEnabled"><bool>true</bool></property>
+                </widget></item>
+                <item>
+                 <widget class="QPushButton" name="pushButtonAddItem">
+                  <property name="text">
+                   <string>&amp;Add Item</string>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/global.qrc">
+                    <normaloff>:/commonEditor.UI/res/gtk-add.svg</normaloff>:/commonEditor.UI/res/gtk-add.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButtonEditItem">
+                  <property name="text">
+                   <string>&amp;Edit</string>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/global.qrc">
+                    <normaloff>:/commonEditor.UI/res/gtk-edit.svg</normaloff>:/commonEditor.UI/res/gtk-edit.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButtonDeleteItem">
+                  <property name="text">
+                   <string>&amp;Delete</string>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/global.qrc">
+                    <normaloff>:/commonEditor.UI/res/gtk-delete.svg</normaloff>:/commonEditor.UI/res/gtk-delete.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
               <item>
                <widget class="QTableWidget" name="tableWidgetItems">
                 <property name="font">
@@ -120,57 +177,10 @@
                 <column/>
                </widget>
               </item>
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_2">
-                <item>
-                 <widget class="QPushButton" name="pushButtonAddItem">
-                  <property name="text">
-                   <string>&amp;Add Item</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../res/global.qrc">
-                    <normaloff>:/commonEditor.UI/res/gtk-add.svg</normaloff>:/commonEditor.UI/res/gtk-add.svg</iconset>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="pushButtonEditItem">
-                  <property name="text">
-                   <string>&amp;Edit item</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../res/global.qrc">
-                    <normaloff>:/commonEditor.UI/res/gtk-edit.svg</normaloff>:/commonEditor.UI/res/gtk-edit.svg</iconset>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="pushButtonDeleteItem">
-                  <property name="text">
-                   <string>&amp;Delete item</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../res/global.qrc">
-                    <normaloff>:/commonEditor.UI/res/gtk-delete.svg</normaloff>:/commonEditor.UI/res/gtk-delete.svg</iconset>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <spacer name="horizontalSpacer">
-                  <property name="orientation">
-                   <enum>Qt::Horizontal</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>40</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                 </spacer>
-                </item>
-               </layout>
-              </item>
              </layout>
+            </widget>
+            <widget class="QTextBrowser" name="itemPreview">
+             <property name="focusPolicy"><enum>Qt::NoFocus</enum></property>
             </widget>
            </widget>
           </item>

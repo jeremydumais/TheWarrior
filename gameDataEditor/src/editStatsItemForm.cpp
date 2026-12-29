@@ -19,7 +19,9 @@ EditStatsItemForm::EditStatsItemForm(QWidget *parent,
     connectUIActions();
     initializeComboBoxStatChanging();
     if (m_itemIdToEdit.has_value()) {
-        this->setWindowTitle("Edit stats item");
+        setWindowTitle(tr("Edit stats item"));
+        ui.dialogTitle->setText(windowTitle());
+        ui.pushButtonOK->setText(tr("&Apply changes"));
         if (!loadExistingItemToForm()) {
             QTimer::singleShot(0, this, SLOT(close()));
         }
@@ -51,10 +53,11 @@ bool EditStatsItemForm::loadExistingItemToForm()
             ui.lineEditTextureName->setText(statsItemDTO->textureName.c_str());
             ui.spinBoxTextureIndex->setValue(statsItemDTO->textureIndex);
             ui.lineEditOptionalDescription->setText(statsItemDTO->optionalDescription.c_str());
+            ui.lineEditOptionalDescription->setCursorPosition(0);
             ui.spinBoxDefaultBuyPrice->setValue(static_cast<int>(existingItem->defaultBuyPrice));
             ui.spinBoxDefaultSellPrice->setValue(static_cast<int>(existingItem->defaultSellPrice));
             ui.comboBoxStatChanging->setCurrentIndex(statsItemDTO->statChangingIndex);
-            ui.lineEditGain->setText(std::to_string(statsItemDTO->gain).c_str());
+            ui.lineEditGain->setText(formatGain(statsItemDTO->gain));
             ui.checkBoxLimitOfOneApplied->setChecked(statsItemDTO->limitOfOneApplied);
             ui.lineEditDurationInTurn->setText(std::to_string(statsItemDTO->durationInTurn).c_str());
         }

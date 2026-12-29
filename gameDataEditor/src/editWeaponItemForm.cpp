@@ -20,7 +20,9 @@ EditWeaponItemForm::EditWeaponItemForm(QWidget *parent,
     connectUIActions();
     initializeComboBoxSlotInBodyPart();
     if (m_itemIdToEdit.has_value()) {
-        this->setWindowTitle("Edit weapon item");
+        setWindowTitle(tr("Edit weapon"));
+        ui.dialogTitle->setText(windowTitle());
+        ui.pushButtonOK->setText(tr("&Apply changes"));
         if (!loadExistingItemToForm()) {
             QTimer::singleShot(0, this, SLOT(close()));
         }
@@ -53,9 +55,10 @@ bool EditWeaponItemForm::loadExistingItemToForm()
             ui.lineEditTextureName->setText(weaponDTO->textureName.c_str());
             ui.spinBoxTextureIndex->setValue(weaponDTO->textureIndex);
             ui.lineEditOptionalDescription->setText(weaponDTO->optionalDescription.c_str());
+            ui.lineEditOptionalDescription->setCursorPosition(0);
             ui.spinBoxDefaultBuyPrice->setValue(static_cast<int>(existingItem->defaultBuyPrice));
             ui.spinBoxDefaultSellPrice->setValue(static_cast<int>(existingItem->defaultSellPrice));
-            ui.lineEditAttackGain->setText(std::to_string(weaponDTO->attackGain).c_str());
+            ui.lineEditAttackGain->setText(formatGain(weaponDTO->attackGain));
             ui.comboBoxSlotInBodyPart->setCurrentIndex(weaponDTO->slotInBodyPartIndex);
         }
         else {

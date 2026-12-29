@@ -78,6 +78,28 @@ protected:
     std::unique_ptr<MainForm> window;
 };
 
+TEST_F(MainFormUnsavedChanges, SearchUpdatesPreviewAndPreventsEditingHiddenItems) {
+    ASSERT_NO_FATAL_FAILURE(addItem());
+    auto *search = window->findChild<QLineEdit *>("searchItems");
+    auto *preview = window->findChild<QTextBrowser *>("itemPreview");
+    auto *edit = window->findChild<QAction *>("action_EditItem");
+    auto *remove = window->findChild<QAction *>("action_DeleteItem");
+    ASSERT_NE(nullptr, search);
+    ASSERT_NE(nullptr, preview);
+
+    search->setText("missing");
+    EXPECT_FALSE(preview->toPlainText().contains("Test item"));
+    EXPECT_FALSE(edit->isEnabled());
+    EXPECT_FALSE(remove->isEnabled());
+
+    search->setText(" ITE001 ");
+    EXPECT_TRUE(preview->toPlainText().contains("Test item"));
+    EXPECT_TRUE(edit->isEnabled());
+    EXPECT_TRUE(remove->isEnabled());
+    search->setText("TEST");
+    EXPECT_TRUE(preview->toPlainText().contains("ite001"));
+}
+
 TEST_F(MainFormUnsavedChanges, CleanWindowClosesWithoutPrompt) {
     EXPECT_FALSE(window->isWindowModified());
     EXPECT_TRUE(window->close());
@@ -92,6 +114,17 @@ TEST_F(MainFormUnsavedChanges, CancelledAddDoesNotMarkWindowDirty) {
     window->findChild<QAction *>("action_AddItem")->trigger();
     EXPECT_FALSE(window->isWindowModified());
     EXPECT_TRUE(window->close());
+}
+
+TEST_F(MainFormUnsavedChanges, SaveButtonVisibleOnlyWhileDirty) {
+    auto *save = window->findChild<QPushButton *>("saveButton");
+    ASSERT_NE(nullptr, save);
+    EXPECT_FALSE(save->isVisible());
+    ASSERT_NO_FATAL_FAILURE(addItem());
+    ASSERT_TRUE(save->isVisible());
+    save->click();
+    EXPECT_FALSE(save->isVisible());
+    EXPECT_NE(nullptr, readSavedData()->getItemStore().findItem("ite001"));
 }
 
 TEST_F(MainFormUnsavedChanges, SaveActionPersistsChangesAndClearsTitleMarker) {
@@ -200,6 +233,7 @@ TEST_F(MainFormUnsavedChanges, FailedSaveOnCloseKeepsDirtyWindowOpen) {
     EXPECT_FALSE(window->close());
     EXPECT_TRUE(window->isVisible());
     EXPECT_TRUE(window->isWindowModified());
+    EXPECT_TRUE(window->findChild<QPushButton *>("saveButton")->isVisible());
 }
 
 int main(int argc, char **argv) {

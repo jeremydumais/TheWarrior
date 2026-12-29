@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>616</width>
-    <height>683</height>
+    <width>740</width>
+    <height>630</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -17,141 +17,164 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>Edit texture</string>
+   <string>Add texture</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="dialogLayout">
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <property name="spacing">
+    <number>14</number>
+   </property>
    <item>
-    <layout class="QFormLayout" name="formLayout_3">
+    <widget class="QLabel" name="dialogTitle">
+     <property name="text">
+      <string>Add texture</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QGridLayout" name="textureFields" columnstretch="0,1,0,1">
+     <property name="horizontalSpacing">
+      <number>12</number>
+     </property>
+     <property name="verticalSpacing">
+      <number>10</number>
+     </property>
      <item row="0" column="0">
-      <widget class="QLabel" name="label">
+      <widget class="QLabel" name="lineEditNameCaption">
        <property name="text">
-        <string>Name : </string>
+        <string>Name</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditName</cstring>
        </property>
       </widget>
      </item>
-     <item row="0" column="1">
+     <item row="0" column="1" colspan="3">
       <widget class="QLineEdit" name="lineEditName"/>
      </item>
-     <item row="1" column="1">
-      <layout class="QHBoxLayout" name="horizontalLayout_2">
+     <item row="1" column="0">
+      <widget class="QLabel" name="lineEditFilenameCaption">
+       <property name="text">
+        <string>Image file</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditFilename</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1" colspan="3">
+      <layout class="QHBoxLayout" name="fileRow">
        <item>
         <widget class="QLineEdit" name="lineEditFilename">
          <property name="readOnly">
           <bool>true</bool>
          </property>
+         <property name="placeholderText">
+          <string>Choose a PNG from the textures folder</string>
+         </property>
         </widget>
        </item>
        <item>
         <widget class="QPushButton" name="pushButtonOpenFilename">
-         <property name="minimumSize">
-          <size>
-           <width>25</width>
-           <height>25</height>
-          </size>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>25</width>
-           <height>25</height>
-          </size>
-         </property>
          <property name="text">
-          <string>...</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="label_2">
-       <property name="text">
-        <string>Filename :</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <layout class="QHBoxLayout" name="horizontalLayout_3">
-       <item>
-        <widget class="QLabel" name="labelImageWidth">
-         <property name="text">
-          <string/>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_4">
-         <property name="text">
-          <string>Height :</string>
-         </property>
-         <property name="alignment">
-          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="labelImageHeight">
-         <property name="text">
-          <string/>
+          <string>Browse…</string>
          </property>
         </widget>
        </item>
       </layout>
      </item>
      <item row="2" column="0">
-      <widget class="QLabel" name="label_3">
+      <widget class="QLabel" name="labelImageWidthCaption">
        <property name="text">
-        <string>Width :</string>
+        <string>Image width</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1" colspan="1">
+      <widget class="QLabel" name="labelImageWidth">
+       <property name="text">
+        <string>—</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="2">
+      <widget class="QLabel" name="labelImageHeightCaption">
+       <property name="text">
+        <string>Image height</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="3" colspan="1">
+      <widget class="QLabel" name="labelImageHeight">
+       <property name="text">
+        <string>—</string>
        </property>
       </widget>
      </item>
      <item row="3" column="0">
-      <widget class="QLabel" name="label_5">
+      <widget class="QLabel" name="spinBoxTileWidthCaption">
        <property name="text">
-        <string>Tile width :</string>
+        <string>Tile width</string>
+       </property>
+       <property name="buddy">
+        <cstring>spinBoxTileWidth</cstring>
        </property>
       </widget>
      </item>
-     <item row="3" column="1">
-      <layout class="QHBoxLayout" name="horizontalLayout_4">
-       <item>
-        <widget class="QSpinBox" name="spinBoxTileWidth">
-         <property name="maximum">
-          <number>16777215</number>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_6">
-         <property name="text">
-          <string>Tile height :</string>
-         </property>
-         <property name="alignment">
-          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QSpinBox" name="spinBoxTileHeight">
-         <property name="maximum">
-          <number>16777215</number>
-         </property>
-        </widget>
-       </item>
-      </layout>
+     <item row="3" column="1" colspan="1">
+      <widget class="QSpinBox" name="spinBoxTileWidth">
+       <property name="maximum">
+        <number>16777215</number>
+       </property>
+       <property name="suffix">
+        <string> px</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="2">
+      <widget class="QLabel" name="spinBoxTileHeightCaption">
+       <property name="text">
+        <string>Tile height</string>
+       </property>
+       <property name="buddy">
+        <cstring>spinBoxTileHeight</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="3" colspan="1">
+      <widget class="QSpinBox" name="spinBoxTileHeight">
+       <property name="maximum">
+        <number>16777215</number>
+       </property>
+       <property name="suffix">
+        <string> px</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
    <item>
-    <widget class="Line" name="line">
-     <property name="orientation">
-      <enum>Qt::Horizontal</enum>
+    <widget class="QLabel" name="textureHeading">
+     <property name="text">
+      <string>PREVIEW</string>
      </property>
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_5">
+    <layout class="QHBoxLayout" name="previewControls">
      <item>
-      <widget class="QLabel" name="label_7">
+      <widget class="QLabel" name="zoomCaption">
        <property name="text">
         <string>Zoom</string>
        </property>
@@ -186,6 +209,54 @@
        </property>
       </widget>
      </item>
+     <item>
+      <widget class="QLabel" name="gridCaption">
+       <property name="text">
+        <string>Grid color</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonGridBlack">
+       <property name="autoFillBackground">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Black</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="autoExclusive">
+        <bool>true</bool>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonGridWhite">
+       <property name="autoFillBackground">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>White</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="autoExclusive">
+        <bool>true</bool>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>
@@ -206,7 +277,10 @@
        <item row="0" column="0">
         <widget class="QLabel" name="labelImage">
          <property name="text">
-          <string/>
+          <string>Choose an image to preview the tile grid.</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
          </property>
         </widget>
        </item>
@@ -215,87 +289,28 @@
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout">
+    <layout class="QHBoxLayout" name="actions">
      <item>
-      <widget class="QLabel" name="label_8">
-       <property name="text">
-        <string>Grid color :</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButtonGridBlack">
-       <property name="maximumSize">
-        <size>
-         <width>24</width>
-         <height>24</height>
-        </size>
-       </property>
-       <property name="autoFillBackground">
-        <bool>false</bool>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">background-color: rgb(0, 0, 0);</string>
-       </property>
-       <property name="text">
-        <string/>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButtonGridWhite">
-       <property name="maximumSize">
-        <size>
-         <width>24</width>
-         <height>24</height>
-        </size>
-       </property>
-       <property name="autoFillBackground">
-        <bool>false</bool>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">background-color: rgb(255, 255, 255);</string>
-       </property>
-       <property name="text">
-        <string/>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <spacer name="horizontalSpacer">
+      <spacer name="actionSpacer">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
        </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
       </spacer>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButtonOK">
-       <property name="text">
-        <string>&amp;OK</string>
-       </property>
-       <property name="icon">
-        <iconset resource="../res/global.qrc">
-         <normaloff>:/commonEditor.UI/res/dialog-ok.svg</normaloff>:/commonEditor.UI/res/dialog-ok.svg</iconset>
-       </property>
-       <property name="default">
-        <bool>true</bool>
-       </property>
-      </widget>
      </item>
      <item>
       <widget class="QPushButton" name="pushButtonCancel">
        <property name="text">
         <string>&amp;Cancel</string>
        </property>
-       <property name="icon">
-        <iconset resource="../res/global.qrc">
-         <normaloff>:/commonEditor.UI/res/dialog-close.svg</normaloff>:/commonEditor.UI/res/dialog-close.svg</iconset>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonOK">
+       <property name="text">
+        <string>&amp;Add texture</string>
+       </property>
+       <property name="default">
+        <bool>true</bool>
        </property>
       </widget>
      </item>
@@ -310,11 +325,11 @@
   <tabstop>spinBoxTileWidth</tabstop>
   <tabstop>spinBoxTileHeight</tabstop>
   <tabstop>horizontalSliderZoom</tabstop>
-  <tabstop>scrollArea</tabstop>
   <tabstop>pushButtonGridBlack</tabstop>
   <tabstop>pushButtonGridWhite</tabstop>
-  <tabstop>pushButtonOK</tabstop>
+  <tabstop>scrollArea</tabstop>
   <tabstop>pushButtonCancel</tabstop>
+  <tabstop>pushButtonOK</tabstop>
  </tabstops>
  <resources>
   <include location="../res/global.qrc"/>

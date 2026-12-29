@@ -6,6 +6,9 @@
 #include <QtWidgets/QFileDialog>
 #include <QtWidgets/QMessageBox>
 #include <QCloseEvent>
+#include <QTabBar>
+#include <QShortcut>
+#include <QTextDocument>
 #include <algorithm>
 #include <filesystem>
 #include <memory>
@@ -90,19 +93,55 @@ MainForm::MainForm(QWidget *parent, const std::string &resourcesPath, const std:
 }
 
 void MainForm::initializeCategoriesTableControl() {
-    ui.tableWidgetItemCategories->setFixedWidth(300);
-    ui.tableWidgetItemCategories->setHorizontalHeaderItem(0, new QTableWidgetItem("Categories"));
+    ui.gridLayout->setContentsMargins(10, 10, 10, 0);
+    ui.itemsLayout->setContentsMargins(4, 0, 0, 0);
+    ui.tabWidgetSections->tabBar()->hide();
+    ui.tabWidgetSections->setDocumentMode(true);
+    ui.sidebar->setFixedWidth(192);
+    const QStringList icons{"◆", "✦", "☷", "⚑"};
+    for (int i = 0; i < ui.tabWidgetSections->count(); ++i) {
+        auto *section = new QListWidgetItem(icons.at(i) + "   " + ui.tabWidgetSections->tabText(i), ui.sections);
+        section->setSizeHint(QSize(0, 42));
+    }
+    ui.sections->setFixedHeight(42 * ui.sections->count() + 6);
+    ui.sections->setCurrentRow(0);
+    ui.saveButton->setIcon(ui.action_Save->icon());
+    ui.tableWidgetItemCategories->horizontalHeader()->hide();
+    for (auto *table : {ui.tableWidgetItemCategories, ui.tableWidgetItems}) {
+        table->setShowGrid(false);
+        table->setFont(font());
+        table->verticalHeader()->setDefaultSectionSize(43);
+        table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    }
+    ui.tableWidgetItems->setIconSize(QSize(32, 32));
+    ui.tableWidgetItems->sortItems(0, Qt::AscendingOrder);
+    ui.splitter->setHandleWidth(10);
+    ui.splitter->setStretchFactor(0, 1);
+    ui.splitter->setSizes({780, 285});
+    ui.splitter->setCollapsible(0, false);
+    ui.itemPreview->document()->setDocumentMargin(16);
+    auto heading = font();
+    heading.setPointSize(15);
+    heading.setBold(true);
+    ui.categoryTitle->setFont(heading);
+    ui.categoryTitle->setMinimumWidth(ui.categoryTitle->fontMetrics().horizontalAdvance("Stats Item") + 8);
+    ui.categoryTitle->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
+    ui.actionLayout->setStretch(1, 1);
+    ui.searchItems->setMinimumWidth(100);
+    ui.tableWidgetItems->horizontalHeader()->setStretchLastSection(false);
+    ui.tableWidgetItems->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+    ui.tableWidgetItems->horizontalHeader()->setMinimumSectionSize(72);
+    ui.tableWidgetItems->setColumnWidth(0, 140);
 }
 
 void MainForm::initializeItemsTableControl(std::optional<ItemType> itemType) {
     ui.tableWidgetItems->setColumnCount(5);
-    ui.tableWidgetItems->setHorizontalHeaderItem(0, new QTableWidgetItem("Id"));
+    ui.tableWidgetItems->setHorizontalHeaderItem(0, new QTableWidgetItem("ID"));
     ui.tableWidgetItems->setHorizontalHeaderItem(1, new QTableWidgetItem("Name"));
-    ui.tableWidgetItems->setHorizontalHeaderItem(2, new QTableWidgetItem("Default Buy Price"));
-    ui.tableWidgetItems->setHorizontalHeaderItem(3, new QTableWidgetItem("Default Sell Price"));
-    ui.tableWidgetItems->setColumnWidth(1, 150);
-    ui.tableWidgetItems->setColumnWidth(2, 120);
-    ui.tableWidgetItems->setColumnWidth(3, 120);
+    ui.tableWidgetItems->setHorizontalHeaderItem(2, new QTableWidgetItem("Buy"));
+    ui.tableWidgetItems->setHorizontalHeaderItem(3, new QTableWidgetItem("Sell"));
+    ui.tableWidgetItems->setColumnWidth(2, 70);
+    ui.tableWidgetItems->setColumnWidth(3, 70);
     if (itemType == ItemType::Weapon) {
         ui.tableWidgetItems->setColumnCount(7);
         ui.tableWidgetItems->setHorizontalHeaderItem(4, new QTableWidgetItem("Body part"));
@@ -134,6 +173,17 @@ void MainForm::initializeItemsTableControl(std::optional<ItemType> itemType) {
 }
 
 void MainForm::connectUIActions() {
+    connect(ui.sections, &QListWidget::currentRowChanged, ui.tabWidgetSections, &QTabWidget::setCurrentIndex);
+    connect(ui.tabWidgetSections, &QTabWidget::currentChanged, ui.sections, qOverload<int>(&QListWidget::setCurrentRow));
+    connect(ui.saveButton, &QPushButton::clicked, ui.action_Save, &QAction::trigger);
+    connect(ui.searchItems, &QLineEdit::textChanged, this, &MainForm::filterItems);
+    connect(ui.tableWidgetItems, &QTableWidget::itemSelectionChanged, this, &MainForm::refreshPreview);
+    auto *find = new QShortcut(QKeySequence::Find, ui.tabItems);
+    find->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(find, &QShortcut::activated, this, [this] {
+        ui.searchItems->setFocus();
+        ui.searchItems->selectAll();
+    });
     connect(ui.tabWidgetSections, &QTabWidget::currentChanged, this, [this](int) {
         updateSectionActions();
     });
@@ -161,6 +211,14 @@ void MainForm::updateSectionActions() {
     const bool spellsSelected = ui.tabWidgetSections->currentWidget() == ui.tabSpells;
     const bool questsSelected = ui.tabWidgetSections->currentWidget() == ui.tabQuests;
     const bool storyFlagsSelected = ui.tabWidgetSections->currentWidget() == ui.tabStoryFlags;
+    ui.tableWidgetItemCategories->setVisible(itemsSelected);
+    ui.categoriesHeading->setVisible(itemsSelected);
+    ui.navigationLayout->setAlignment(itemsSelected ? Qt::Alignment{} : Qt::AlignTop);
+    if (itemsSelected) {
+        filterItems();
+    } else {
+        ui.statusbar->clearMessage();
+    }
     ui.menu_Items->menuAction()->setVisible(itemsSelected);
     ui.menu_Spells->menuAction()->setVisible(spellsSelected);
     ui.menu_Quests->menuAction()->setVisible(questsSelected);
@@ -190,7 +248,7 @@ void MainForm::action_LightTheme_Click() {
     const auto filepath = (std::filesystem::path(m_userConfigFolder) / "config.json").string();
     ConfigurationManager configManager(filepath);
     if (configManager.load()) {
-        configManager.setStringValue(MainForm::THEME_PATH, "");
+        configManager.setStringValue(MainForm::THEME_PATH, "Light");
         setAppStylesheet(configManager.getStringValue(MainForm::THEME_PATH));
         if (!configManager.save()) {
             ErrorMessage::show("An error occurred while saving the configuration file.",
@@ -248,6 +306,7 @@ void MainForm::closeEvent(QCloseEvent *event) {
 }
 
 void MainForm::refreshCategoriesTable() {
+    const QSignalBlocker blocker(ui.tableWidgetItemCategories->selectionModel());
     // Get the selected category
     std::string selectedCategory;
     auto currentCategoryItems = ui.tableWidgetItemCategories->selectedItems();
@@ -261,24 +320,29 @@ void MainForm::refreshCategoriesTable() {
         ui.tableWidgetItemCategories->insertRow(index);
         auto *categoryRow = new QTableWidgetItem(category.c_str());
         categoryRow->setIcon(getCategoryIcon(category));
-        auto font = categoryRow->font();
-        font.setPointSize(16);
-        categoryRow->setFont(font);
+
         ui.tableWidgetItemCategories->setItem(index, 0, categoryRow);
         if (category == selectedCategory) {
-            categoryRow->setSelected(true);
+            ui.tableWidgetItemCategories->selectRow(index);
         }
         index++;
+    }
+    if (index > 0 && ui.tableWidgetItemCategories->selectedItems().isEmpty()) {
+        ui.tableWidgetItemCategories->selectRow(0);
     }
 }
 
 void MainForm::refreshItemsTable() {
+    const auto previousId = getSelectedItemId();
+    const QSignalBlocker blocker(ui.tableWidgetItems);
+    ui.categoryTitle->setText("Items");
     const bool sortingEnabled = ui.tableWidgetItems->isSortingEnabled();
     ui.tableWidgetItems->setSortingEnabled(false);
     ui.tableWidgetItems->model()->removeRows(0, ui.tableWidgetItems->rowCount());
     auto currentItemCategorySelections = ui.tableWidgetItemCategories->selectionModel()->selectedRows();
     if (currentItemCategorySelections.length() == 1) {
         auto selectedItemCategory = currentItemCategorySelections[0].data().toString().toStdString();
+        ui.categoryTitle->setText(QString::fromStdString(selectedItemCategory));
         auto itemType = m_controller.getItemTypeFromCategoryName(selectedItemCategory);
         initializeItemsTableControl(itemType);
         auto itemsToDisplay = m_controller.getItemsFromCategory(selectedItemCategory);
@@ -319,10 +383,98 @@ void MainForm::refreshItemsTable() {
                 return 4;
             }, item.specificFields);
             ui.tableWidgetItems->setItem(index, descriptionColumn, new QTableWidgetItem(item.description.c_str()));
+            if (descriptionColumn > 5) {
+                auto *gain = ui.tableWidgetItems->item(index, 5);
+                gain->setData(Qt::DisplayRole, gain->text().toDouble());
+                gain->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            }
+            for (int column : {2, 3}) {
+                auto *price = ui.tableWidgetItems->item(index, column);
+                price->setData(Qt::DisplayRole, price->text().toUInt());
+                price->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            }
             index++;
         }
     }
     ui.tableWidgetItems->setSortingEnabled(sortingEnabled);
+    auto *table = ui.tableWidgetItems;
+    for (int column = 4; column < table->columnCount(); ++column) {
+        table->setColumnHidden(column, column != 5);
+    }
+    if (previousId) {
+        for (int row = 0; row < table->rowCount(); ++row) {
+            if (table->item(row, 0)->text().toStdString() == *previousId) {
+                table->selectRow(row);
+                break;
+            }
+        }
+    }
+    filterItems();
+}
+
+void MainForm::filterItems() {
+    auto *table = ui.tableWidgetItems;
+    const auto query = ui.searchItems->text().trimmed();
+    int first = -1;
+    int count = 0;
+    for (int row = 0; row < table->rowCount(); ++row) {
+        const bool matches = table->item(row, 0)->text().contains(query, Qt::CaseInsensitive)
+                          || table->item(row, 1)->text().contains(query, Qt::CaseInsensitive);
+        table->setRowHidden(row, !matches);
+        if (matches) {
+            if (first < 0) {
+                first = row;
+            }
+            ++count;
+        }
+    }
+    if (first < 0) {
+        table->clearSelection();
+    } else if (!getSelectedItemId() || table->isRowHidden(table->currentRow())) {
+        table->selectRow(first);
+    }
+    ui.statusbar->showMessage(tr("gameData.gdt     |     %1 of %2 items").arg(count).arg(table->rowCount()));
+    refreshPreview();
+    if (table->currentItem() && first >= 0) {
+        table->scrollToItem(table->currentItem());
+    }
+}
+
+void MainForm::refreshPreview() {
+    auto *table = ui.tableWidgetItems;
+    const auto rows = table->selectionModel()->selectedRows();
+    const bool selected = rows.size() == 1 && !table->isRowHidden(rows.first().row());
+    ui.pushButtonEditItem->setEnabled(selected);
+    ui.pushButtonDeleteItem->setEnabled(selected);
+    ui.action_EditItem->setEnabled(selected);
+    ui.action_DeleteItem->setEnabled(selected);
+    auto *preview = ui.itemPreview;
+    preview->clear();
+    QString html = "<h3>Item preview</h3>";
+    if (!selected) {
+        preview->setHtml(html + (table->rowCount() ? tr("No matching items.") : tr("No items yet.")));
+        return;
+    }
+
+    const int row = rows.first().row();
+    const auto value = [table, row](int column) {
+        return table->item(row, column)->text().toHtmlEscaped();
+    };
+    const auto icon = table->item(row, 0)->icon();
+    const auto sprite = icon.pixmap(128, 128);
+    if (!sprite.isNull()) {
+        preview->document()->addResource(QTextDocument::ImageResource, QUrl("sprite"),
+            sprite.scaled(144, 144, Qt::KeepAspectRatio, Qt::FastTransformation));
+        html += "<p align='center'><img src='sprite'></p>";
+    }
+    html += "<h2>" + value(1) + "</h2><code>" + value(0) + "</code>";
+    const int description = table->columnCount() - 1;
+    html += "<p>" + value(description) + "</p><hr><table width='100%' cellpadding='5'>";
+    for (int column = 2; column < description; ++column) {
+        html += "<tr><td>" + table->horizontalHeaderItem(column)->text().toHtmlEscaped()
+              + "</td><td align='right'><b>" + value(column) + "</b></td></tr>";
+    }
+    preview->setHtml(html + "</table>");
 }
 
 QIcon MainForm::getCategoryIcon(const std::string &categoryName) {
@@ -368,31 +520,23 @@ const std::string &MainForm::getResourcesPath() {
 }
 
 void MainForm::setAppStylesheet(const std::string &style) {
-    /*
-       The Dark theme comes has been built by Colin Duquesnoy
-       Github page : https://github.com/ColinDuquesnoy
-       Project page : https://github.com/ColinDuquesnoy/QDarkStyleSheet
-       */
-    ui.action_LightTheme->setChecked(false);
-    ui.action_DarkTheme->setChecked(false);
-    if (style == "Dark") {
-        QFile file(fmt::format("{0}/darkstyle/darkstyle.qss", getResourcesPath()).c_str());
-        file.open(QFile::ReadOnly);
-        const QString styleSheet = QLatin1String(file.readAll());
-        this->setStyleSheet(styleSheet);
-        ui.action_DarkTheme->setChecked(true);
-    } else {
-        this->setStyleSheet("");
-        ui.action_LightTheme->setChecked(true);
-    }
+    const bool dark = style != "Light";
+    ui.action_LightTheme->setChecked(!dark);
+    ui.action_DarkTheme->setChecked(dark);
+    QFile file(":/workspace.qss");
+    setStyleSheet(dark && file.open(QFile::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString());
 }
 
 void MainForm::refreshWindowTitle() {
-    setWindowTitle("Game Data Editor[*]");
-    setWindowModified(m_controller.isDirty());
+    setWindowTitle("The Warrior — Game Data Editor[*]");
+    const bool dirty = m_controller.isDirty();
+    setWindowModified(dirty);
+    ui.saveButton->setVisible(dirty);
 }
 
 void MainForm::onTableWidgetItemCategoriesSelectionChanged() {
+    const QSignalBlocker blocker(ui.searchItems);
+    ui.searchItems->clear();
     refreshItemsTable();
 }
 
@@ -439,7 +583,7 @@ void MainForm::onPushButtonEditItemClick() {
 
 void MainForm::onPushButtonDeleteItemClick() {
     if (auto itemId = getSelectedItemId(); itemId.has_value()) {
-        QMessageBox msgBox;
+        QMessageBox msgBox(this);
         msgBox.setText(fmt::format("Are you sure you want to delete the item {0}?", itemId.value()).c_str());
         msgBox.setWindowTitle("Confirmation");
         msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);

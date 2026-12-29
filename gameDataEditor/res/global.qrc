@@ -1,5 +1,6 @@
 <RCC>
   <qresource>
+    <file>workspace.qss</file>
     <file>error.png</file>
     <file>sword.png</file>
     <file>shield.png</file>

@@ -42,6 +42,8 @@ Q_OBJECT
     bool saveGameData();
     void refreshCategoriesTable();
     void refreshItemsTable();
+    void filterItems();
+    void refreshPreview();
     static QIcon getCategoryIcon(const std::string &categoryName);
     void action_ManageTextures_Click();
     const std::string &getExecutablePath();

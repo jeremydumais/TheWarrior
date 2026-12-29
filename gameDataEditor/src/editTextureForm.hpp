@@ -27,6 +27,7 @@ Q_OBJECT
     commoneditor::ui::EditTextureFormController m_controller;
     void loadExistingItemToForm();
     void refreshTextureImage();
+    void revealFirstTile();
     void refreshZoomDisplayValue();
     void onPushButtonOK();
     void onLineEditNameTextChanged(const QString &text);

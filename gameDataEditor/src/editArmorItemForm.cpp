@@ -21,7 +21,9 @@ EditArmorItemForm::EditArmorItemForm(QWidget *parent,
     connectUIActions();
     initializeComboBoxSlotInBodyPart();
     if (m_itemIdToEdit.has_value()) {
-        this->setWindowTitle("Edit armor item");
+        setWindowTitle(tr("Edit armor"));
+        ui.dialogTitle->setText(windowTitle());
+        ui.pushButtonOK->setText(tr("&Apply changes"));
         if (!loadExistingItemToForm()) {
             QTimer::singleShot(0, this, SLOT(close()));
         }
@@ -58,9 +60,10 @@ bool EditArmorItemForm::loadExistingItemToForm()
             ui.lineEditTextureName->setText(armorDTO->textureName.c_str());
             ui.spinBoxTextureIndex->setValue(armorDTO->textureIndex);
             ui.lineEditOptionalDescription->setText(armorDTO->optionalDescription.c_str());
+            ui.lineEditOptionalDescription->setCursorPosition(0);
             ui.spinBoxDefaultBuyPrice->setValue(static_cast<int>(existingItem->defaultBuyPrice));
             ui.spinBoxDefaultSellPrice->setValue(static_cast<int>(existingItem->defaultSellPrice));
-            ui.lineEditDefenseGain->setText(std::to_string(armorDTO->defenseGain).c_str());
+            ui.lineEditDefenseGain->setText(formatGain(armorDTO->defenseGain));
             ui.comboBoxSlotInBodyPart->setCurrentIndex(armorDTO->slotInBodyPartIndex);
         }
         else {

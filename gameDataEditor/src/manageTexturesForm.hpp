@@ -23,6 +23,8 @@ Q_OBJECT
     commoneditor::ui::ManageTextureController m_controller;
     QTableWidgetKeyPressWatcher tableWidgetTexturesKeyWatcher;
     void refreshTextureList();
+    void filterTextures();
+    void updateSelectionActions();
     void onPushButtonCloseClick();
     std::unique_ptr<commoneditor::ui::TextureDTO> getSelectedTextureInTextureList();
     void onPushButtonAddClick();
