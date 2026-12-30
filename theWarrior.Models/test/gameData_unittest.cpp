@@ -1,6 +1,9 @@
 #include "gameData.hpp"
 #include <gtest/gtest.h>
 #include <memory>
+#include <sstream>
+#include <boost/archive/binary_iarchive.hpp>
+#include <boost/archive/binary_oarchive.hpp>
 
 using namespace thewarrior::models;
 
@@ -76,7 +79,7 @@ namespace {
 std::shared_ptr<Spell> makeSpell(const std::string &id, const std::string &name) {
     return std::make_shared<Spell>(SpellCreationInfo{
         id, name, "SpellTex", 2, "Spell description", 1, SpellEffectType::DirectDamage,
-        2, 5, 0, SpellUsageContext::BattleOnly});
+        2, 5, 0, "", "", SpellUsageContext::BattleOnly});
 }
 
 }  // namespace
@@ -144,4 +147,27 @@ TEST(GameData, SetEmptySpellStoreClearsContents) {
     ASSERT_TRUE(data.getSpellStoreForEdition()->addSpell(makeSpell("spl001", "Fire Bolt")));
     data.setSpellStore(SpellStore{});
     EXPECT_EQ(0U, data.getSpellStore().getSpellCount());
+}
+
+TEST(GameData, SpellEffectsSurviveArchiveRoundTrip) {
+    GameData original;
+    auto spell = makeSpell("spl001", "Fire Bolt");
+    spell->setSoundEffectFilename("fire.wav");
+    spell->setVisualdEffectId("fire-burst");
+    ASSERT_TRUE(original.getSpellStoreForEdition()->addSpell(spell));
+
+    std::stringstream stream;
+    {
+        boost::archive::binary_oarchive archive(stream);
+        archive << original;
+    }
+
+    GameData restored;
+    boost::archive::binary_iarchive archive(stream);
+    archive >> restored;
+
+    const auto restoredSpell = restored.getSpellStore().findSpell("spl001");
+    ASSERT_NE(nullptr, restoredSpell);
+    EXPECT_EQ("fire.wav", restoredSpell->getSoundEffectFilename());
+    EXPECT_EQ("fire-burst", restoredSpell->getVisualEffectId());
 }

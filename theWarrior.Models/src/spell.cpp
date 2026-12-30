@@ -27,6 +27,8 @@ Spell::Spell(const SpellCreationInfo &spellInfo)
       m_mpCost(spellInfo.mpCost),
       m_magnitude(spellInfo.magnitude),
       m_durationInTurn(spellInfo.durationInTurn),
+      m_soundEffectFilename(spellInfo.soundEffectFilename),
+      m_visualEffectId(spellInfo.visualEffectId),
       m_usageContext(spellInfo.usageContext) {
     validateSpellId(m_id);
     validateSpellName(m_name);
@@ -55,6 +57,8 @@ SpellEffectType Spell::getEffectType() const { return m_effectType; }
 int Spell::getMpCost() const { return m_mpCost; }
 int Spell::getMagnitude() const { return m_magnitude; }
 unsigned int Spell::getDurationInTurn() const { return m_durationInTurn; }
+const std::string &Spell::getSoundEffectFilename() const { return m_soundEffectFilename; }
+const std::string &Spell::getVisualEffectId() const { return m_visualEffectId; }
 SpellUsageContext Spell::getUsageContext() const { return m_usageContext; }
 
 void Spell::setId(const std::string &id) { 
@@ -96,6 +100,8 @@ void Spell::setMagnitude(int magnitude) {
 }
 
 void Spell::setDurationInTurn(unsigned int durationInTurn) { m_durationInTurn = durationInTurn; }
+void Spell::setSoundEffectFilename(const std::string &filename) { m_soundEffectFilename = filename; }
+void Spell::setVisualdEffectId(const std::string &visualEffectId) { m_visualEffectId = visualEffectId; }
 void Spell::setUsageContext(SpellUsageContext usageContext) { m_usageContext = usageContext; }
 
 void validateSpellId(const std::string &id) {

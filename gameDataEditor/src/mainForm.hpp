@@ -1,6 +1,7 @@
 #ifndef GAMEDATAEDITOR_SRC_MAINFORM_HPP_
 #define GAMEDATAEDITOR_SRC_MAINFORM_HPP_
 
+#include "qtablewidget.h"
 #include <memory>
 #include <optional>
 #include <string>
@@ -67,7 +68,7 @@ Q_OBJECT
     void onPushButtonAddSpellClick();
     void onPushButtonEditSpellClick();
     void onPushButtonDeleteSpellClick();
-    std::optional<std::string> getSelectedItemId() const;
+    std::optional<std::string> getSelectedTableElementId(QTableWidget *table) const;
     std::unique_ptr<QDialog> getItemTypeForm(thewarrior::models::ItemType itemType, 
                                              const std::optional<std::string> &itemIdToEdit);
 };

@@ -36,6 +36,7 @@
 #include "itemType.hpp"
 #include "itemDeletionReferencesResultForm.hpp"
 #include "mainForm.hpp"
+#include "texturePickerController.hpp"
 #include "manageTexturesForm.hpp"
 #include "specialFolders.hpp"
 
@@ -400,7 +401,7 @@ void MainForm::refreshCategoriesTable() {
 }
 
 void MainForm::refreshItemsTable() {
-    const auto previousId = getSelectedItemId();
+    const auto previousId = getSelectedTableElementId(ui.tableWidgetItems);
     const QSignalBlocker blocker(ui.tableWidgetItems);
     ui.categoryTitle->setText("Items");
     const bool sortingEnabled = ui.tableWidgetItems->isSortingEnabled();
@@ -497,7 +498,7 @@ void MainForm::filterItems() {
     }
     if (first < 0) {
         table->clearSelection();
-    } else if (!getSelectedItemId() || table->isRowHidden(table->currentRow())) {
+    } else if (!getSelectedTableElementId(ui.tableWidgetItems) || table->isRowHidden(table->currentRow())) {
         table->selectRow(first);
     }
     ui.statusbar->showMessage(tr("gameData.gdt     |     %1 of %2 items").arg(count).arg(table->rowCount()));
@@ -633,7 +634,7 @@ void MainForm::onPushButtonAddItemClick() {
 }
 
 void MainForm::onPushButtonEditItemClick() {
-    if (auto itemId = getSelectedItemId(); itemId.has_value()) {
+    if (auto itemId = getSelectedTableElementId(ui.tableWidgetItems); itemId.has_value()) {
         auto itemType = m_controller.getItemTypeFromItemId(itemId.value());
         if (itemType.has_value()) {
             std::unique_ptr<QDialog> dialog = getItemTypeForm(itemType.value(), itemId.value());
@@ -649,7 +650,7 @@ void MainForm::onPushButtonEditItemClick() {
 }
 
 void MainForm::onPushButtonDeleteItemClick() {
-    if (auto itemId = getSelectedItemId(); itemId.has_value()) {
+    if (auto itemId = getSelectedTableElementId(ui.tableWidgetItems); itemId.has_value()) {
         QMessageBox msgBox(this);
         msgBox.setText(fmt::format("Are you sure you want to delete the item {0}?", itemId.value()).c_str());
         msgBox.setWindowTitle("Confirmation");
@@ -670,45 +671,6 @@ void MainForm::onPushButtonDeleteItemClick() {
             refreshItemsTable();
         }
     }
-}
-
-std::optional<std::string> MainForm::getSelectedItemId() const {
-    auto selectedRows = ui.tableWidgetItems->selectionModel()->selectedRows();
-    if (selectedRows.count() == 1) {
-        return selectedRows[0].data().toString().toStdString();
-    }
-    return std::nullopt;
-}
-
-std::unique_ptr<QDialog> MainForm::getItemTypeForm(ItemType itemType, const std::optional<std::string> &itemIdToEdit) {
-    std::unique_ptr<QDialog> dialog = nullptr;
-    switch (itemType) {
-        case ItemType::Item:
-            dialog = std::make_unique<EditItemForm>(this,
-                    getResourcesPath(),
-                    m_controller.getItemStoreForEdition(),
-                    itemIdToEdit);
-            break;
-        case ItemType::Weapon:
-            dialog = std::make_unique<EditWeaponItemForm>(this,
-                    getResourcesPath(),
-                    m_controller.getItemStoreForEdition(),
-                    itemIdToEdit);
-            break;
-        case ItemType::Armor:
-            dialog = std::make_unique<EditArmorItemForm>(this,
-                    getResourcesPath(),
-                    m_controller.getItemStoreForEdition(),
-                    itemIdToEdit);
-            break;
-        case ItemType::StatsItem:
-            dialog = std::make_unique<EditStatsItemForm>(this,
-                    getResourcesPath(),
-                    m_controller.getItemStoreForEdition(),
-                    itemIdToEdit);
-            break;
-    }
-    return dialog;
 }
 
 void MainForm::refreshSpells(const QString &preferredId) {
@@ -774,17 +736,44 @@ std::shared_ptr<const Spell> MainForm::selectedSpell() {
     return m_controller.getSpellStore().findSpell(rows.first().data().toString().toStdString());
 }
 
+static QPixmap spellSprite(const Spell &spell, const thewarrior::models::TextureContainer &textures,
+                           const std::string &resourcesPath) {
+    const gamedataeditor::controllers::TexturePickerController picker(textures);
+    const auto &name = spell.getTextureName();
+    const auto texture = picker.getTextureByName(name);
+    const int index = spell.getTextureIndex();
+    if (!texture || index < 0) {
+        return {};
+    }
+    const auto &info = texture->get();
+    const QSize tile(info.getTileWidth(), info.getTileHeight());
+    const QPixmap sheet(QString::fromStdString(picker.getTextureFileName(resourcesPath, name)));
+    if (sheet.isNull() || tile.isEmpty() || sheet.size() != QSize(info.getWidth(), info.getHeight()) ||
+        sheet.width() % tile.width() || sheet.height() % tile.height() ||
+        index / (sheet.width() / tile.width()) >= sheet.height() / tile.height()) {
+        return {};
+    }
+    return picker.getTextureTileImageFromTexture(&sheet, index, name);
+}
+
 void MainForm::previewSpell() {
     const auto spell = selectedSpell();
     ui.pushButtonEditSpell->setEnabled(spell != nullptr);
     ui.pushButtonDeleteSpell->setEnabled(spell != nullptr);
     ui.action_EditSpell->setEnabled(spell != nullptr);
     ui.action_DeleteSpell->setEnabled(spell != nullptr);
+    ui.spellPreview->clear();
     QString html = "<h3>Spell preview</h3>";
     if (spell == nullptr) {
         ui.spellPreview->setHtml(html + (ui.tableWidgetSpells->rowCount() != 0
             ? tr("No matching spells.") : tr("No spells yet. Use Add Spell to create one.")));
         return;
+    }
+    const auto sprite = spellSprite(*spell, m_controller.getSpellStore().getTextureContainer(), getResourcesPath());
+    if (!sprite.isNull()) {
+        ui.spellPreview->document()->addResource(QTextDocument::ImageResource, QUrl("sprite"),
+            sprite.scaled(144, 144, Qt::KeepAspectRatio, Qt::FastTransformation));
+        html += "<p align='center'><img src='sprite'></p>";
     }
     html += "<h2>" + QString::fromStdString(spell->getName()).toHtmlEscaped() + "</h2><code>"
           + QString::fromStdString(spell->getId()).toHtmlEscaped() + "</code><p>"
@@ -811,15 +800,72 @@ void MainForm::action_ManageSpellsTextures_Click() {
 }
 
 void MainForm::onPushButtonAddSpellClick() {
-    EditSpellForm addSpellForm(this);
-    addSpellForm.exec();
+    EditSpellForm addSpellForm(this,
+        getResourcesPath(),
+        m_controller.getSpellStoreForEdition(),
+        std::nullopt);
+    if (addSpellForm.exec() == QDialog::Accepted) {
+            refreshWindowTitle();
+            refreshSpells();
+        }
 }
 
 void MainForm::onPushButtonEditSpellClick() {
-    EditSpellForm addSpellForm(this);
-    addSpellForm.exec();
+    if (auto spellId = getSelectedTableElementId(ui.tableWidgetSpells); spellId.has_value()) {
+        EditSpellForm editSpellForm(this,
+            getResourcesPath(),
+            m_controller.getSpellStoreForEdition(),
+            spellId
+        );
+        if (editSpellForm.exec() == QDialog::Accepted) {
+            refreshWindowTitle();
+            refreshSpells();
+        }
+    }
 }
 
 void MainForm::onPushButtonDeleteSpellClick() {
 
+}
+
+std::optional<std::string> MainForm::getSelectedTableElementId(QTableWidget *table) const {
+    if (table == nullptr) {
+        return std::nullopt;
+    }
+    auto selectedRows = table->selectionModel()->selectedRows();
+    if (selectedRows.count() == 1) {
+        return selectedRows[0].data().toString().toStdString();
+    }
+    return std::nullopt;
+}
+
+std::unique_ptr<QDialog> MainForm::getItemTypeForm(ItemType itemType, const std::optional<std::string> &itemIdToEdit) {
+    std::unique_ptr<QDialog> dialog = nullptr;
+    switch (itemType) {
+        case ItemType::Item:
+            dialog = std::make_unique<EditItemForm>(this,
+                    getResourcesPath(),
+                    m_controller.getItemStoreForEdition(),
+                    itemIdToEdit);
+            break;
+        case ItemType::Weapon:
+            dialog = std::make_unique<EditWeaponItemForm>(this,
+                    getResourcesPath(),
+                    m_controller.getItemStoreForEdition(),
+                    itemIdToEdit);
+            break;
+        case ItemType::Armor:
+            dialog = std::make_unique<EditArmorItemForm>(this,
+                    getResourcesPath(),
+                    m_controller.getItemStoreForEdition(),
+                    itemIdToEdit);
+            break;
+        case ItemType::StatsItem:
+            dialog = std::make_unique<EditStatsItemForm>(this,
+                    getResourcesPath(),
+                    m_controller.getItemStoreForEdition(),
+                    itemIdToEdit);
+            break;
+    }
+    return dialog;
 }

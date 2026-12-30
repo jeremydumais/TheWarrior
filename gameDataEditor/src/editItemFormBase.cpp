@@ -8,7 +8,6 @@ EditItemFormBase::EditItemFormBase(QWidget *parent,
         const std::string &resourcesPath,
         std::optional<std::string> itemIdToEdit)
     : QDialog(parent),
-    m_lastError(""),
     m_resourcesPath(resourcesPath),
     m_itemIdToEdit(itemIdToEdit)
 {

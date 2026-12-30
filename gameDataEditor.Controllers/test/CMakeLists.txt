@@ -12,6 +12,7 @@ add_executable(${PROJECT_UNITTEST_NAME} ${INCLUDE_PATH}
   ${CMAKE_CURRENT_SOURCE_DIR}/texturePickerController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/manageItemController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/manageArmorItemController_unittest.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/manageSpellController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/manageStatsItemController_unittest.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/manageWeaponItemController_unittest.cpp)
 

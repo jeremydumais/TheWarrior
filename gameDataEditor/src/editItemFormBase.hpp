@@ -3,15 +3,11 @@
 
 #include "itemStore.hpp"
 #include "textureContainer.hpp"
+#include "textureSelectionInfo.hpp"
 #include <QtWidgets/qdialog.h>
 #include <memory>
 #include <optional>
 #include <string>
-
-struct TextureSelectionInfo {
-    std::string textureName;
-    int textureIndex;
-};
 
 class EditItemFormBase : public QDialog
 {

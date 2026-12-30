@@ -16,7 +16,9 @@ SpellCreationInfo makeSpellInfo() {
             .mpCost = 5,
             .magnitude = 12,
             .durationInTurn = 2,
-            .usageContext = SpellUsageContext::BattleAndExploration,};
+            .soundEffectFilename = "heal.wav",
+            .visualEffectId = "heal-light",
+            .usageContext = SpellUsageContext::BattleAndExploration};
 }
 
 TEST(Spell, SerializationConstructorInitializesStringAndTextureFields) {
@@ -25,6 +27,8 @@ TEST(Spell, SerializationConstructorInitializesStringAndTextureFields) {
     EXPECT_EQ("tmp999", spell.getId());
     EXPECT_EQ("<temp spell>", spell.getName());
     EXPECT_EQ("tmp", spell.getDescription());
+    EXPECT_TRUE(spell.getSoundEffectFilename().empty());
+    EXPECT_TRUE(spell.getVisualEffectId().empty());
     EXPECT_EQ("tmp", spell.getTextureName());
     EXPECT_EQ(0, spell.getTextureIndex());
 }
@@ -37,6 +41,8 @@ TEST(Spell, ConstructorCopiesCreationInfo) {
     EXPECT_EQ("SpellTex", spell.getTextureName());
     EXPECT_EQ(2, spell.getTextureIndex());
     EXPECT_EQ("Restores health", spell.getDescription());
+    EXPECT_EQ("heal.wav", spell.getSoundEffectFilename());
+    EXPECT_EQ("heal-light", spell.getVisualEffectId());
     EXPECT_EQ(3U, spell.getRequiredLevel());
     EXPECT_EQ(SpellEffectType::HealthRestoration, spell.getEffectType());
     EXPECT_EQ(5, spell.getMpCost());
@@ -178,4 +184,18 @@ TEST(Spell, InvalidTextureSettersPreserveCurrentValues) {
     EXPECT_EQ("SpellTex", spell.getTextureName());
     EXPECT_THROW(spell.setTextureIndex(-1), std::invalid_argument);
     EXPECT_EQ(2, spell.getTextureIndex());
+}
+
+TEST(Spell, EffectSettersCanSetAndClearValues) {
+    Spell spell(makeSpellInfo());
+    spell.setSoundEffectFilename("thunder.wav");
+    spell.setVisualdEffectId("lightning");
+
+    EXPECT_EQ("thunder.wav", spell.getSoundEffectFilename());
+    EXPECT_EQ("lightning", spell.getVisualEffectId());
+
+    spell.setSoundEffectFilename("");
+    spell.setVisualdEffectId("");
+    EXPECT_TRUE(spell.getSoundEffectFilename().empty());
+    EXPECT_TRUE(spell.getVisualEffectId().empty());
 }

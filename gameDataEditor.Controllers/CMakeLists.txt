@@ -10,6 +10,7 @@ include_directories(${QT_INCLUDE_PATH}
                     set(PROJECT_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/mainController.cpp
                                              ${CMAKE_CURRENT_SOURCE_DIR}/src/manageItemController.cpp
                                              ${CMAKE_CURRENT_SOURCE_DIR}/src/manageArmorItemController.cpp
+                                             ${CMAKE_CURRENT_SOURCE_DIR}/src/manageSpellController.cpp
                                              ${CMAKE_CURRENT_SOURCE_DIR}/src/manageStatsItemController.cpp
                                              ${CMAKE_CURRENT_SOURCE_DIR}/src/manageWeaponItemController.cpp
                                              ${CMAKE_CURRENT_SOURCE_DIR}/src/texturePickerController.cpp)

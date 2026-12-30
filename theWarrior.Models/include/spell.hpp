@@ -21,6 +21,8 @@ struct SpellCreationInfo {
     int mpCost;
     int magnitude;
     unsigned int durationInTurn;
+    std::string soundEffectFilename;
+    std::string visualEffectId;
     SpellUsageContext usageContext;
 };
 
@@ -38,6 +40,8 @@ class Spell {
     int getMpCost() const;
     int getMagnitude() const;
     unsigned int getDurationInTurn() const;
+    const std::string &getSoundEffectFilename() const;
+    const std::string &getVisualEffectId() const;
     SpellUsageContext getUsageContext() const;
 
     void setId(const std::string &id);
@@ -50,6 +54,8 @@ class Spell {
     void setMpCost(int mpCost);
     void setMagnitude(int magnitude);
     void setDurationInTurn(unsigned int durationInTurn);
+    void setSoundEffectFilename(const std::string &filename);
+    void setVisualdEffectId(const std::string &visualEffectId);
     void setUsageContext(SpellUsageContext usageContext);
 
  private:
@@ -64,6 +70,8 @@ class Spell {
     int m_mpCost;
     int m_magnitude;
     unsigned int m_durationInTurn;
+    std::string m_soundEffectFilename;
+    std::string m_visualEffectId;
     SpellUsageContext m_usageContext; 
        
     // Serialization method
@@ -79,6 +87,8 @@ class Spell {
         ar & m_mpCost;
         ar & m_magnitude;
         ar & m_durationInTurn;
+        ar & m_soundEffectFilename;
+        ar & m_visualEffectId;
         ar & m_usageContext;
     }
 };
