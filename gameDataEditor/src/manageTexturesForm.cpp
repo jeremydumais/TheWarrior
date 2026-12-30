@@ -1,4 +1,3 @@
-#include "manageTexturesForm.hpp"
 #include <QMessageBox>
 #include <QIcon>
 #include <QDir>
@@ -8,21 +7,23 @@
 #include <utility>
 #include "editTextureForm.hpp"
 #include "errorMessage.hpp"
+#include "iTextureStore.hpp"
 #include "manageTexturesController.hpp"
+#include "manageTexturesForm.hpp"
 #include "textureDTO.hpp"
 
 using commoneditor::ui::ErrorMessage;
 using commoneditor::ui::ManageTextureController;
 using commoneditor::ui::TextureDTO;
-using thewarrior::models::ItemStore;
+using thewarrior::models::ITextureStore;
 
 ManageTexturesForm::ManageTexturesForm(QWidget *parent,
         const std::string &resourcesPath,
-        ItemStore &itemStore)
+        const std::shared_ptr<ITextureStore> &textureStore)
     : QDialog(parent),
     ui(Ui::manageTexturesFormClass()),
     m_resourcesPath(resourcesPath),
-    m_controller(itemStore) {
+    m_controller(textureStore) {
     ui.setupUi(this);
     setWindowIcon(QIcon(":/GameDataEditor Icon.png"));
     auto *table = ui.tableWidgetTextures;

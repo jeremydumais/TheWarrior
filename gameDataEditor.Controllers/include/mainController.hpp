@@ -2,6 +2,7 @@
 
 #include "gameData.hpp"
 #include "itemStore.hpp"
+#include "spellStore.hpp"
 #include "../../commonEditor.UI/include/textureDTO.hpp"
 #include "textureContainer.hpp"
 #include <qicon.h>
@@ -59,6 +60,8 @@ class MainController {
     const thewarrior::models::ItemStore &getItemStore() const;
     std::shared_ptr<thewarrior::models::ItemStore> getItemStoreForEdition();
     std::unique_ptr<commoneditor::ui::TextureDTO> getItemStoreTexture();
+    const thewarrior::models::SpellStore &getSpellStore() const;
+    std::shared_ptr<thewarrior::models::SpellStore> getSpellStoreForEdition();
     const std::string &getLastError() const;
     std::set<std::string> getItemCategories() const;
     std::vector<ItemListDisplay> getItemsFromCategory(const std::string &categoryName) const;

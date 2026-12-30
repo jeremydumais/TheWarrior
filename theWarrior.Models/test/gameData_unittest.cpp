@@ -75,7 +75,7 @@ namespace {
 
 std::shared_ptr<Spell> makeSpell(const std::string &id, const std::string &name) {
     return std::make_shared<Spell>(SpellCreationInfo{
-        id, name, "Spell description", 1, SpellEffectType::DirectDamage,
+        id, name, "SpellTex", 2, "Spell description", 1, SpellEffectType::DirectDamage,
         2, 5, 0, SpellUsageContext::BattleOnly});
 }
 
@@ -129,7 +129,11 @@ TEST(GameData, SetSpellStoreReplacesContentsWithoutInvalidatingEditingAccess) {
 
     EXPECT_EQ(editorStore, data.getSpellStoreForEdition());
     EXPECT_EQ(nullptr, data.getSpellStore().findSpell("old001"));
-    EXPECT_NE(nullptr, data.getSpellStore().findSpell("new001"));
+    const auto spell = data.getSpellStore().findSpell("new001");
+    ASSERT_NE(nullptr, spell);
+    EXPECT_EQ("SpellTex", spell->getTextureName());
+    EXPECT_EQ(2, spell->getTextureIndex());
+    EXPECT_TRUE(data.getSpellStore().getTextureContainer().getTextureByName(spell->getTextureName()));
     EXPECT_EQ(1U, data.getSpellStore().getTextureContainer().getCount());
     ASSERT_TRUE(replacement.removeSpell("new001"));
     EXPECT_NE(nullptr, data.getSpellStore().findSpell("new001"));

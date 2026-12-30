@@ -7,24 +7,27 @@
 #include <boost/serialization/access.hpp>
 #include <boost/serialization/string.hpp>
 #include <boost/serialization/version.hpp>
+#include "iTextureStore.hpp"
 #include "spell.hpp"
 #include "textureContainer.hpp"
 
 namespace thewarrior::models {
 
-class SpellStore {
+class SpellStore : public ITextureStore {
  public:
     SpellStore() = default;
+    ~SpellStore() override = default;
     const std::string &getLastError() const;
     size_t getSpellCount() const;
     std::vector<std::shared_ptr<Spell>> getSpells() const;
     std::shared_ptr<const Spell> findSpell(const std::string &id) const;
     bool isSpellExists(const std::string &id) const;
+    bool isTextureUsed(const std::string &name) const override;
     bool addSpell(const std::shared_ptr<Spell> &spell);
     bool replaceSpell(const std::string &oldId, const std::shared_ptr<Spell> &spell);
     bool removeSpell(const std::string &id);
-    const TextureContainer &getTextureContainer() const;
-    TextureContainer &getTextureContainerForEdition();
+    const TextureContainer &getTextureContainer() const override;
+    TextureContainer &getTextureContainerForEdition() override;
 
  private:
     friend class boost::serialization::access;

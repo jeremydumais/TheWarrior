@@ -32,6 +32,7 @@ set(PROJECT_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editItemFormBase.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editItemForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editArmorItemForm.cpp
+                         ${CMAKE_CURRENT_SOURCE_DIR}/src/editSpellForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editStatsItemForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/editWeaponItemForm.cpp
                          ${CMAKE_CURRENT_SOURCE_DIR}/src/itemDeletionReferencesResultForm.cpp

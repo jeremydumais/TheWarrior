@@ -11,12 +11,12 @@ using thewarrior::models::ItemStore;
 
 class MapTextureControllerWith2Textures : public ::testing::Test {
  protected:
-    ItemStore itemStore;
+    std::shared_ptr<ItemStore> itemStore = std::make_shared<ItemStore>();
 
  public:
     MapTextureControllerWith2Textures()
         : controller(itemStore) {
-            auto &textureContainer = itemStore.getTextureContainerForEdition();
+            auto &textureContainer = itemStore->getTextureContainerForEdition();
             textureContainer.addTexture({
                     "tex1", "tex1.png",
                     256, 128,
@@ -104,7 +104,7 @@ TEST_F(MapTextureControllerWith2Textures, replaceTexture_WithNewValidTexture_Ret
 }
 
 TEST_F(MapTextureControllerWith2Textures, removeTexture_ReferencedByItem_ReturnFalse) {
-    ASSERT_TRUE(itemStore.addItem(std::make_shared<Item>(
+    ASSERT_TRUE(itemStore->addItem(std::make_shared<Item>(
         ItemCreationInfo{"itm001", "Item 1", "tex1", 0, ""})));
 
     EXPECT_FALSE(controller.removeTexture("tex1"));
@@ -113,7 +113,7 @@ TEST_F(MapTextureControllerWith2Textures, removeTexture_ReferencedByItem_ReturnF
 }
 
 TEST_F(MapTextureControllerWith2Textures, removeTexture_OnlyOtherTextureReferenced_ReturnTrue) {
-    ASSERT_TRUE(itemStore.addItem(std::make_shared<Item>(
+    ASSERT_TRUE(itemStore->addItem(std::make_shared<Item>(
         ItemCreationInfo{"itm001", "Item 1", "tex1", 0, ""})));
 
     EXPECT_TRUE(controller.removeTexture("tex2"));

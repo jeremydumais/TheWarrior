@@ -42,6 +42,12 @@ bool SpellStore::isSpellExists(const std::string &id) const {
     return this->findSpell(id) != nullptr; 
 }
 
+bool SpellStore::isTextureUsed(const std::string &name) const {
+    return std::ranges::any_of(m_spells, [&name](const auto &entry) {
+        return entry.second->getTextureName() == name;
+    });
+}
+
 bool SpellStore::addSpell(const std::shared_ptr<Spell> &spell) {
     m_lastError.clear();
     if (!spell) {

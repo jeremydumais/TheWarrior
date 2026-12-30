@@ -32,6 +32,13 @@ Q_OBJECT
     QTableWidgetKeyPressWatcher tableWidgetItemsKeyWatcher;
     static const std::string THEME_PATH;
     static const std::string RECENT_MAPS;
+    void initializeSpells();
+    void refreshSpells(const QString &preferredId = {});
+    void filterSpells();
+    void previewSpell();
+    std::shared_ptr<const thewarrior::models::Spell> selectedSpell();
+    void editSpell(std::shared_ptr<const thewarrior::models::Spell> original);
+    void deleteSpell();
     void updateSectionActions();
     void initializeCategoriesTableControl();
     void initializeItemsTableControl(std::optional<thewarrior::models::ItemType> itemType);
@@ -45,7 +52,6 @@ Q_OBJECT
     void filterItems();
     void refreshPreview();
     static QIcon getCategoryIcon(const std::string &categoryName);
-    void action_ManageTextures_Click();
     const std::string &getExecutablePath();
     const std::string &getResourcesPath();
     void setAppStylesheet(const std::string &style);
@@ -53,9 +59,14 @@ Q_OBJECT
     void onTableWidgetItemCategoriesSelectionChanged();
     void onTableWidgetItemsDoubleClicked(QTableWidgetItem *item);
     void onTableWidgetItemsKeyPressEvent(int key, int, int);
+    void action_ManageItemsTextures_Click();
     void onPushButtonAddItemClick();
     void onPushButtonEditItemClick();
     void onPushButtonDeleteItemClick();
+    void action_ManageSpellsTextures_Click();
+    void onPushButtonAddSpellClick();
+    void onPushButtonEditSpellClick();
+    void onPushButtonDeleteSpellClick();
     std::optional<std::string> getSelectedItemId() const;
     std::unique_ptr<QDialog> getItemTypeForm(thewarrior::models::ItemType itemType, 
                                              const std::optional<std::string> &itemIdToEdit);

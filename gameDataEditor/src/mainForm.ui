@@ -22,48 +22,60 @@
     <item row="0" column="0">
      <widget class="QFrame" name="sidebar">
       <layout class="QVBoxLayout" name="navigationLayout">
-       <item><widget class="QListWidget" name="sections"/></item>
-       <item><widget class="QLabel" name="categoriesHeading">
-        <property name="text"><string>CATEGORIES</string></property>
-       </widget></item>
-       <item><widget class="QTableWidget" name="tableWidgetItemCategories">
-             <property name="font">
-              <font>
-               <pointsize>12</pointsize>
-              </font>
-             </property>
-             <property name="editTriggers">
-              <set>QAbstractItemView::NoEditTriggers</set>
-             </property>
-             <property name="selectionMode">
-              <enum>QAbstractItemView::SingleSelection</enum>
-             </property>
-             <property name="selectionBehavior">
-              <enum>QAbstractItemView::SelectRows</enum>
-             </property>
-             <property name="iconSize">
-              <size>
-               <width>24</width>
-               <height>24</height>
-              </size>
-             </property>
-             <property name="columnCount">
-              <number>1</number>
-             </property>
-             <attribute name="horizontalHeaderVisible">
-              <bool>true</bool>
-             </attribute>
-             <attribute name="horizontalHeaderStretchLastSection">
-              <bool>true</bool>
-             </attribute>
-             <attribute name="verticalHeaderVisible">
-              <bool>false</bool>
-             </attribute>
-             <column/>
-            </widget></item>
-       <item><widget class="QPushButton" name="saveButton">
-        <property name="text"><string>Save   Ctrl+S</string></property>
-       </widget></item>
+       <item>
+        <widget class="QListWidget" name="sections"/>
+       </item>
+       <item>
+        <widget class="QLabel" name="categoriesHeading">
+         <property name="text">
+          <string>CATEGORIES</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tableWidgetItemCategories">
+         <property name="font">
+          <font>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SingleSelection</enum>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>24</width>
+           <height>24</height>
+          </size>
+         </property>
+         <property name="columnCount">
+          <number>1</number>
+         </property>
+         <attribute name="horizontalHeaderVisible">
+          <bool>true</bool>
+         </attribute>
+         <attribute name="horizontalHeaderStretchLastSection">
+          <bool>true</bool>
+         </attribute>
+         <attribute name="verticalHeaderVisible">
+          <bool>false</bool>
+         </attribute>
+         <column/>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="saveButton">
+         <property name="text">
+          <string>Save   Ctrl+S</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
     </item>
@@ -88,13 +100,23 @@
              <layout class="QVBoxLayout" name="verticalLayout">
               <item>
                <layout class="QHBoxLayout" name="actionLayout">
-                <item><widget class="QLabel" name="categoryTitle">
-                 <property name="text"><string>Items</string></property>
-                </widget></item>
-                <item><widget class="QLineEdit" name="searchItems">
-                 <property name="placeholderText"><string>Search by name or ID</string></property>
-                 <property name="clearButtonEnabled"><bool>true</bool></property>
-                </widget></item>
+                <item>
+                 <widget class="QLabel" name="categoryTitle">
+                  <property name="text">
+                   <string>Items</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="searchItems">
+                  <property name="placeholderText">
+                   <string>Search by name or ID</string>
+                  </property>
+                  <property name="clearButtonEnabled">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
                 <item>
                  <widget class="QPushButton" name="pushButtonAddItem">
                   <property name="text">
@@ -180,7 +202,9 @@
              </layout>
             </widget>
             <widget class="QTextBrowser" name="itemPreview">
-             <property name="focusPolicy"><enum>Qt::NoFocus</enum></property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
             </widget>
            </widget>
           </item>
@@ -194,17 +218,125 @@
        </attribute>
        <layout class="QVBoxLayout" name="spellsLayout">
         <item>
-         <widget class="QLabel" name="labelSpellsPlaceholder">
-          <property name="text">
-           <string>Spell editing is not available yet.</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignCenter</set>
-          </property>
-          <property name="wordWrap">
-           <bool>true</bool>
-          </property>
-         </widget>
+         <layout class="QHBoxLayout" name="spellHorizontalLayout">
+          <item>
+           <widget class="QSplitter" name="spellSplitter">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <widget class="QWidget" name="spellVerticalLayoutWidget">
+             <layout class="QVBoxLayout" name="spellVerticalLayout">
+              <item>
+               <layout class="QHBoxLayout" name="spellActionLayout">
+                <item>
+                 <widget class="QLabel" name="spellTitle">
+                  <property name="text">
+                   <string>Spells</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="searchSpells">
+                  <property name="placeholderText">
+                   <string>Search by name or ID</string>
+                  </property>
+                  <property name="clearButtonEnabled">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButtonAddSpell">
+                  <property name="text">
+                   <string>&amp;Add Spell</string>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/global.qrc">
+                    <normaloff>:/commonEditor.UI/res/gtk-add.svg</normaloff>:/commonEditor.UI/res/gtk-add.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButtonEditSpell">
+                  <property name="text">
+                   <string>&amp;Edit</string>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/global.qrc">
+                    <normaloff>:/commonEditor.UI/res/gtk-edit.svg</normaloff>:/commonEditor.UI/res/gtk-edit.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButtonDeleteSpell">
+                  <property name="text">
+                   <string>&amp;Delete</string>
+                  </property>
+                  <property name="icon">
+                   <iconset resource="../res/global.qrc">
+                    <normaloff>:/commonEditor.UI/res/gtk-delete.svg</normaloff>:/commonEditor.UI/res/gtk-delete.svg</iconset>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QTableWidget" name="tableWidgetSpells">
+                <property name="font">
+                 <font>
+                  <pointsize>12</pointsize>
+                 </font>
+                </property>
+                <property name="editTriggers">
+                 <set>QAbstractItemView::NoEditTriggers</set>
+                </property>
+                <property name="alternatingRowColors">
+                 <bool>true</bool>
+                </property>
+                <property name="selectionMode">
+                 <enum>QAbstractItemView::SingleSelection</enum>
+                </property>
+                <property name="selectionBehavior">
+                 <enum>QAbstractItemView::SelectRows</enum>
+                </property>
+                <property name="iconSize">
+                 <size>
+                  <width>24</width>
+                  <height>24</height>
+                 </size>
+                </property>
+                <property name="sortingEnabled">
+                 <bool>true</bool>
+                </property>
+                <property name="rowCount">
+                 <number>0</number>
+                </property>
+                <property name="columnCount">
+                 <number>5</number>
+                </property>
+                <attribute name="horizontalHeaderStretchLastSection">
+                 <bool>true</bool>
+                </attribute>
+                <attribute name="verticalHeaderVisible">
+                 <bool>false</bool>
+                </attribute>
+                <column/>
+                <column/>
+                <column/>
+                <column/>
+                <column/>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+            <widget class="QTextBrowser" name="spellPreview">
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
+            </widget>
+           </widget>
+          </item>
+         </layout>
         </item>
        </layout>
       </widget>
@@ -258,7 +390,7 @@
      <x>0</x>
      <y>0</y>
      <width>1118</width>
-     <height>22</height>
+     <height>29</height>
     </rect>
    </property>
    <widget class="QMenu" name="menu_File">
@@ -267,7 +399,7 @@
       <x>273</x>
       <y>179</y>
       <width>260</width>
-      <height>104</height>
+      <height>134</height>
      </rect>
     </property>
     <property name="sizePolicy">
@@ -317,12 +449,17 @@
     <addaction name="action_EditItem"/>
     <addaction name="action_DeleteItem"/>
     <addaction name="separator"/>
-    <addaction name="action_ManageTextures"/>
+    <addaction name="action_ManageItemsTextures"/>
    </widget>
    <widget class="QMenu" name="menu_Spells">
     <property name="title">
      <string>&amp;Spells</string>
     </property>
+    <addaction name="action_AddSpell"/>
+    <addaction name="action_EditSpell"/>
+    <addaction name="action_DeleteSpell"/>
+    <addaction name="separator"/>
+    <addaction name="action_ManageSpellsTextures"/>
    </widget>
    <widget class="QMenu" name="menu_Quests">
     <property name="title">
@@ -371,6 +508,21 @@
    </property>
    <property name="text">
     <string>&amp;Dark</string>
+   </property>
+  </action>
+  <action name="action_AddSpell">
+   <property name="text">
+    <string>&amp;Add spell</string>
+   </property>
+  </action>
+  <action name="action_EditSpell">
+   <property name="text">
+    <string>&amp;Edit spell</string>
+   </property>
+  </action>
+  <action name="action_DeleteSpell">
+   <property name="text">
+    <string>&amp;Delete spell</string>
    </property>
   </action>
   <action name="action_Save">
@@ -445,7 +597,7 @@
     <bool>false</bool>
    </property>
   </action>
-  <action name="action_ManageTextures">
+  <action name="action_ManageItemsTextures">
    <property name="text">
     <string>&amp;Manage texture...</string>
    </property>
@@ -453,6 +605,11 @@
   <action name="action">
    <property name="text">
     <string>---</string>
+   </property>
+  </action>
+  <action name="action_ManageSpellsTextures">
+   <property name="text">
+    <string>&amp;Manage texture...</string>
    </property>
   </action>
  </widget>

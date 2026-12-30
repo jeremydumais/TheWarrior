@@ -7,7 +7,7 @@ namespace {
 
 std::shared_ptr<Spell> makeSpell(const std::string &id, const std::string &name) {
     return std::make_shared<Spell>(SpellCreationInfo{
-        id, name, "Spell description", 1, SpellEffectType::DirectDamage,
+        id, name, "SpellTex", 2, "Spell description", 1, SpellEffectType::DirectDamage,
         2, 5, 0, SpellUsageContext::BattleOnly});
 }
 

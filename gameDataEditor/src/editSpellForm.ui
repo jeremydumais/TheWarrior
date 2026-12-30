@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>editSpellFormClass</class>
+ <widget class="QDialog" name="editSpellFormClass">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>610</width>
+    <height>480</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Add spell</string>
+  </property>
+  <layout class="QVBoxLayout" name="dialogLayout">
+   <property name="spacing">
+    <number>14</number>
+   </property>
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <layout class="QHBoxLayout" name="heading">
+     <item>
+      <widget class="QLabel" name="typeIcon">
+       <property name="minimumSize">
+        <size>
+         <width>32</width>
+         <height>32</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>32</width>
+         <height>32</height>
+        </size>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="pixmap">
+        <pixmap resource="../res/global.qrc">:/GameDataEditor Icon.png</pixmap>
+       </property>
+       <property name="scaledContents">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="dialogTitle">
+       <property name="text">
+        <string>Add spell</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QGridLayout" name="spellFields" columnstretch="0,2,0,1">
+     <property name="horizontalSpacing">
+      <number>12</number>
+     </property>
+     <property name="verticalSpacing">
+      <number>9</number>
+     </property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="lineEditNameLabel">
+       <property name="text">
+        <string>Name</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditName</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="lineEditName"/>
+     </item>
+     <item row="0" column="2">
+      <widget class="QLabel" name="lineEditIdLabel">
+       <property name="text">
+        <string>ID</string>
+       </property>
+       <property name="buddy">
+        <cstring>lineEditId</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="3">
+      <widget class="QLineEdit" name="lineEditId">
+       <property name="placeholderText">
+        <string>6 chars</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="plainTextEditDescriptionLabel">
+       <property name="text">
+        <string>Description</string>
+       </property>
+       <property name="buddy">
+        <cstring>plainTextEditDescription</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1" colspan="3">
+      <widget class="QPlainTextEdit" name="plainTextEditDescription">
+       <property name="maximumSize">
+        <size>
+         <width>16777215</width>
+         <height>68</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0" colspan="4">
+      <widget class="QLabel" name="pricesHeading">
+       <property name="text">
+        <string>CASTING REQUIREMENTS</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="lineEditRequiredLevelLabel">
+       <property name="text">
+        <string>Required level</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="2">
+      <widget class="QLabel" name="lineEditMpCostLabel">
+       <property name="text">
+        <string>MP cost</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="0" colspan="4">
+      <widget class="QLabel" name="attributesHeading">
+       <property name="text">
+        <string>EFFECT</string>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="0">
+      <widget class="QLabel" name="comboBoxEffectTypeLabel">
+       <property name="text">
+        <string>Effect</string>
+       </property>
+       <property name="buddy">
+        <cstring>comboBoxEffectType</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="1" colspan="3">
+      <widget class="QComboBox" name="comboBoxEffectType">
+       <item>
+        <property name="text">
+         <string>Direct damage</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>HP restoration</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Temporary defense</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="6" column="0">
+      <widget class="QLabel" name="lineEditMagnitudeLabel">
+       <property name="text">
+        <string>Magnitude</string>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="2">
+      <widget class="QLabel" name="lineEditDurationInTurnLabel">
+       <property name="text">
+        <string>Enemy turns</string>
+       </property>
+      </widget>
+     </item>
+     <item row="7" column="1" colspan="3">
+      <widget class="QCheckBox" name="checkBoxAllowExploration">
+       <property name="text">
+        <string>Allow use during exploration</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QSpinBox" name="spinBoxRequiredLevel">
+       <property name="minimum">
+        <number>1</number>
+       </property>
+       <property name="maximum">
+        <number>999</number>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="3">
+      <widget class="QSpinBox" name="spinBoxMPCost">
+       <property name="minimum">
+        <number>1</number>
+       </property>
+       <property name="maximum">
+        <number>999</number>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="3">
+      <widget class="QSpinBox" name="spinBoxDurationInTurn">
+       <property name="maximum">
+        <number>16777215</number>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="1">
+      <widget class="QSpinBox" name="spinBoxMagnitude">
+       <property name="maximum">
+        <number>999</number>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="actions">
+     <item>
+      <spacer name="actionSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>0</width>
+         <height>0</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonCancel">
+       <property name="text">
+        <string>&amp;Cancel</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButtonOK">
+       <property name="text">
+        <string>&amp;Add spell</string>
+       </property>
+       <property name="default">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>lineEditName</tabstop>
+  <tabstop>lineEditId</tabstop>
+  <tabstop>plainTextEditDescription</tabstop>
+  <tabstop>spinBoxRequiredLevel</tabstop>
+  <tabstop>spinBoxMPCost</tabstop>
+  <tabstop>comboBoxEffectType</tabstop>
+  <tabstop>spinBoxMagnitude</tabstop>
+  <tabstop>spinBoxDurationInTurn</tabstop>
+  <tabstop>checkBoxAllowExploration</tabstop>
+  <tabstop>pushButtonCancel</tabstop>
+  <tabstop>pushButtonOK</tabstop>
+ </tabstops>
+ <resources>
+  <include location="../res/global.qrc"/>
+ </resources>
+ <connections/>
+</ui>

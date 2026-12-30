@@ -1,12 +1,13 @@
+#include <algorithm>
+#include <memory>
 #include "manageTexturesController.hpp"
-#include "itemStore.hpp"
+#include "iTextureStore.hpp"
 #include "textureContainer.hpp"
 #include "textureDTO.hpp"
 #include "textureInfo.hpp"
-#include <algorithm>
-#include <memory>
 
-using thewarrior::models::ItemStore;
+
+using thewarrior::models::ITextureStore;
 using thewarrior::models::Texture;
 using thewarrior::models::TextureContainer;
 using thewarrior::models::TextureInfo;
@@ -17,9 +18,9 @@ ManageTextureController::ManageTextureController(
     TextureContainer &textureContainer)
     : m_textureContainer(textureContainer) {}
 
-ManageTextureController::ManageTextureController(ItemStore &itemStore)
-    : m_textureContainer(itemStore.getTextureContainerForEdition()),
-      m_itemStore(&itemStore) {}
+ManageTextureController::ManageTextureController(const std::shared_ptr<ITextureStore> &textureStore)
+    : m_textureContainer(textureStore->getTextureContainerForEdition()),
+      m_textureStore(textureStore) {}
 
 const std::string &ManageTextureController::getLastError() const {
     return m_lastError;
@@ -53,7 +54,7 @@ ManageTextureController::getTextureByName(const std::string &name) const {
 }
     
 bool ManageTextureController::isTextureAlreadyUsed(const std::string &name) const {
-    return m_itemStore->isTextureUsed(name);
+    return m_textureStore->isTextureUsed(name);
 }
 
 void ManageTextureController::setDirty() { m_isDirty = true; }
@@ -78,7 +79,7 @@ bool ManageTextureController::replaceTexture(
 
 bool ManageTextureController::removeTexture(const std::string &name) {
     m_lastError.clear();
-    if (m_itemStore != nullptr && m_itemStore->isTextureUsed(name)) {
+    if (m_textureStore != nullptr && m_textureStore->isTextureUsed(name)) {
         m_lastError = "The texture is used by an item.";
         return false;
     }

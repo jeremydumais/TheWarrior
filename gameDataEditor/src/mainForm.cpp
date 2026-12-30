@@ -6,6 +6,12 @@
 #include <QtWidgets/QFileDialog>
 #include <QtWidgets/QMessageBox>
 #include <QCloseEvent>
+#include <QFormLayout>
+#include <QDialogButtonBox>
+#include <QComboBox>
+#include <QPlainTextEdit>
+#include <QCheckBox>
+#include <stdexcept>
 #include <QTabBar>
 #include <QShortcut>
 #include <QTextDocument>
@@ -23,6 +29,7 @@
 #include "constants.hpp"
 #include "editArmorItemForm.hpp"
 #include "editItemForm.hpp"
+#include "editSpellForm.hpp"
 #include "editStatsItemForm.hpp"
 #include "editWeaponItemForm.hpp"
 #include "errorMessage.hpp"
@@ -38,8 +45,17 @@ using gamedataeditor::controllers::ItemListDisplay;
 using thewarrior::models::ItemType;
 using thewarrior::storage::ConfigurationManager;
 using thewarrior::utils::SpecialFolders;
+using thewarrior::models::Spell;
+using thewarrior::models::SpellCreationInfo;
+using thewarrior::models::SpellEffectType;
+using thewarrior::models::SpellUsageContext;
 
-const std::string MainForm::THEME_PATH{"Display.Theme"};
+const std::string MainForm::THEME_PATH {"Display.Theme"};
+const QStringList effectNames {"Direct damage", "HP restoration", "Temporary defense"};
+
+QString effectName(SpellEffectType type) {
+    return effectNames.value(static_cast<int>(type), "Unknown effect");
+}
 
 MainForm::MainForm(QWidget *parent, const std::string &resourcesPath, const std::string &configFolder)
     : QMainWindow(parent),
@@ -86,9 +102,11 @@ MainForm::MainForm(QWidget *parent, const std::string &resourcesPath, const std:
 
     initializeCategoriesTableControl();
     initializeItemsTableControl(std::nullopt);
+    initializeSpells();
     connectUIActions();
     refreshCategoriesTable();
     refreshItemsTable();
+    refreshSpells();
     refreshWindowTitle();
 }
 
@@ -172,7 +190,37 @@ void MainForm::initializeItemsTableControl(std::optional<ItemType> itemType) {
     }
 }
 
+void MainForm::initializeSpells() {
+    ui.spellsLayout->setContentsMargins(4, 0, 0, 0);
+    ui.spellTitle->setFont(ui.categoryTitle->font());
+    ui.spellActionLayout->setStretch(1, 1);
+    ui.spellSplitter->setHandleWidth(10);
+    ui.spellSplitter->setStretchFactor(0, 1);
+    ui.spellSplitter->setSizes({780, 285});
+    ui.spellSplitter->setCollapsible(0, false);
+    ui.spellPreview->document()->setDocumentMargin(16);
+
+    auto *table = ui.tableWidgetSpells;
+    table->setFont(font());
+    table->setShowGrid(false);
+    table->verticalHeader()->setDefaultSectionSize(43);
+    table->setHorizontalHeaderLabels({"ID", "Name", "Level", "MP", "Effect"});
+    auto *header = table->horizontalHeader();
+    header->setStretchLastSection(false);
+    header->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    header->setSectionResizeMode(QHeaderView::ResizeToContents);
+    header->setSectionResizeMode(1, QHeaderView::Stretch);
+    header->setMinimumSectionSize(74);
+    table->sortItems(0, Qt::AscendingOrder);
+}
+
 void MainForm::connectUIActions() {
+    connect(ui.action_Quit, &QAction::triggered, this, &MainForm::close);
+    connect(ui.action_LightTheme, &QAction::triggered, this, &MainForm::action_LightTheme_Click);
+    connect(ui.action_DarkTheme, &QAction::triggered, this, &MainForm::action_DarkTheme_Click);
+    connect(ui.action_About, &QAction::triggered, this, &MainForm::action_About_Click);
+    connect(ui.action_Save, &QAction::triggered, this, &MainForm::action_SaveItemStore_Click);
+    // Items section
     connect(ui.sections, &QListWidget::currentRowChanged, ui.tabWidgetSections, &QTabWidget::setCurrentIndex);
     connect(ui.tabWidgetSections, &QTabWidget::currentChanged, ui.sections, qOverload<int>(&QListWidget::setCurrentRow));
     connect(ui.saveButton, &QPushButton::clicked, ui.action_Save, &QAction::trigger);
@@ -187,13 +235,7 @@ void MainForm::connectUIActions() {
     connect(ui.tabWidgetSections, &QTabWidget::currentChanged, this, [this](int) {
         updateSectionActions();
     });
-    updateSectionActions();
-    connect(ui.action_Quit, &QAction::triggered, this, &MainForm::close);
-    connect(ui.action_LightTheme, &QAction::triggered, this, &MainForm::action_LightTheme_Click);
-    connect(ui.action_DarkTheme, &QAction::triggered, this, &MainForm::action_DarkTheme_Click);
-    connect(ui.action_About, &QAction::triggered, this, &MainForm::action_About_Click);
-    connect(ui.action_Save, &QAction::triggered, this, &MainForm::action_SaveItemStore_Click);
-    connect(ui.action_ManageTextures, &QAction::triggered, this, &MainForm::action_ManageTextures_Click);
+    connect(ui.action_ManageItemsTextures, &QAction::triggered, this, &MainForm::action_ManageItemsTextures_Click);
     connect(ui.action_AddItem, &QAction::triggered, this, &MainForm::onPushButtonAddItemClick);
     connect(ui.action_EditItem, &QAction::triggered, this, &MainForm::onPushButtonEditItemClick);
     connect(ui.action_DeleteItem, &QAction::triggered, this, &MainForm::onPushButtonDeleteItemClick);
@@ -204,6 +246,29 @@ void MainForm::connectUIActions() {
     connect(ui.tableWidgetItems, &QTableWidget::itemDoubleClicked, this, &MainForm::onTableWidgetItemsDoubleClicked);
     tableWidgetItemsKeyWatcher.installOn(ui.tableWidgetItems);
     connect(&tableWidgetItemsKeyWatcher, &QTableWidgetKeyPressWatcher::keyPressed, this, &MainForm::onTableWidgetItemsKeyPressEvent);
+
+    //Spells section
+    connect(ui.action_ManageSpellsTextures, &QAction::triggered, this, &MainForm::action_ManageSpellsTextures_Click);
+    connect(ui.action_AddSpell, &QAction::triggered, ui.pushButtonAddSpell, &QPushButton::click);
+    connect(ui.action_EditSpell, &QAction::triggered, ui.pushButtonEditSpell, &QPushButton::click);
+    connect(ui.action_DeleteSpell, &QAction::triggered, ui.pushButtonDeleteSpell, &QPushButton::click);
+    connect(ui.pushButtonAddSpell, &QPushButton::clicked, this, &MainForm::onPushButtonAddSpellClick);
+    connect(ui.pushButtonEditSpell, &QPushButton::clicked, this, &MainForm::onPushButtonEditSpellClick);
+    connect(ui.pushButtonDeleteSpell, &QPushButton::clicked, this, &MainForm::onPushButtonDeleteSpellClick);
+    connect(ui.tableWidgetSpells, &QTableWidget::itemDoubleClicked, ui.pushButtonEditSpell, &QPushButton::click);
+    connect(ui.tableWidgetSpells, &QTableWidget::itemSelectionChanged, this, &MainForm::previewSpell);
+    connect(ui.searchSpells, &QLineEdit::textChanged, this, &MainForm::filterSpells);
+    auto *remove = new QShortcut(QKeySequence::Delete, ui.tableWidgetSpells);
+    remove->setContext(Qt::WidgetShortcut);
+    connect(remove, &QShortcut::activated, ui.pushButtonDeleteSpell, &QPushButton::click);
+    auto *findTabSpell = new QShortcut(QKeySequence::Find, ui.tabSpells);
+    findTabSpell->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(findTabSpell, &QShortcut::activated, this, [this] {
+        ui.searchSpells->setFocus();
+        ui.searchSpells->selectAll();
+    });
+
+    updateSectionActions();
 }
 
 void MainForm::updateSectionActions() {
@@ -216,6 +281,8 @@ void MainForm::updateSectionActions() {
     ui.navigationLayout->setAlignment(itemsSelected ? Qt::Alignment{} : Qt::AlignTop);
     if (itemsSelected) {
         filterItems();
+    } else if (spellsSelected) {
+        filterSpells();
     } else {
         ui.statusbar->clearMessage();
     }
@@ -490,17 +557,6 @@ QIcon MainForm::getCategoryIcon(const std::string &categoryName) {
     return QIcon(":/item.png");
 }
 
-void MainForm::action_ManageTextures_Click() {
-    ManageTexturesForm manageTexturesForm(this,
-        getResourcesPath(),
-        *m_controller.getItemStoreForEdition());
-    manageTexturesForm.exec();
-    if (manageTexturesForm.isDirty()) {
-        refreshItemsTable();
-        refreshWindowTitle();
-    }
-}
-
 const std::string &MainForm::getExecutablePath() {
     if (m_executablePath.empty()) {
         char result[PATH_MAX] = {};
@@ -549,6 +605,17 @@ void MainForm::onTableWidgetItemsDoubleClicked(QTableWidgetItem *item) {
 void MainForm::onTableWidgetItemsKeyPressEvent(int key, int, int) {
     if (key == Qt::Key_Delete) {
         onPushButtonDeleteItemClick();
+    }
+}
+
+void MainForm::action_ManageItemsTextures_Click() {
+    ManageTexturesForm manageTexturesForm(this,
+        getResourcesPath(),
+        m_controller.getItemStoreForEdition());
+    manageTexturesForm.exec();
+    if (manageTexturesForm.isDirty()) {
+        refreshItemsTable();
+        refreshWindowTitle();
     }
 }
 
@@ -642,4 +709,117 @@ std::unique_ptr<QDialog> MainForm::getItemTypeForm(ItemType itemType, const std:
             break;
     }
     return dialog;
+}
+
+void MainForm::refreshSpells(const QString &preferredId) {
+    auto *table = ui.tableWidgetSpells;
+    const QSignalBlocker blocker(table);
+    table->setSortingEnabled(false);
+    table->setRowCount(0);
+    for (const auto &spell : m_controller.getSpellStore().getSpells()) {
+        const int row = table->rowCount();
+        table->insertRow(row);
+        auto *id = new QTableWidgetItem(QString::fromStdString(spell->getId()));
+        table->setItem(row, 0, id);
+        table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(spell->getName())));
+        auto *level = new QTableWidgetItem();
+        level->setData(Qt::DisplayRole, spell->getRequiredLevel());
+        table->setItem(row, 2, level);
+        auto *cost = new QTableWidgetItem();
+        cost->setData(Qt::DisplayRole, spell->getMpCost());
+        table->setItem(row, 3, cost);
+        table->setItem(row, 4, new QTableWidgetItem(effectName(spell->getEffectType())));
+        if (id->text() == preferredId) {
+            table->selectRow(row);
+        }
+    }
+    table->setSortingEnabled(true);
+    filterSpells();
+}
+
+void MainForm::filterSpells() {
+    auto *table = ui.tableWidgetSpells;
+    const auto query = ui.searchSpells->text().trimmed();
+    int first = -1;
+    int count = 0;
+    for (int row = 0; row < table->rowCount(); ++row) {
+        const bool match = table->item(row, 0)->text().contains(query, Qt::CaseInsensitive)
+                        || table->item(row, 1)->text().contains(query, Qt::CaseInsensitive);
+        table->setRowHidden(row, !match);
+        if (match) {
+            if (first < 0) {
+                first = row;
+            }
+            ++count;
+        }
+    }
+    if (first < 0) {
+        table->clearSelection();
+    } else if (!selectedSpell()) {
+        table->selectRow(first);
+    }
+    ui.statusbar->showMessage(tr("gameData.gdt     |     %1 of %2 spells").arg(count).arg(table->rowCount()));
+    if (first >= 0 && table->currentItem() != nullptr) {
+        table->scrollToItem(table->currentItem());
+    }
+    previewSpell();
+}
+
+std::shared_ptr<const Spell> MainForm::selectedSpell() {
+    auto *table = ui.tableWidgetSpells;
+    const auto rows = table->selectionModel()->selectedRows();
+    if (rows.isEmpty() || table->isRowHidden(rows.first().row())) {
+        return nullptr;
+    }
+    return m_controller.getSpellStore().findSpell(rows.first().data().toString().toStdString());
+}
+
+void MainForm::previewSpell() {
+    const auto spell = selectedSpell();
+    ui.pushButtonEditSpell->setEnabled(spell != nullptr);
+    ui.pushButtonDeleteSpell->setEnabled(spell != nullptr);
+    ui.action_EditSpell->setEnabled(spell != nullptr);
+    ui.action_DeleteSpell->setEnabled(spell != nullptr);
+    QString html = "<h3>Spell preview</h3>";
+    if (spell == nullptr) {
+        ui.spellPreview->setHtml(html + (ui.tableWidgetSpells->rowCount() != 0
+            ? tr("No matching spells.") : tr("No spells yet. Use Add Spell to create one.")));
+        return;
+    }
+    html += "<h2>" + QString::fromStdString(spell->getName()).toHtmlEscaped() + "</h2><code>"
+          + QString::fromStdString(spell->getId()).toHtmlEscaped() + "</code><p>"
+          + QString::fromStdString(spell->getDescription()).toHtmlEscaped().replace("\n", "<br>") + "</p><hr>";
+    html += tr("<p>Level %1 &nbsp; · &nbsp; %2 MP</p><b>%3</b><p>Magnitude %4</p>")
+        .arg(spell->getRequiredLevel()).arg(spell->getMpCost()).arg(effectName(spell->getEffectType()))
+        .arg(spell->getMagnitude());
+    if (spell->getEffectType() == SpellEffectType::TemporaryDefense) {
+        html += tr("<p>Duration in enemy turns: %1</p>").arg(spell->getDurationInTurn());
+    }
+    html += spell->getUsageContext() == SpellUsageContext::BattleOnly ? tr("Battle only") : tr("Battle and exploration");
+    ui.spellPreview->setHtml(html);
+}    
+
+void MainForm::action_ManageSpellsTextures_Click() {
+    ManageTexturesForm manageTexturesForm(this,
+        getResourcesPath(),
+        m_controller.getSpellStoreForEdition());
+    manageTexturesForm.exec();
+    if (manageTexturesForm.isDirty()) {
+        refreshSpells();
+        refreshWindowTitle();
+    }
+}
+
+void MainForm::onPushButtonAddSpellClick() {
+    EditSpellForm addSpellForm(this);
+    addSpellForm.exec();
+}
+
+void MainForm::onPushButtonEditSpellClick() {
+    EditSpellForm addSpellForm(this);
+    addSpellForm.exec();
+}
+
+void MainForm::onPushButtonDeleteSpellClick() {
+
 }

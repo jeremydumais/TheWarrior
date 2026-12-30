@@ -1,20 +1,6 @@
-#include "mainController.hpp"
-#include "armorItem.hpp"
-#include "conversationScenario.hpp"
-#include "gameData.hpp"
-#include "gameDataStorage.hpp"
-#include "itemStoreStorage.hpp"
-#include "gameMapStorage.hpp"
-#include "openChestActionPropertiesConverter.hpp"
-#include "manageItemController.hpp"
-#include "statsItem.hpp"
-#include "textureDTO.hpp"
-#include "textureUtils.hpp"
-#include "weaponItem.hpp"
+#include <fmt/format.h>
 #include <algorithm>
 #include <filesystem>
-#include <stdexcept>
-#include <fmt/format.h>
 #include <map>
 #include <memory>
 #include <optional>
@@ -22,10 +8,27 @@
 #include <QSaveFile>
 #include <ranges>
 #include <set>
+#include <stdexcept>
 #include <variant>
 #include <sstream>
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/variant/get.hpp>
+#include "mainController.hpp"
+#include "armorItem.hpp"
+#include "conversationScenario.hpp"
+#include "gameData.hpp"
+#include "gameDataStorage.hpp"
+#include "itemStore.hpp"
+#include "itemStoreStorage.hpp"
+#include "gameMapStorage.hpp"
+#include "openChestActionPropertiesConverter.hpp"
+#include "manageItemController.hpp"
+#include "spellStore.hpp"
+#include "statsItem.hpp"
+#include "textureDTO.hpp"
+#include "textureUtils.hpp"
+#include "weaponItem.hpp"
+
 
 using namespace commoneditor::ui;
 using namespace thewarrior::models;
@@ -39,6 +42,14 @@ const ItemStore &MainController::getItemStore() const {
 
 std::shared_ptr<ItemStore> MainController::getItemStoreForEdition() {
     return m_gameData->getItemStoreForEdition();
+}
+
+const thewarrior::models::SpellStore &MainController::getSpellStore() const {
+    return m_gameData->getSpellStore();
+}
+
+std::shared_ptr<SpellStore> MainController::getSpellStoreForEdition() {
+    return m_gameData->getSpellStoreForEdition();
 }
 
 std::unique_ptr<commoneditor::ui::TextureDTO> MainController::getItemStoreTexture() {

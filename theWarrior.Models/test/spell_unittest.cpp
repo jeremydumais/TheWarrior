@@ -8,6 +8,8 @@ using namespace thewarrior::models;
 SpellCreationInfo makeSpellInfo() {
     return {.id = "SPL001",
             .name = "Healing Light",
+            .textureName = "SpellTex",
+            .textureIndex = 2,
             .description = "Restores health",
             .requiredLevel = 3,
             .effectType = SpellEffectType::HealthRestoration,
@@ -17,12 +19,14 @@ SpellCreationInfo makeSpellInfo() {
             .usageContext = SpellUsageContext::BattleAndExploration,};
 }
 
-TEST(Spell, SerializationConstructorInitializesStringFields) {
+TEST(Spell, SerializationConstructorInitializesStringAndTextureFields) {
     const Spell spell;
 
     EXPECT_EQ("tmp999", spell.getId());
     EXPECT_EQ("<temp spell>", spell.getName());
     EXPECT_EQ("tmp", spell.getDescription());
+    EXPECT_EQ("tmp", spell.getTextureName());
+    EXPECT_EQ(0, spell.getTextureIndex());
 }
 
 TEST(Spell, ConstructorCopiesCreationInfo) {
@@ -30,6 +34,8 @@ TEST(Spell, ConstructorCopiesCreationInfo) {
 
     EXPECT_EQ("SPL001", spell.getId());
     EXPECT_EQ("Healing Light", spell.getName());
+    EXPECT_EQ("SpellTex", spell.getTextureName());
+    EXPECT_EQ(2, spell.getTextureIndex());
     EXPECT_EQ("Restores health", spell.getDescription());
     EXPECT_EQ(3U, spell.getRequiredLevel());
     EXPECT_EQ(SpellEffectType::HealthRestoration, spell.getEffectType());
@@ -93,6 +99,8 @@ TEST(Spell, SettersUpdateAllFields) {
 
     spell.setId("SPL002");
     spell.setName("Strong Heal");
+    spell.setTextureName("HealingTex");
+    spell.setTextureIndex(0);
     spell.setDescription("Restores more health");
     spell.setRequiredLevel(4);
     spell.setEffectType(SpellEffectType::TemporaryDefense);
@@ -103,6 +111,8 @@ TEST(Spell, SettersUpdateAllFields) {
 
     EXPECT_EQ("SPL002", spell.getId());
     EXPECT_EQ("Strong Heal", spell.getName());
+    EXPECT_EQ("HealingTex", spell.getTextureName());
+    EXPECT_EQ(0, spell.getTextureIndex());
     EXPECT_EQ("Restores more health", spell.getDescription());
     EXPECT_EQ(4U, spell.getRequiredLevel());
     EXPECT_EQ(SpellEffectType::TemporaryDefense, spell.getEffectType());
@@ -147,4 +157,25 @@ TEST(Spell, SetDescriptionRejectsEmptyValueWithoutChangingCurrentValue) {
 
     EXPECT_THROW(spell.setDescription("  "), std::invalid_argument);
     EXPECT_EQ("Restores health", spell.getDescription());
+}
+
+TEST(Spell, ConstructorRejectsBlankTextureName) {
+    auto info = makeSpellInfo();
+    info.textureName = "  ";
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorRejectsNegativeTextureIndex) {
+    auto info = makeSpellInfo();
+    info.textureIndex = -1;
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, InvalidTextureSettersPreserveCurrentValues) {
+    Spell spell(makeSpellInfo());
+
+    EXPECT_THROW(spell.setTextureName("  "), std::invalid_argument);
+    EXPECT_EQ("SpellTex", spell.getTextureName());
+    EXPECT_THROW(spell.setTextureIndex(-1), std::invalid_argument);
+    EXPECT_EQ(2, spell.getTextureIndex());
 }

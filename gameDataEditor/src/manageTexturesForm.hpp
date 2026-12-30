@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <string>
+#include "iTextureStore.hpp"
 #include "manageTexturesController.hpp"
 #include "qTableWidgetKeyPressWatcher.h"
 #include "ui_manageTexturesForm.h"
@@ -13,7 +14,7 @@ Q_OBJECT
  public:
     ManageTexturesForm(QWidget *parent,
             const std::string &resourcesPath,
-            thewarrior::models::ItemStore &itemStore);
+            const std::shared_ptr<thewarrior::models::ITextureStore> &textureStore);
     void connectUIActions();
     bool isDirty() const;
 

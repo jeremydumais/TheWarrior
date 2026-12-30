@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "iTextureStore.hpp"
 #include "textureContainer.hpp"
 #include "textureDTO.hpp"
 
@@ -16,7 +17,7 @@ namespace commoneditor::ui {
 class ManageTextureController {
  public:
     explicit ManageTextureController(thewarrior::models::TextureContainer &textureContainer);
-    explicit ManageTextureController(thewarrior::models::ItemStore &itemStore);
+    explicit ManageTextureController(const std::shared_ptr<thewarrior::models::ITextureStore> &textureStore);
     const std::string &getLastError() const;
     bool isDirty() const;
     std::vector<std::string> getTexturesNames() const;
@@ -31,7 +32,7 @@ class ManageTextureController {
     std::string m_lastError;
     bool m_isDirty = false;
     thewarrior::models::TextureContainer &m_textureContainer;
-    const thewarrior::models::ItemStore *m_itemStore = nullptr;
+    std::shared_ptr<thewarrior::models::ITextureStore> m_textureStore = nullptr;
     std::optional<thewarrior::models::TextureInfo> createTextureInfoFromDTO(std::unique_ptr<commoneditor::ui::TextureDTO> textureDTO);
 };
 
