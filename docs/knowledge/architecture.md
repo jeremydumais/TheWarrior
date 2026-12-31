@@ -36,7 +36,7 @@ and the constitution set the project principles and the scope of architectural a
 | `TheWarrior` | Runs the game, reads maps, Game Data and the monster store, and manages independent player saves. | [theWarrior/src](../../theWarrior/src/) |
 | `MapEditor` | Authors maps with tiles, triggers, encounter zones, NPC conversations, and merchant inventories. Reads Game Data for item selection and configured monster stores for encounter authoring. | [mapEditor/src](../../mapEditor/src/) |
 | `MonsterEditor` | Edits monster definitions and their texture metadata in monster stores. | [monsterEditor/src](../../monsterEditor/src/) |
-| `GameDataEditor` | Edits item definitions, prices, and texture metadata in the game-data archive. Its legacy seeding path requires a separately supplied standalone item store. | [gameDataEditor/src](../../gameDataEditor/src/) |
+| `GameDataEditor` | Edits item and spell definitions, prices, and texture metadata in the game-data archive. Its legacy seeding path requires a separately supplied standalone item store. | [gameDataEditor/src](../../gameDataEditor/src/) |
 
 Each executable starts its own application. The exchanges below occur through files, and the component
 diagram shows direct linkage to shared libraries. Current item editing lives within the Game Data Editor.
@@ -86,7 +86,7 @@ and saving stay available.
 | `commonEditor.UI` | Shared Qt editor helpers, texture editing, pixmap loading, and texture conversions. | Operates on shared texture models and editor data. Individual editors own their content workflows. | [commonEditor.UI/src](../../commonEditor.UI/src/) |
 | `MapEditor.Controllers` | Map editing state, selection, editing history, and content changes. | Connects Qt forms and the viewport to map models, configured stores, and editor settings. | [mapEditor.Controllers/src](../../mapEditor.Controllers/src/) |
 | `MonsterEditor.Controllers` | Monster editing workflows, store access, and texture selection. | Connects monster forms to the shared monster store and storage types. | [monsterEditor.Controllers/src](../../monsterEditor.Controllers/src/) |
-| `GameDataEditor.Controllers` | Item editing, game-data archive lifecycle, and change tracking. | Connects item forms to `GameData` and the item store. Uses Qt to commit archive changes. | [gameDataEditor.Controllers/src](../../gameDataEditor.Controllers/src/) |
+| `GameDataEditor.Controllers` | Item and spell editing, game-data archive lifecycle, and change tracking. | Connects editor forms to `GameData` and its definition stores. Uses Qt to commit archive changes. | [gameDataEditor.Controllers/src](../../gameDataEditor.Controllers/src/) |
 
 ## Architectural organization
 

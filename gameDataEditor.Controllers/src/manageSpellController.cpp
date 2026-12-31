@@ -76,6 +76,31 @@ bool ManageSpellController::addSpell(std::unique_ptr<SpellDTO> spellInfo) {
     return true;
 }
 
+bool ManageSpellController::updateSpell(std::unique_ptr<SpellDTO> spellInfo,
+                                        const std::string &oldSpellId) {
+    if (spellInfo == nullptr) {
+        m_lastError = "No spellInfo structure has been provided.";
+        return false;
+    }
+    std::shared_ptr<Spell> updateSpell = spellDTOToSpell(std::move(spellInfo));
+    if (updateSpell == nullptr) {
+        return false;
+    }
+    if (!m_spellStore->replaceSpell(oldSpellId, updateSpell)) {
+        m_lastError = m_spellStore->getLastError();
+        return false;
+    }
+    return true;
+}
+
+bool ManageSpellController::deleteSpell(const std::string &spellId) {
+    if (!m_spellStore->removeSpell(spellId)) {
+        m_lastError = m_spellStore->getLastError();
+        return false;
+    }
+    return true;
+}
+
 std::shared_ptr<Spell> ManageSpellController::spellDTOToSpell(std::unique_ptr<SpellDTO> dto) {
     SpellCreationInfo creationInfo = {
         .id = dto->id,

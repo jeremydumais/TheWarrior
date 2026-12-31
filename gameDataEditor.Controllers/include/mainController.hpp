@@ -75,6 +75,7 @@ class MainController {
     bool saveGameData();
     bool isDirty() const;
     bool deleteItem(const std::string &id);
+    bool deleteSpell(const std::string &id);
  private:
     std::string m_resourcesPath;
     std::string m_gameDataFilePath;

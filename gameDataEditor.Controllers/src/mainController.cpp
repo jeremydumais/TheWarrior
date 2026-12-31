@@ -382,4 +382,13 @@ bool MainController::deleteItem(const std::string &id) {
     return true;
 }
 
+bool MainController::deleteSpell(const std::string &id) {
+    auto spellStore = m_gameData->getSpellStoreForEdition();
+    if (!spellStore->removeSpell(id)) {
+        m_lastError = fmt::format("Unable to delete the spell {}", id);
+        return false;
+    }
+    return true;
+}
+
 } // namespace gamedataeditor::controllers

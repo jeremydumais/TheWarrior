@@ -108,10 +108,16 @@ void EditSpellForm::onPushButtonOKClick() {
             return;
         }
     } else {
-        /*if (!m_controller.updateItem(std::move(itemInfo), *m_itemIdToEdit)) {
-            ErrorMessage::show(m_controller.getLastError());
+        auto spellIdToEdit = m_controller.getSpellIdToEdit();
+        if (spellIdToEdit.has_value()) {
+            if (!m_controller.updateSpell(std::move(spellInfo), spellIdToEdit.value())) {
+                ErrorMessage::show(m_controller.getLastError());
+                return;
+            }
+        } else {
+            ErrorMessage::show("Unable to fetch the spell to edit");
             return;
-        }*/
+        }
     }
     accept();
 }

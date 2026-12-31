@@ -40,6 +40,9 @@ class ManageSpellController {
     const thewarrior::models::TextureContainer &getTextureContainer() const;
     std::unique_ptr<SpellDTO> getSpell(const std::string &id) const;
     bool addSpell(std::unique_ptr<SpellDTO> spellInfo);
+    bool updateSpell(std::unique_ptr<SpellDTO> spellInfo,
+                    const std::string &oldSpellId);
+    bool deleteSpell(const std::string &spellId);
 
  private:
     std::string m_lastError;

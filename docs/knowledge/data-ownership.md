@@ -25,7 +25,7 @@ ownership and lifetime from the definition it came from.
 
 | Entity | Scope | Authoritative definition or state | Authoring application | Runtime consumer | Persistence |
 | --- | --- | --- | --- | --- | --- |
-| Game data and item definitions | Global game content | `GameData` archive embeds the global item store | Game Data Editor | Game Data Editor, the game, and Map Editor item pickers | `.gdt` |
+| Game data, item and spell definitions | Global game content | `GameData` archive embeds the global item and spell stores | Game Data Editor | Game Data Editor and game. Map Editor uses item definitions | `.gdt` |
 | Equipment | Global definitions and per-character slots | Weapon and armor definitions in item stores. Equipped values belong to the player | Game Data Editor for definitions in `.gdt`. Player equips in the game | Character UI and combat | Definition archive and embedded values in `.bak` |
 | Monsters | Global definitions and per-battle instances | Monster store. Battle makes a mutable copy per encounter | Monster Editor | Encounters and battles | `.mon` definitions. Battle copies are transient |
 | Maps | Per map | `GameMap` tile and content definitions | Map Editor | Exploration and transitions | `.map` |
@@ -42,11 +42,11 @@ ownership and lifetime from the definition it came from.
 
 ## Content authoring and consumption
 
-The Game Data Editor loads and saves [gameData.gdt](../../resources/gamedata/gameData.gdt).
+The Game Data Editor loads and saves [gameData.gdt](../../resources/gamedata/gameData.gdt), which contains global item and spell definitions. The spell catalogue is shared across maps and is authored in the Game Data Editor. Spell records include their effect, level, MP cost, and allowed usage context.
 If the archive is missing, the editor attempts to seed it from `items/itemstore.itm` in the
 resource tree. Seeding requires a separately supplied file and reports an error when it is unavailable.
 
-The game and Map Editor load `.gdt` from the resource tree. The Map Editor uses it for merchant
+The game and Map Editor load `.gdt` from the resource tree. The game consumes spell definitions from the global spell store. The Map Editor uses item definitions for merchant
 item choices and chest reward browsing. Picker previews use the archive's texture metadata and
 images from the resource tree. Maps continue to store item IDs and merchant price overrides.
 
@@ -83,7 +83,7 @@ flowchart LR
 
 | File | Purpose | Producer → consumer | Mechanism and versioning |
 | --- | --- | --- | --- |
-| `.gdt` | Global Game Data definitions | Game Data Editor → game, Map Editor, and Game Data Editor | Boost binary archive of versioned `GameData` and item types |
+| `.gdt` | Global Game Data item and spell definitions | Game Data Editor → game, Map Editor, and Game Data Editor | Boost binary archive of versioned `GameData`, item, and spell types |
 | `.itm` | Legacy standalone item definitions | Separately supplied seed → Game Data Editor archive seeding | Boost binary archive of `ItemStore` with polymorphic item types |
 | `.mon` | Standalone monster definitions | Monster Editor → game and configured Map Editor | Boost binary archive of `MonsterStore` with versioned monster records |
 | `.map` | Authored map and embedded content | Map Editor → Map Editor and game | Boost binary archive with map and nested model versions |

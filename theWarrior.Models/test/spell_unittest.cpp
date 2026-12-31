@@ -62,6 +62,41 @@ TEST(Spell, ConstructorAcceptsZeroMpCostAndMagnitude) {
     EXPECT_EQ(0, spell.getMagnitude());
 }
 
+TEST(Spell, ConstructorRejectsDirectDamageAvailableInExploration) {
+    auto info = makeSpellInfo();
+    info.effectType = SpellEffectType::DirectDamage;
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorRejectsTemporaryDefenseAvailableInExploration) {
+    auto info = makeSpellInfo();
+    info.effectType = SpellEffectType::TemporaryDefense;
+    EXPECT_THROW(Spell{info}, std::invalid_argument);
+}
+
+TEST(Spell, ConstructorAllowsHealingAvailableInExploration) {
+    auto info = makeSpellInfo();
+    info.effectType = SpellEffectType::HealthRestoration;
+    info.usageContext = SpellUsageContext::BattleAndExploration;
+    EXPECT_NO_THROW(Spell{info});
+}
+
+TEST(Spell, EffectSetterRejectsRestrictedEffectsWhenExplorationIsEnabled) {
+    auto directDamageInfo = makeSpellInfo();
+    directDamageInfo.effectType = SpellEffectType::DirectDamage;
+    directDamageInfo.usageContext = SpellUsageContext::BattleOnly;
+    Spell directDamageSpell(directDamageInfo);
+    EXPECT_THROW(directDamageSpell.setUsageContext(SpellUsageContext::BattleAndExploration), std::invalid_argument);
+    EXPECT_EQ(SpellUsageContext::BattleOnly, directDamageSpell.getUsageContext());
+
+    auto temporaryDefenseInfo = makeSpellInfo();
+    Spell temporaryDefenseSpell(temporaryDefenseInfo);
+    temporaryDefenseSpell.setUsageContext(SpellUsageContext::BattleOnly);
+    temporaryDefenseSpell.setEffectType(SpellEffectType::TemporaryDefense);
+    EXPECT_THROW(temporaryDefenseSpell.setUsageContext(SpellUsageContext::BattleAndExploration), std::invalid_argument);
+    EXPECT_EQ(SpellUsageContext::BattleOnly, temporaryDefenseSpell.getUsageContext());
+}
+
 TEST(Spell, ConstructorRejectsNegativeMpCost) {
     SpellCreationInfo info = makeSpellInfo();
     info.mpCost = -1;
@@ -109,6 +144,7 @@ TEST(Spell, SettersUpdateAllFields) {
     spell.setTextureIndex(0);
     spell.setDescription("Restores more health");
     spell.setRequiredLevel(4);
+    spell.setUsageContext(SpellUsageContext::BattleOnly);
     spell.setEffectType(SpellEffectType::TemporaryDefense);
     spell.setMpCost(8);
     spell.setMagnitude(20);

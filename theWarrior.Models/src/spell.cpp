@@ -15,6 +15,7 @@ void validateSpellTextureIndex(int textureIndex);
 void validateSpellDescription(const std::string &description);      
 void validateSpellMPCost(int mpCost);
 void validateSpellMagnitude(int magnitude);
+void validateSpellEffectAndUsageRestrictions(SpellEffectType effectType, SpellUsageContext usageContext);
     
 Spell::Spell(const SpellCreationInfo &spellInfo)
     : m_id(spellInfo.id),
@@ -37,6 +38,7 @@ Spell::Spell(const SpellCreationInfo &spellInfo)
     validateSpellDescription(m_description);
     validateSpellMPCost(m_mpCost);
     validateSpellMagnitude(m_magnitude);
+    validateSpellEffectAndUsageRestrictions(m_effectType, m_usageContext);
 }
 
 // Used only for Boost Serialization
@@ -45,7 +47,8 @@ Spell::Spell()
       m_name("<temp spell>"),
       m_textureName("tmp"),
       m_textureIndex(0),
-      m_description("tmp") {}
+      m_description("tmp"),
+      m_usageContext(SpellUsageContext::BattleOnly) {}
 
 const std::string &Spell::getId() const { return m_id; }
 const std::string &Spell::getName() const { return m_name; }
@@ -87,7 +90,10 @@ void Spell::setDescription(const std::string &description) {
 }
 
 void Spell::setRequiredLevel(unsigned int requiredLevel) { m_requiredLevel = requiredLevel; }
-void Spell::setEffectType(SpellEffectType effectType) { m_effectType = effectType; }
+void Spell::setEffectType(SpellEffectType effectType) { 
+    validateSpellEffectAndUsageRestrictions(effectType, m_usageContext);
+    m_effectType = effectType; 
+}
 
 void Spell::setMpCost(int mpCost) { 
     validateSpellMPCost(mpCost);
@@ -102,7 +108,11 @@ void Spell::setMagnitude(int magnitude) {
 void Spell::setDurationInTurn(unsigned int durationInTurn) { m_durationInTurn = durationInTurn; }
 void Spell::setSoundEffectFilename(const std::string &filename) { m_soundEffectFilename = filename; }
 void Spell::setVisualdEffectId(const std::string &visualEffectId) { m_visualEffectId = visualEffectId; }
-void Spell::setUsageContext(SpellUsageContext usageContext) { m_usageContext = usageContext; }
+
+void Spell::setUsageContext(SpellUsageContext usageContext) { 
+    validateSpellEffectAndUsageRestrictions(m_effectType, usageContext);
+    m_usageContext = usageContext; 
+}
 
 void validateSpellId(const std::string &id) {
     std::string sanitizedId { trim_copy(id) };
@@ -148,6 +158,12 @@ void validateSpellMPCost(int mpCost) {
 void validateSpellMagnitude(int magnitude) {
     if (magnitude < 0) {
         throw std::invalid_argument("magnitude must be a positive number.");
+    }
+}
+
+void validateSpellEffectAndUsageRestrictions(SpellEffectType effectType, SpellUsageContext usageContext) {
+    if (usageContext == SpellUsageContext::BattleAndExploration && (effectType == SpellEffectType::DirectDamage || effectType == SpellEffectType::TemporaryDefense)) {
+        throw std::invalid_argument("direct damage and temporary Defense cannot be used in exploration mode");
     }
 }
 

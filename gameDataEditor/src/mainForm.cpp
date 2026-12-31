@@ -805,9 +805,9 @@ void MainForm::onPushButtonAddSpellClick() {
         m_controller.getSpellStoreForEdition(),
         std::nullopt);
     if (addSpellForm.exec() == QDialog::Accepted) {
-            refreshWindowTitle();
-            refreshSpells();
-        }
+        refreshWindowTitle();
+        refreshSpells();
+    }
 }
 
 void MainForm::onPushButtonEditSpellClick() {
@@ -825,7 +825,20 @@ void MainForm::onPushButtonEditSpellClick() {
 }
 
 void MainForm::onPushButtonDeleteSpellClick() {
-
+    if (auto spellId = getSelectedTableElementId(ui.tableWidgetSpells); spellId.has_value()) {
+        QMessageBox msgBox(this);
+        msgBox.setText(fmt::format("Are you sure you want to delete the spell {0}?", spellId.value()).c_str());
+        msgBox.setWindowTitle("Confirmation");
+        msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
+        msgBox.setDefaultButton(QMessageBox::Cancel);
+        if (msgBox.exec() == QMessageBox::Yes) {
+            if (!m_controller.deleteSpell(spellId.value())) {
+                ErrorMessage::show(m_controller.getLastError());
+            }
+            refreshWindowTitle();
+            refreshSpells();
+        }
+    }
 }
 
 std::optional<std::string> MainForm::getSelectedTableElementId(QTableWidget *table) const {
