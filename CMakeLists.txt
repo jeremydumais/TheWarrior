@@ -36,6 +36,12 @@ endif()
 enable_testing()
 include(GoogleTest)
 
+find_package(SDL2 CONFIG REQUIRED)
+find_package(SDL2_mixer CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+find_package(glew CONFIG REQUIRED)
+find_package(opengl_system CONFIG REQUIRED)
+
 add_subdirectory("theWarrior.Models")
 add_subdirectory("theWarrior.Storage")
 add_subdirectory("theWarrior.UI.Models")

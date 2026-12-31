@@ -12,6 +12,7 @@ include_directories(${QT_INCLUDE_PATH}
                     ${CMAKE_CURRENT_SOURCE_DIR}/../mapEditor.Controllers/include)
 
 find_package(Qt5 COMPONENTS Widgets OpenGL REQUIRED)
+find_package(GLUT MODULE REQUIRED)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
@@ -68,7 +69,8 @@ if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU" OR "${CMAKE_CXX_COMPILER_ID}" STRE
   target_compile_definitions(${PROJECT_NAME} PRIVATE SUPPORT_MAYBE_UNUSED PROJECT_VERSION="${PROJECT_VERSION}")
 endif()
 
-target_link_libraries(${PROJECT_NAME} MapEditor.Controllers theWarrior.Models theWarrior.Storage theWarrior.UI commonEditor.UI Qt5::Widgets Qt5::OpenGL glut GLU GL boost_program_options)
+target_link_libraries(${PROJECT_NAME} MapEditor.Controllers theWarrior.Models theWarrior.Storage theWarrior.UI commonEditor.UI
+                      Qt5::Widgets Qt5::OpenGL GLUT::GLUT glm::glm opengl::opengl boost_program_options)
 
 if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU") #gcc
   # https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html
