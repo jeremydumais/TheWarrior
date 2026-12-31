@@ -386,7 +386,7 @@ void GameMapMode::toggleCharacterWindow() {
     if (m_inputMode == GameMapInputMode::Map ||
         m_inputMode == GameMapInputMode::MainMenuPopup) {
         m_inputMode = GameMapInputMode::CharacterWindow;
-        m_glCharacterWindow.generateGLElements();
+        m_glCharacterWindow.open();
     } else if (m_inputMode == GameMapInputMode::CharacterWindow) {
         m_inputMode = GameMapInputMode::Map;
         onCharacterWindowClose();

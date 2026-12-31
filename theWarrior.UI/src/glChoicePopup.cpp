@@ -8,33 +8,32 @@ using namespace thewarrior::models;
 
 namespace thewarrior::ui {
 
-constexpr float ChoicesTopMargin = 30.0F;
-constexpr float MinimumPopupWidth = 300.0F;
-constexpr float ChoiceHorizontalPadding = 100.0F;
+constexpr float MinimumPopupWidth = 340.0F;
+constexpr float ChoiceHorizontalPadding = 110.0F;
 constexpr float TitleHorizontalPadding = 70.0F;
 constexpr float PromptHorizontalPadding = 70.0F;
-constexpr float PromptVerticalSpace = 60.0F;
+constexpr float PromptVerticalSpace = 54.0F;
 
-GLChoicePopup::GLChoicePopup()
-: GLPopupWindow({ 300.0F, 600.0F }),
-m_menuCursorPosition(0),
-m_menuItemCount(0),
-m_glPrompt({ "", { 1.0F, 1.0F }, 0.6F }),
-m_popupGLTexture({ Texture(TextureInfo { "inventoryWindow", "window.png", 256, 256, 32, 32 }), 0 }),
-m_menuObjects(std::vector<GLObject>()),
-m_glTextChoices(std::vector<GLTextObject>()) {
-}
+constexpr float PromptScale = 0.43F;
+
+GLChoicePopup::GLChoicePopup() : GLPopupWindow({300.0F, 600.0F}) {}
 
 void GLChoicePopup::initialize(const std::string &resourcePath,
                                std::shared_ptr<GLTextService> textService,
                                std::shared_ptr<InputDevicesState> inputDevicesState) {
     GLPopupWindow::initialize("", resourcePath, textService);
-    m_textService = textService;
+    initializeInput(resourcePath, inputDevicesState);
+}
+
+void GLChoicePopup::initializeInput(const std::string &resourcePath, std::shared_ptr<InputDevicesState> inputDevicesState) {
     m_inputDevicesState = inputDevicesState;
     m_menuSounds.initialize(resourcePath);
-    m_textureService.setResourcesPath(resourcePath);
-    m_popupGLTexture.texture.setSampling(TextureSampling::UIAtlas);
-    m_textureService.loadTexture(m_popupGLTexture);
+}
+
+void GLChoicePopup::prepareChoices(const std::vector<std::string> &choices) {
+    m_choices = choices;
+    m_menuCursorPosition = 0;
+    m_backChoice = boost::none;
 }
 
 void GLChoicePopup::preparePopup(std::vector<std::string> choices,
@@ -42,17 +41,11 @@ void GLChoicePopup::preparePopup(std::vector<std::string> choices,
                                  const std::string &prompt) {
     setTitle(title);
     setPrompt(prompt);
-    m_glTextChoices.clear();
-    for (const auto &choice : choices) {
-        m_glTextChoices.push_back({ choice, { 1.0F, 1.0F }, 0.6F });
-    }
-    m_menuItemCount = choices.size();
-    m_menuCursorPosition = 0;
-    m_backChoice = boost::none;
+    prepareChoices(choices);
 
     float popupWidth = MinimumPopupWidth;
-    for (const auto &choice : m_glTextChoices) {
-        const auto choiceSize = m_textService->getTextSize(choice.text, choice.scale);
+    for (const auto &choice : m_choices) {
+        const auto choiceSize = m_textService->getTextSize(choice, 0.38F);
         popupWidth = std::max(popupWidth, choiceSize.width() + ChoiceHorizontalPadding);
     }
     if (isTitleDisplayed()) {
@@ -60,17 +53,14 @@ void GLChoicePopup::preparePopup(std::vector<std::string> choices,
         popupWidth = std::max(popupWidth, titleSize.width() + TitleHorizontalPadding);
     }
     if (!m_prompt.empty()) {
-        const auto promptSize = m_textService->getTextSize(m_prompt, m_glPrompt.scale);
+        const auto promptSize = m_textService->getTextSize(m_prompt, PromptScale);
         popupWidth = std::max(popupWidth, promptSize.width() + PromptHorizontalPadding);
     }
 
-    float topMargin = isTitleDisplayed() ? ChoicesTopMargin : 0.0F;
+    const float top = isTitleDisplayed() ? 65.0F : 24.0F;
     const float promptSpace = m_prompt.empty() ? 0.0F : PromptVerticalSpace;
     m_windowSize.setWidth(popupWidth);
-    m_windowSize.setHeight((70.0F * static_cast<float>(m_glTextChoices.size())) +
-                           50.0F +
-                           topMargin +
-                           promptSpace);
+    m_windowSize.setHeight(top + promptSpace + 52 * static_cast<float>(choices.size()) + 17);
     // Since the height of the windows is dynamic, we need to recalculate the windows location on screen.
     GLPopupWindow::gameWindowSizeChanged({static_cast<int>(m_screenSize.width()), static_cast<int>(m_screenSize.height())});
 }
@@ -107,33 +97,17 @@ void GLChoicePopup::update() {
     }
 }
 
-void GLChoicePopup::render() {
-    GLPopupWindow::render();
-    if (!m_prompt.empty()) {
-        m_glFormService->drawText(m_glPrompt);
-    }
-    for (size_t i = 0; i < m_glTextChoices.size(); i++) {
-        m_glFormService->drawText(m_glTextChoices[i], i == m_menuCursorPosition ? GLColor::White : GLColor::Gray);
-    }
-}
-
 void GLChoicePopup::generateGLElements() {
     GLPopupWindow::generateGLElements();
-    m_menuObjects.clear();
-    const float topMargin = isTitleDisplayed() ? ChoicesTopMargin : 0.0F;
-    float choicesTop = m_windowLocation.y() + 70.0F + topMargin;
+    const float width = m_windowSize.width();
+    float y = isTitleDisplayed() ? 65.0F : 24.0F;
     if (!m_prompt.empty()) {
-        const auto promptSize = m_textService->getTextSize(m_prompt, m_glPrompt.scale);
-        m_glPrompt.position = {
-            m_windowLocation.x() + (m_windowSize.width() / 2.0F) - (promptSize.width() / 2.0F),
-            choicesTop
-        };
-        choicesTop += PromptVerticalSpace;
+        label(m_prompt, 24, y + 30, width - 48, PromptScale, White, 0.5F);
+        y += PromptVerticalSpace;
     }
-    for (size_t i = 0; i < m_glTextChoices.size(); i++) {
-        auto textSize = m_textService->getTextSize(m_glTextChoices[i].text, 0.6F);
-        m_glTextChoices[i].position = { m_windowLocation.x() + (m_windowSize.width() / 2.0F) - (textSize.width() / 2.0F),
-                                        choicesTop + (70.0F * static_cast<float>(i)) };
+    for (size_t i = 0; i < m_choices.size(); ++i) {
+        choiceRow(m_choices[i], 24, y, width - 48, i == m_menuCursorPosition);
+        y += 52;
     }
 }
 
@@ -144,27 +118,30 @@ void GLChoicePopup::gameWindowSizeChanged(const Size<> &size) {
 
 void GLChoicePopup::setPrompt(const std::string &prompt) {
     m_prompt = prompt;
-    m_glPrompt.text = prompt;
 }
 
 void GLChoicePopup::moveUpPressed() {
     if (m_menuCursorPosition > 0) {
         m_menuCursorPosition--;
         m_menuSounds.playMove();
-        generateGLElements();
+        if (m_textService) {
+            generateGLElements();
+        }
     }
 }
 
 void GLChoicePopup::moveDownPressed() {
-    if (m_menuCursorPosition + 1 < m_menuItemCount) {
+    if (m_menuCursorPosition + 1 < m_choices.size()) {
         m_menuCursorPosition++;
         m_menuSounds.playMove();
-        generateGLElements();
+        if (m_textService) {
+            generateGLElements();
+        }
     }
 }
 
 void GLChoicePopup::actionButtonPressed() {
-    if (m_menuCursorPosition >= m_menuItemCount) {
+    if (m_menuCursorPosition >= m_choices.size()) {
         return;
     }
     if (m_backChoice && *m_backChoice == m_menuCursorPosition) {

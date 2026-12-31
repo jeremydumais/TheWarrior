@@ -23,6 +23,8 @@ class GLPlayer : public thewarrior::models::Player {
     const std::string &getTextureName() const;
     int getTextureIndex() const;
     const thewarrior::models::Texture &getTexture() const;
+    unsigned int getTextureGLId() const { return glTextureId; }
+    int getPortraitIndex() const { return m_baseTextureIndex + 37; }
     thewarrior::models::Point<float> getGLObjectPositionWithMovement() const;
     bool isInMovement() const;
     bool isRunning() const;

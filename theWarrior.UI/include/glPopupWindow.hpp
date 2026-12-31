@@ -36,6 +36,7 @@ class GLPopupWindow : public IShaderService {
     void initialize(const std::string &title,
                     const std::shared_ptr<GLTexture> texture,
                     std::shared_ptr<GLTextService> textService);
+    void prepareDialog(const std::string &message, const std::string &action, bool showCancel, bool actionSelected);
     void setTitle(const std::string &title);
     void generateGLElements();
     void render();
@@ -46,6 +47,15 @@ class GLPopupWindow : public IShaderService {
     boost::signals2::signal<void()> onCloseEvent;
 
  protected:
+    enum PanelColor { Navy, Ink, Gold, Divider, Highlight, Health };
+    float m_scale = 1.0F;
+    GLTexture m_palette{thewarrior::models::Texture({"palette", "palette", 6, 1, 1, 1}), 0};
+    void initializePalette();
+    void frame(float width, float height);
+    void choiceRow(const std::string &caption, float x, float y, float width, bool selected);
+    void rectangle(float x, float y, float width, float height, PanelColor color);
+    void label(std::string text, float x, float y, float width, float scale,
+               GLColor color = GLColor::White, float alignment = 0.0F);
     std::string m_lastError;
     std::string m_resourcesPath;
     thewarrior::models::Point<float> m_windowLocation;
@@ -98,6 +108,17 @@ class GLPopupWindow : public IShaderService {
                                       GLColor colorValue = GLColor::White);
     GLTexture *getTexturePtr();
     bool isTitleDisplayed() const;
+};
+
+class GLSheetWindow : public GLPopupWindow {
+ protected:
+    static constexpr float sheetWidth = 900;
+    static constexpr float sheetHeight = 640;
+
+    GLSheetWindow();
+    void initializeSheet(const std::string &resourcePath, std::shared_ptr<GLTextService> textService);
+    bool resizeSheet(const thewarrior::models::Size<> &size);
+    void beginSheet(const std::string &title);
 };
 
 }  // namespace thewarrior::ui

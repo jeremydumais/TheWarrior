@@ -239,8 +239,8 @@ void GLMerchantShop::generateGLElements() {
         const auto row = index - firstVisible;
         const float y = 110.0F + (static_cast<float>(row) * RowHeight);
         if (index == m_cursorPosition) {
-            generateBoxQuad(m_glObjects, {308.0F, y - 12.0F}, {384.0F, 55.0F},
-                            &m_windowGLTexture.texture, 17, m_windowGLTexture.glTextureId);
+            rectangle(308, y - 12, 384, 55, Gold);
+            rectangle(310, y - 10, 380, 51, Highlight);
         }
         const auto texture = m_itemStore->getTextureContainer()
                                  .getTextureByName(item->getTextureName());

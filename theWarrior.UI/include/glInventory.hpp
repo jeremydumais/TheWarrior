@@ -33,10 +33,10 @@ enum InventoryInputMode {
     DropItemPopup,
 };
 
-class GLInventory : public GLPopupWindow {
+class GLInventory : public GLSheetWindow {
   public:
     GLInventory();
-    ~GLInventory() override = default;
+    ~GLInventory() override;
     void
     initialize(const std::string &resourcePath,
                std::shared_ptr<GLPlayer> glPlayer,
@@ -50,7 +50,6 @@ class GLInventory : public GLPopupWindow {
     boost::signals2::signal<void(size_t)> m_battleItemSelected;
     void update();
     void generateGLInventory();
-    void render();
     void gameWindowSizeChanged(const thewarrior::models::Size<> &size);
 
   private:
@@ -69,19 +68,6 @@ class GLInventory : public GLPopupWindow {
     size_t m_inventoryMoveSrc = 0;
     std::shared_ptr<thewarrior::models::ItemStore> m_itemStore;
     const std::map<std::string, unsigned int> *m_texturesGLItemStore;
-    GLuint m_glDetailsIconTextureId;
-    thewarrior::models::Point<float> m_detailsBoxPosition = {1.0F, 1.0F};
-    GLTexture m_slotsGLTexture = {
-        .texture = thewarrior::models::Texture(thewarrior::models::TextureInfo{
-            .name = "emptySlot",
-            .filename = "item_slot.png",
-            .width = 768,
-            .height = 256,
-            .tileWidth = 256,
-            .tileHeight = 256,
-        }),
-        .glTextureId = 0,
-    };
     GLTexture m_inventoryIconsGLTexture = {
         .texture = thewarrior::models::Texture(
             thewarrior::models::TextureInfo{.name = "inventory",
@@ -109,19 +95,14 @@ class GLInventory : public GLPopupWindow {
                          float yPosition);
     void generateStatsItemDetails(
         std::shared_ptr<const thewarrior::models::Item> item, float yPosition);
-    void generateDetailLabel(const std::string &text, float xOffsetFromCenter,
-                             float yPosition, float scale,
-                             GLColor color = GLColor::White);
-    void generateTwoColumnsLabels(const std::string &label,
-                                  const std::string &value, float yPosition,
-                                  float scale,
-                                  GLColor colorLabel = GLColor::White,
-                                  GLColor colorValue = GLColor::White);
     void generateDetailLabelXCentered(const std::string &text, float yPosition,
                                       float scale,
                                       GLColor color = GLColor::White);
-    thewarrior::models::Point<float>
-    getRowAndColFromInventoryIndex(size_t index) const;
+    void generateTwoColumnsLabels(const std::string &name, const std::string &value,
+                                  float yPosition, float scale, GLColor colorLabel = White,
+                                  GLColor colorValue = White);
+    void generateActionMenu();
+    void generateFooter();
     void changeMode(InventoryInputMode mode);
     void updateListMode();
     void updateMoveMode();

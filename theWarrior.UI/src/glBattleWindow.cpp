@@ -254,7 +254,8 @@ void GLBattleWindow::generateGLElements() {
         auto actionElement = m_glTextActions.at(i);
         if (m_menuActionsPosition == i &&
             m_currentBattleAction == BattleAction::PlayerTurn) {
-            actionElement.color = GLColor::Green;
+            rectangle(40, actionElement.position.y() - 27, 170, 36, Gold);
+            actionElement.color = GLColor::Brown;
         }
         addXCenteredTextObject(actionElement, 30.0F, 190.0F);
     }

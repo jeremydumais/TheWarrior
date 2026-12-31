@@ -243,7 +243,7 @@ namespace thewarrior::ui
 
     void GLPlayer::faceDown()
     {
-        m_currentMovementTextureIndex = m_baseTextureIndex + 37;
+        m_currentMovementTextureIndex = getPortraitIndex();
         setFacing(PlayerFacing::Down);
     }
 

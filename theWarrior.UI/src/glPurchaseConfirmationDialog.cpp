@@ -60,7 +60,7 @@ void GLPurchaseConfirmationDialog::generateGLElements() {
         return;
     }
 
-    addXCenteredTextObject({"Are you sure you want to buy", {0.0F, 85.0F}, 0.4F}, 0.0F, DialogWidth);
+    addXCenteredTextObject({"Buy this item?", {0.0F, 85.0F}, 0.4F}, 0.0F, DialogWidth);
     addWindowPanel({25.0F, 105.0F}, {424.0F, 145.0F}, 0);
 
     const auto texture = m_itemStore->getTextureContainer().getTextureByName(m_item->getTextureName());
@@ -69,7 +69,7 @@ void GLPurchaseConfirmationDialog::generateGLElements() {
         generateQuad(m_glObjects, {42.0F, 135.0F}, {90.0F, 90.0F},
                      &texture->get(), m_item->getTextureIndex(), textureId->second);
     }
-    addTextObject({m_item->getName(), {150.0F, 145.0F}, 0.36F, GLColor::Red});
+    label(m_item->getName(), 150, 145, 284, 0.36F);
     if (!m_item->getOptionalDescription().empty()) {
         const auto description = m_textService->prepareTextForDisplay(
             {275.0F, 70.0F}, m_item->getOptionalDescription(), 0.27F);
@@ -86,14 +86,10 @@ void GLPurchaseConfirmationDialog::generateGLElements() {
     const float priceGroupX = (DialogWidth - priceGroupWidth) / 2.0F;
     generateQuad(m_glObjects, {priceGroupX, 315.0F}, {34.0F, 34.0F},
                  &m_shopIconsTexture->texture, GoldIcon, m_shopIconsTexture->glTextureId);
-    addTextObject({priceText, {priceGroupX + 44.0F, 340.0F}, 0.55F, GLColor::Red});
+    addTextObject({priceText, {priceGroupX + 44.0F, 340.0F}, 0.55F, GLColor::White});
 
-    generateBoxQuad(m_glObjects, {45.0F, 370.0F}, {150.0F, 60.0F},
-                    &m_windowGLTexture.texture, m_yesSelected ? 17 : 0, m_windowGLTexture.glTextureId);
-    generateBoxQuad(m_glObjects, {279.0F, 370.0F}, {150.0F, 60.0F},
-                    &m_windowGLTexture.texture, m_yesSelected ? 0 : 17, m_windowGLTexture.glTextureId);
-    addXCenteredTextObject({"Yes", {0.0F, 410.0F}, 0.48F}, 45.0F, 150.0F);
-    addXCenteredTextObject({"No", {0.0F, 410.0F}, 0.48F}, 279.0F, 150.0F);
+    choiceRow("Buy", 45, 378, 180, m_yesSelected);
+    choiceRow("Cancel", 249, 378, 180, !m_yesSelected);
 }
 
 void GLPurchaseConfirmationDialog::gameWindowSizeChanged(const Size<> &size) {

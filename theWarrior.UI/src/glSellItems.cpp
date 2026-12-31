@@ -41,7 +41,6 @@ void GLSellItems::initialize(const std::string &resourcePath,
     m_itemStore = std::move(itemStore);
     m_texturesGLItemStore = texturesGLItemStore;
     m_inputDevicesState = std::move(inputDevicesState);
-    m_textureService.loadTexture(m_slotsGLTexture);
     m_textureService.loadTexture(m_shopIconsGLTexture);
     m_confirmationDialog.initShader(m_shaderProgram);
     m_confirmationDialog.initialize(resourcePath, std::move(textService), m_itemStore,
@@ -160,8 +159,11 @@ void GLSellItems::generateGLElements() {
         const auto col = static_cast<float>(index % Columns);
         const auto row = static_cast<float>(index / Columns);
         const Point<float> position{304.0F + (col * (SlotSize + SlotSpacing)), 88.0F + (row * (SlotSize + SlotSpacing))};
-        generateQuad(m_glObjects, position, {SlotSize, SlotSize}, &m_slotsGLTexture.texture,
-                     index == m_cursorPosition ? 1 : 0, m_slotsGLTexture.glTextureId);
+        const bool focused = index == m_cursorPosition;
+        rectangle(position.x(), position.y(), SlotSize, SlotSize, focused ? Gold : Divider);
+        const float inset = focused ? 3.0F : 1.0F;
+        rectangle(position.x() + inset, position.y() + inset, SlotSize - inset * 2,
+                  SlotSize - inset * 2, focused ? Highlight : Navy);
         const auto item = m_glPlayer->getInventory()->getItem(index);
         if (item) {
             // Assume that the object is unknown from the item store first

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <fmt/format.h>
 #include <map>
 #include <memory>
@@ -35,6 +36,12 @@ m_glTextObjects(std::vector<GLTextObject>()) {
 }
 
 GLPopupWindow::~GLPopupWindow() {
+    if (m_palette.glTextureId) {
+        m_textureService.unloadTexture(m_palette.glTextureId);
+    }
+    if (m_windowGLTexture.glTextureId) {
+        m_textureService.unloadTexture(m_windowGLTexture.glTextureId);
+    }
     freeGLObjects(m_windowObjects);
     freeGLObjects(m_windowBackgrounds);
     freeGLObjects(m_glObjects);
@@ -85,6 +92,7 @@ void GLPopupWindow::initialize(const std::string &title,
     m_textureService.setResourcesPath(resourcePath);
     m_windowGLTexture.texture.setSampling(TextureSampling::UIAtlas);
     m_textureService.loadTexture(m_windowGLTexture);
+    initializePalette();
     m_glFormService->initialize(m_shaderProgram, textService);
 }
 
@@ -97,6 +105,30 @@ void GLPopupWindow::initialize(const std::string &title,
     m_glFormService->initialize(m_shaderProgram, textService);
 }
 
+void GLPopupWindow::prepareDialog(const std::string &message, const std::string &action,
+                                  bool showCancel, bool actionSelected) {
+    if (m_screenSize.width() <= 1 || message.empty()) {
+        return;
+    }
+    const float width = std::min(620.0F, m_screenSize.width() - 32);
+    const auto lines = m_textService->prepareTextForDisplay({width, m_screenSize.height()}, message, 0.4F).lines;
+    const float height = 125 + 29 * static_cast<float>(lines.size());
+    setWindowSize({width, height});
+    generateGLElements();
+    float y = 52;
+    for (const auto &line : lines) {
+        label(line, 26, y, width - 52, 0.4F, White, 0.5F);
+        y += 29;
+    }
+    if (showCancel) {
+        const float buttonWidth = (width - 80) / 2;
+        choiceRow("Cancel", 32, height - 73, buttonWidth, !actionSelected);
+        choiceRow(action, width / 2 + 8, height - 73, buttonWidth, actionSelected);
+    } else {
+        choiceRow(action, (width - 180) / 2, height - 73, 180, true);
+    }
+}
+
 void GLPopupWindow::setTitle(const std::string &title) {
     m_glTitle.text = title;
     generateTitleBox();
@@ -107,7 +139,12 @@ void GLPopupWindow::generateGLElements() {
     freeGLObjects(m_windowBackgrounds);
     freeGLObjects(m_glObjects);
     m_glTextObjects.clear();
-    // Window
+    if (m_palette.glTextureId) {
+        frame(m_windowSize.width(), m_windowSize.height());
+        generateTitleBox();
+        return;
+    }
+    // Custom texture windows retain their supplied atlas.
     m_glFormService->generateQuad(m_windowBackgrounds, getWindowLocation(), getWindowSize(),
             m_fillCenter ? &getTexturePtr()->texture : nullptr,
             m_fillCenter ? m_textureBeginId + 8 : 0);
@@ -132,10 +169,12 @@ void GLPopupWindow::render() {
         for (const auto &obj : m_windowTitleObjects) {
             m_glFormService->drawQuad(obj, getTexturePtr()->glTextureId);
         }
-        m_glFormService->drawText(m_glTitle);
     }
     for (const auto &obj : m_glObjects) {
         m_glFormService->drawQuad(obj, obj.textureGLId);
+    }
+    if (isTitleDisplayed()) {
+        m_glFormService->drawText(m_glTitle);
     }
     for (const auto &textObj : m_glTextObjects) {
         m_glFormService->drawText(textObj);
@@ -210,6 +249,10 @@ void GLPopupWindow::generateTitleBox() {
     auto titleSize = m_textService->getTextSize(m_glTitle.text, 0.6F);
     m_glTitle.position = { getWindowLocation().x() + (getWindowSize().width() / 2.0F) - (titleSize.width() / 2.0F),
                            getWindowLocation().y() + 40.0F };
+    if (m_palette.glTextureId) {
+        m_glTitle.position.setY(getWindowLocation().y() + 42);
+        return;
+    }
     m_glFormService->generateBoxQuad(m_windowTitleObjects,
                                     {m_glTitle.position.x() - 15.0F, m_glTitle.position.y() - 30.0F},
                                     {titleSize.width() + 30.0F, 40.0F},
@@ -220,6 +263,11 @@ void GLPopupWindow::generateTitleBox() {
 void GLPopupWindow::addWindowPanel(Point<float> location,
                                    Size<float> size,
                                    int textureBeginId) {
+    if (m_palette.glTextureId) {
+        rectangle(location.x(), location.y(), size.width(), size.height(), Divider);
+        rectangle(location.x() + 1, location.y() + 1, size.width() - 2, size.height() - 2, Ink);
+        return;
+    }
     generateBoxQuad(m_windowObjects,
                     location,
                     size,
@@ -273,6 +321,100 @@ GLTexture *GLPopupWindow::getTexturePtr() {
 
 bool GLPopupWindow::isTitleDisplayed() const {
     return !m_glTitle.text.empty();
+}
+
+GLSheetWindow::GLSheetWindow() : GLPopupWindow({sheetWidth, sheetHeight}) {}
+
+void GLSheetWindow::initializeSheet(const std::string &resourcePath, std::shared_ptr<GLTextService> textService) {
+    initializePalette();
+    m_textureService.setResourcesPath(resourcePath);
+    m_textService = textService;
+    m_glFormService->initialize(m_shaderProgram, textService);
+}
+
+void GLPopupWindow::initializePalette() {
+    // One texel per color lets the existing textured quad renderer draw solid panels and bars.
+    constexpr GLubyte palette[][4] = {
+        {22, 40, 58, 255}, {12, 26, 41, 255}, {232, 191, 119, 255},
+        {66, 84, 101, 255}, {65, 55, 40, 255}, {222, 84, 70, 255}
+    };
+    constexpr int count = std::size(palette);
+    glGenTextures(1, &m_palette.glTextureId);
+    glBindTexture(GL_TEXTURE_2D, m_palette.glTextureId);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, count, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, palette);
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void GLPopupWindow::frame(float width, float height) {
+    rectangle(0, 0, width, height, Gold);
+    rectangle(3, 3, width - 6, height - 6, Navy);
+    rectangle(8, 8, width - 16, height - 16, Gold);
+    rectangle(9, 9, width - 18, height - 18, Navy);
+}
+
+void GLPopupWindow::choiceRow(const std::string &caption, float x, float y, float width, bool selected) {
+    rectangle(x, y, width, 44, selected ? Gold : Ink);
+    if (selected) {
+        label(">", x + 12, y + 29, 22, 0.37F, Brown);
+    }
+    label(caption, x + 30, y + 29, width - 60, 0.38F, selected ? Brown : White, 0.5F);
+}
+
+bool GLSheetWindow::resizeSheet(const Size<> &size) {
+    if (size.width() <= 0 || size.height() <= 0) {
+        return false;
+    }
+    m_scale = std::min({1.0F, static_cast<float>(size.width()) / sheetWidth,
+                         static_cast<float>(size.height()) / sheetHeight});
+    m_windowSize = {sheetWidth * m_scale, sheetHeight * m_scale};
+    GLPopupWindow::gameWindowSizeChanged(size);
+    return true;
+}
+
+void GLSheetWindow::beginSheet(const std::string &title) {
+    freeGLObjects(m_glObjects);
+    m_glTextObjects.clear();
+    frame(sheetWidth, sheetHeight);
+    rectangle(28, 40, 295, 1, Gold);
+    rectangle(577, 40, 295, 1, Gold);
+    label(title, 323, 50, 254, 0.58F, White, 0.5F);
+}
+
+void GLPopupWindow::rectangle(float x, float y, float width, float height, PanelColor color) {
+    generateQuad(m_glObjects, {x * m_scale, y * m_scale}, {width * m_scale, height * m_scale},
+                 &m_palette.texture, color, m_palette.glTextureId);
+}
+
+void GLPopupWindow::label(std::string text, float x, float y, float width, float scale,
+                              GLColor color, float alignment) {
+    // The game font loads ASCII glyphs only.
+    for (char &ch : text) {
+        if (ch < 32 || ch > 126) {
+            ch = ' ';
+        }
+    }
+    scale *= m_scale;
+    const float available = width * m_scale;
+    const auto measure = [&](const std::string &value) {
+        return m_textService->getTextSize(value, scale).width();
+    };
+    if (measure(text) > available) {
+        const float limit = available - measure("...");
+        float used = 0;
+        size_t length = 0;
+        while (length < text.size()) {
+            used += measure(text.substr(length, 1));
+            if (used > limit) {
+                break;
+            }
+            ++length;
+        }
+        text = text.substr(0, length) + "...";
+    }
+    const float left = x * m_scale + (available - measure(text)) * alignment;
+    addTextObject({text, {left, y * m_scale}, scale, color});
 }
 
 }  // namespace thewarrior::ui

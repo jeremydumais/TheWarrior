@@ -16,12 +16,10 @@ using namespace thewarrior::models;
 namespace thewarrior::ui {
 
 const size_t COL_MAX = 7;
-const float SPACING = 10.F;
-const float SLOTSIZE = 80.0F;
-const float ITEMSIZE = 70.0F;
-const Size<float> DETAILSBOXSIZE = { 324.0F, 448.0F };
-
 namespace {
+
+constexpr float slotSize = 68;
+constexpr float slotPitch = 78;
 
 template<typename EquipmentItem>
 std::shared_ptr<const Item> copyEquippedItem(const boost::optional<EquipmentItem> &item) {
@@ -39,10 +37,15 @@ std::shared_ptr<const Item> copyEquippedItem(const VariantEquipment &item) {
 
 }  // namespace
 
-GLInventory::GLInventory()
-    : GLPopupWindow({ 1000.0F, 570.0F }) {
+GLInventory::GLInventory() {
     m_choicePopup.m_choiceClicked.connect(boost::bind(&GLInventory::itemActionPopupClicked, this, boost::placeholders::_1));
     m_choicePopup.m_cancelClicked.connect(boost::bind(&GLInventory::itemActionPopupCanceled, this));
+}
+
+GLInventory::~GLInventory() {
+    if (m_inventoryIconsGLTexture.glTextureId) {
+        m_textureService.unloadTexture(m_inventoryIconsGLTexture.glTextureId);
+    }
 }
 
 void GLInventory::initialize(const std::string &resourcePath,
@@ -51,16 +54,14 @@ void GLInventory::initialize(const std::string &resourcePath,
                              std::shared_ptr<ItemStore> itemStore,
                              const std::map<std::string, unsigned int> *texturesGLItemStore,
                              std::shared_ptr<InputDevicesState> inputDevicesState) {
-    GLPopupWindow::initialize("Inventory", resourcePath, textService);
+    initializeSheet(resourcePath, textService);
     m_glPlayer = glPlayer;
-    m_textureService.loadTexture(m_slotsGLTexture);
     m_textureService.loadTexture(m_inventoryIconsGLTexture);
     m_itemStore = itemStore;
     m_texturesGLItemStore = texturesGLItemStore;
     m_inputDevicesState = inputDevicesState;
     m_menuSounds.initialize(resourcePath);
-    m_choicePopup.initShader(m_shaderProgram);
-    m_choicePopup.initialize(resourcePath, textService, inputDevicesState);
+    m_choicePopup.initializeInput(resourcePath, inputDevicesState);
     m_restoreHealthSound = std::shared_ptr<Mix_Chunk>(
         Mix_LoadWAV(fmt::format("{0}/sounds/restoreHealth.wav", resourcePath).c_str()),
         Mix_FreeChunk);
@@ -113,135 +114,150 @@ bool GLInventory::canUseInBattle(const Item &item) const {
 }
 
 void GLInventory::generateGLInventory() {
-    GLPopupWindow::generateGLElements();
-    // Detail box
-    generateBoxQuad(m_glObjects,
-                    m_detailsBoxPosition,
-                    DETAILSBOXSIZE,
-                    &m_windowGLTexture.texture,
-                    0,
-                    m_windowGLTexture.glTextureId);
-
-    generateSlots();
-
-    // Inventory objects
-    for (const auto &itemMap : m_inventory->getItemsWithIndex()) {
-        const auto rowAndCol = getRowAndColFromInventoryIndex(itemMap.first);
-        // Assume that the object is unknown from the item store first
-        const Texture *texture = &m_inventoryIconsGLTexture.texture;
-        int textureId = 0;
-        unsigned int textureGLId = m_inventoryIconsGLTexture.glTextureId;
-        // -----------------------------------------------------------
-        auto textureFromItemStore = m_itemStore->getTextureContainer().getTextureByName(itemMap.second->getTextureName());
-        if (textureFromItemStore.has_value() && m_texturesGLItemStore->contains(itemMap.second->getTextureName())) {
-            texture = &textureFromItemStore.value().get();
-            textureId = itemMap.second->getTextureIndex();
-            textureGLId = m_texturesGLItemStore->at(itemMap.second->getTextureName());
-        }
-        generateQuad(m_glObjects,
-                    { 365.0F + (rowAndCol.x() * SLOTSIZE) + (rowAndCol.x() * SPACING),
-                        100.0F + (rowAndCol.y() * SLOTSIZE) + (rowAndCol.y() * SPACING) },
-                    { ITEMSIZE, ITEMSIZE },
-                    texture,
-                    textureId,
-                    textureGLId);
-        m_glObjects.back().grayedOut = m_battleMode && !canUseInBattle(*itemMap.second);
-    }
-
-    const auto stats = m_glPlayer->getStats();
-    generateQuad(m_glObjects, {660.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 1, m_inventoryIconsGLTexture.glTextureId);
-    addTextObject({fmt::format("{0}/{1}", stats.health, stats.maxHealth), {700.0F, 36.0F}, 0.3F});
-    generateQuad(m_glObjects, {800.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 2, m_inventoryIconsGLTexture.glTextureId);
-    addTextObject({fmt::format("{0}", stats.attack), {840.0F, 36.0F}, 0.3F});
-    generateQuad(m_glObjects, {900.0F, 15.0F}, {32.0F, 32.0F}, &m_inventoryIconsGLTexture.texture, 3, m_inventoryIconsGLTexture.glTextureId);
-    addTextObject({fmt::format("{0}", stats.defense), {940.0F, 36.0F}, 0.3F});
+    beginSheet("INVENTORY");
     generateDetailsInfo();
-    if (m_inputMode == InventoryInputMode::StatsItemPopup ||
-        m_inputMode == InventoryInputMode::ItemPopup ||
-        m_inputMode == InventoryInputMode::WeaponOrArmorPopup ||
-        m_inputMode == InventoryInputMode::DropItemPopup) {
-        m_choicePopup.generateGLElements();
+    const bool moving = m_inputMode == MoveItem;
+    rectangle(336, 77, 536, 45, Gold);
+    label(moving ? "Choose destination" : "Backpack", 351, 107, 350, 0.43F, Brown);
+    label(fmt::format("{} / {}", m_inventory->getItemCount(), m_inventory->getSlotCount()),
+          710, 106, 147, 0.36F, Brown, 1);
+    generateSlots();
+    if (m_inputMode != List && !moving) {
+        generateActionMenu();
     }
+    generateFooter();
+}
+
+void GLInventory::generateItemIcon(const Item &item, Point<float> position, float size) {
+    const Texture *texture = &m_inventoryIconsGLTexture.texture;
+    int index = 0;
+    GLuint id = m_inventoryIconsGLTexture.glTextureId;
+    const auto stored = m_itemStore->getTextureContainer().getTextureByName(item.getTextureName());
+    const auto loaded = m_texturesGLItemStore->find(item.getTextureName());
+    if (stored && loaded != m_texturesGLItemStore->end()) {
+        texture = &stored->get();
+        index = item.getTextureIndex();
+        id = loaded->second;
+    }
+    generateQuad(m_glObjects, {position.x() * m_scale, position.y() * m_scale},
+                 {size * m_scale, size * m_scale}, texture, index, id);
+    m_glObjects.back().grayedOut = m_battleMode && !canUseInBattle(item);
 }
 
 void GLInventory::generateSlots() {
-    for (size_t index = 0; index < INVENTORY_MAX; index++) {
-        const auto rowAndCol = getRowAndColFromInventoryIndex(index);
-        const int textureIndex([this, index]() -> int {
-            if (this->m_inputMode != InventoryInputMode::MoveItem && index == this->m_inventoryCursorPosition) {
-                return 1;
-            }
-            if (this->m_inputMode == InventoryInputMode::MoveItem) {
-                if (index == this->m_inventoryMoveSrc) {
-                    return 1;
-                } else if (index == this->m_inventoryCursorPosition) {
-                    return 2;
-                }
-            }
-            return 0;
-        }());
-
-        generateQuad(m_glObjects,
-                     { 360.0F + (rowAndCol.x() * SLOTSIZE) + (rowAndCol.x() * SPACING),
-                       90.0F + (rowAndCol.y() * SLOTSIZE) + (rowAndCol.y() * SPACING) },
-                     { SLOTSIZE, SLOTSIZE },
-                     &m_slotsGLTexture.texture,
-                     textureIndex,
-                     m_slotsGLTexture.glTextureId);
+    const bool moving = m_inputMode == MoveItem;
+    for (size_t index = 0; index < m_inventory->getSlotCount(); ++index) {
+        const float x = 336 + slotPitch * static_cast<float>(index % COL_MAX);
+        const float y = 139 + slotPitch * static_cast<float>(index / COL_MAX);
+        const bool selected = index == m_inventoryCursorPosition;
+        const bool source = moving && index == m_inventoryMoveSrc;
+        const float inset = selected || source ? 3.0F : 1.0F;
+        rectangle(x, y, slotSize, slotSize, selected ? Gold : source ? Health : Divider);
+        rectangle(x + inset, y + inset, slotSize - 2 * inset, slotSize - 2 * inset, selected ? Highlight : Ink);
+        if (const auto item = m_inventory->getItem(index)) {
+            generateItemIcon(*item, {x + 10, y + 10}, 48);
+        }
     }
+    const auto item = m_inventory->getItem(m_inventoryCursorPosition);
+    std::string status = fmt::format("Slot {}", m_inventoryCursorPosition + 1);
+    if (moving) {
+        if (m_inventoryCursorPosition == m_inventoryMoveSrc) {
+            status = "Select another slot to move or swap.";
+        } else {
+            status = item ? "Swap with " + item->getName() : "Move to " + status;
+        }
+    } else if (m_battleMode && item && !canUseInBattle(*item)) {
+        status = "Unavailable in battle";
+    }
+    label(status, 336, 555, 536, 0.33F, LightGray, 0.5F);
 }
 
 void GLInventory::generateDetailsInfo() {
-    addXCenteredTextObject({"Details", {0.0F, m_detailsBoxPosition.y() + 36}, 0.5F}, m_detailsBoxPosition.x(), DETAILSBOXSIZE.width());
-    auto item = m_inventory->getItem(m_inventoryCursorPosition);
-    if (item != nullptr) {
-        // Display icon
-        // Assume that the object is unknown from the item store first
-        const Texture *texture = &m_inventoryIconsGLTexture.texture;
-        int textureId = 0;
-        unsigned int textureGLId = m_inventoryIconsGLTexture.glTextureId;
-        // -----------------------------------------------------------
-        auto textureFromItemStore = m_itemStore->getTextureContainer().getTextureByName(item->getTextureName());
-        if (textureFromItemStore.has_value() && m_texturesGLItemStore->contains(item->getTextureName())) {
-            texture = &textureFromItemStore.value().get();
-            textureId = item->getTextureIndex();
-            textureGLId = m_texturesGLItemStore->at(item->getTextureName());
-        }
-        Point<float> iconPosition(m_detailsBoxPosition.x() + (DETAILSBOXSIZE.width() / 2.0F) - (SLOTSIZE / 2.0F),
-                                  m_detailsBoxPosition.y() + 60.0F);
-        generateQuad(m_glObjects,
-                     iconPosition,
-                     {SLOTSIZE, SLOTSIZE},
-                     texture,
-                     textureId,
-                     textureGLId);
-        m_glObjects.back().grayedOut = m_battleMode && !canUseInBattle(*item);
-        generateDetailLabelXCentered(item->getName(), 160.0F, 0.4F);
-        int index = 0;
-        if (!item->getOptionalDescription().empty()) {
-            auto result = m_textService->prepareTextForDisplay(DETAILSBOXSIZE, item->getOptionalDescription(), 0.4F);
-            for (const auto &str : result.lines) {
-                generateDetailLabelXCentered(str, 200.0F + (static_cast<float>(index) * 25.0F), 0.4F);
-                index++;
-            }
-        }
-        float nextItemAfterDescY = index > 0 ? 200.0F + (static_cast<float>(index) * 25.0F) + 25.0F : 200.0F;
-        switch (item->getType()) {
-        case ItemType::Armor:
-            generateArmorDetails(item, nextItemAfterDescY);
-            break;
-        case ItemType::Weapon:
-            generateWeaponDetails(item, nextItemAfterDescY);
-            break;
-        case ItemType::StatsItem:
-            generateStatsItemDetails(item, nextItemAfterDescY);
-            break;
-        default:
-            break;
-        }
-    } else {
-        m_glDetailsIconTextureId = 0;
+    rectangle(28, 77, 285, 492, Ink);
+    const auto stats = m_glPlayer->getStats();
+    rectangle(44, 426, 253, 1, Divider);
+    const auto stat = [&](int icon, float y, const std::string &name, const std::string &value) {
+        generateQuad(m_glObjects, {44 * m_scale, (y - 22) * m_scale}, {26 * m_scale, 26 * m_scale},
+                     &m_inventoryIconsGLTexture.texture, icon, m_inventoryIconsGLTexture.glTextureId);
+        label(name, 80, y, 94, 0.32F, LightGray);
+        label(value, 174, y, 123, 0.33F, White, 1);
+    };
+    stat(1, 465, "HP", fmt::format("{} / {}", stats.health, stats.maxHealth));
+    stat(2, 505, "Attack", fmt::format("{}", stats.attack));
+    stat(3, 545, "Defense", fmt::format("{}", stats.defense));
+
+    const auto item = m_inventory->getItem(m_inputMode == MoveItem ? m_inventoryMoveSrc : m_inventoryCursorPosition);
+    if (!item) {
+        generateDetailLabelXCentered("Empty slot", 235, 0.43F);
+        generateDetailLabelXCentered(m_battleMode ? "Select a healing item." : "Select an item to inspect it.",
+                                     270, 0.31F, LightGray);
+        return;
     }
+
+    generateItemIcon(*item, {130, 94}, 80);
+    generateDetailLabelXCentered(item->getName(), 204, 0.41F);
+    auto description = item->getOptionalDescription();
+    for (char &ch : description) {
+        if (ch < 0) {
+            ch = ' ';
+        }
+    }
+    auto lines = m_textService->prepareTextForDisplay({313, 100}, description, 0.31F).lines;
+    if (lines.size() > 4) {
+        lines.resize(4);
+        lines.back() += "...";
+    }
+    float y = 236;
+    for (const auto &line : lines) {
+        generateDetailLabelXCentered(line, y, 0.31F, LightGray);
+        y += 21;
+    }
+    switch (item->getType()) {
+    case ItemType::Armor:
+        generateArmorDetails(item, 343);
+        break;
+    case ItemType::Weapon:
+        generateWeaponDetails(item, 343);
+        break;
+    case ItemType::StatsItem:
+        generateStatsItemDetails(item, 343);
+        break;
+    default:
+        break;
+    }
+}
+
+void GLInventory::generateActionMenu() {
+    const auto &choices = m_choicePopup.choices();
+    const float height = 118 + 50 * static_cast<float>(choices.size());
+    const float top = 329 - height / 2;
+    rectangle(413, top + 7, 396, height, Ink);
+    rectangle(406, top, 396, height, Gold);
+    rectangle(409, top + 3, 390, height - 6, Navy);
+    const bool dropping = m_inputMode == DropItemPopup;
+    label(dropping ? "Drop this item?" : "Item actions", 420, top + 36, 368, 0.43F, White, 0.5F);
+    const auto item = m_inventory->getItem(m_inventoryCursorPosition);
+    label(item->getName(), 420, top + 67, 368, 0.34F, LightGray, 0.5F);
+    float y = top + 88;
+    for (size_t index = 0; index < choices.size(); ++index) {
+        choiceRow(choices[index], 426, y, 356, index == m_choicePopup.selectedIndex());
+        y += 50;
+    }
+}
+
+void GLInventory::generateFooter() {
+    rectangle(28, 585, 844, 1, Divider);
+    const bool moving = m_inputMode == MoveItem;
+    const bool popup = !moving && m_inputMode != List;
+    const auto item = m_inventory->getItem(m_inventoryCursorPosition);
+    const bool enabled = moving || (item && (!m_battleMode || canUseInBattle(*item)));
+    const char *action = popup ? "Confirm" : "Actions";
+    if (moving) {
+        action = item && m_inventoryMoveSrc != m_inventoryCursorPosition ? "Swap" : "Place";
+    }
+    label(popup ? "Up / Down   Choose" : "Arrows / D-pad   Select", 32, 615, 275, 0.32F);
+    label(fmt::format("Enter / A   {}", action), 310, 615, 280, 0.32F, enabled ? White : Gray, 0.5F);
+    label(m_inputMode == List ? "Esc / B   Back" : "Esc / B   Cancel", 600, 615, 268, 0.32F, White, 1);
 }
 
 void GLInventory::generateWeaponDetails(std::shared_ptr<const Item> item, float yPosition) {
@@ -278,15 +294,15 @@ void GLInventory::generateWeaponDetails(std::shared_ptr<const Item> item, float 
             if (gainDifference < 0) return GLColor::Red;
             return GLColor::White;
         }();
-        generateTwoColumnsLabels("Attack: ", attackValueStr, yPosition, 0.4F,
+        generateTwoColumnsLabels("Attack: ", attackValueStr, yPosition, 0.33F,
                                  GLColor::White, valueColor);
         float nextSectionY = 25.0F;
         if (showDefenseLossSection) {
-            generateTwoColumnsLabels("Defense: ", fmt::format("{0}", defenseLoss), yPosition + nextSectionY, 0.4F,
+            generateTwoColumnsLabels("Defense: ", fmt::format("{0}", defenseLoss), yPosition + nextSectionY, 0.33F,
                                      GLColor::White, GLColor::Red);
             nextSectionY += 25.0F;
         }
-        generateTwoColumnsLabels("Slot in: ", WeaponItem::getBodyPartAsString(weapon->getSlotInBodyPart()), yPosition + nextSectionY, 0.4F);
+        generateTwoColumnsLabels("Slot in: ", WeaponItem::getBodyPartAsString(weapon->getSlotInBodyPart()), yPosition + nextSectionY, 0.33F);
     }
 }
 
@@ -330,88 +346,48 @@ void GLInventory::generateArmorDetails(std::shared_ptr<const Item> item, float y
             if (gainDifference < 0) return GLColor::Red;
             return GLColor::White;
         }();
-        generateTwoColumnsLabels("Defense: ", defenseValueStr, yPosition, 0.4F,
+        generateTwoColumnsLabels("Defense: ", defenseValueStr, yPosition, 0.33F,
                                  GLColor::White, valueColor);
         float nextSectionY = 25.0F;
         if (showAttackLossSection) {
-            generateTwoColumnsLabels("Attack: ", fmt::format("{0}", attackLoss), yPosition + nextSectionY, 0.4F,
+            generateTwoColumnsLabels("Attack: ", fmt::format("{0}", attackLoss), yPosition + nextSectionY, 0.33F,
                                      GLColor::White, GLColor::Red);
             nextSectionY += 25.0F;
         }
-        generateTwoColumnsLabels("Slot in: ", ArmorItem::getBodyPartAsString(armor->getSlotInBodyPart()), yPosition + nextSectionY, 0.4F);
+        generateTwoColumnsLabels("Slot in: ", ArmorItem::getBodyPartAsString(armor->getSlotInBodyPart()), yPosition + nextSectionY, 0.33F);
     }
 }
 
 void GLInventory::generateStatsItemDetails(std::shared_ptr<const Item> item, float yPosition) {
     const auto *statsItem = dynamic_cast<const StatsItem *>(item.get());
+    if (statsItem && statsItem->getStatChanging() == Stats::Vitality) {
+        generateTwoColumnsLabels("HP", fmt::format("{:+}", static_cast<int>(statsItem->getGain())), yPosition, 0.35F);
+        yPosition += 25;
+    }
     if (statsItem != nullptr && statsItem->getLimitOfOneApplied()) {
-        generateDetailLabelXCentered("Limit of one applied.", yPosition, 0.4F, GLColor::LightGray);
+        generateDetailLabelXCentered("Limit of one applied.", yPosition, 0.32F, GLColor::LightGray);
     }
     if (statsItem != nullptr && statsItem->getDurationInTurn() > 0) {
         generateDetailLabelXCentered(fmt::format("Last {0} seconds.", statsItem->getDurationInTurn()),
                             yPosition + 25.0F,
-                            0.4F, GLColor::LightGray);
+                            0.32F, GLColor::LightGray);
     }
 }
-void GLInventory::generateDetailLabel(const std::string &text,
-                                      float xOffsetFromCenter,
-                                      float yPosition,
-                                      float scale,
-                                      GLColor color) {
-    float detailBoxXCenter = m_detailsBoxPosition.x() + (DETAILSBOXSIZE.width() / 2.0F);
-    auto labelSize = m_textService->getTextSize(text, scale);
-    addTextObject({text,
-                   {detailBoxXCenter + xOffsetFromCenter - (labelSize.width() / 2.0F),
-                    m_detailsBoxPosition.y() + yPosition},
-                    scale,
-                    color });
+void GLInventory::generateDetailLabelXCentered(const std::string &text, float yPosition,
+                                               float scale, GLColor color) {
+    label(text, 44, yPosition, 253, scale, color, 0.5F);
 }
 
-void GLInventory::generateDetailLabelXCentered(const std::string &text,
-                                               float yPosition,
-                                               float scale,
-                                               GLColor color) {
-    addXCenteredTextObject({text, {0.0F, m_detailsBoxPosition.y() + yPosition}, scale, color},
-                           m_detailsBoxPosition.x(),
-                           DETAILSBOXSIZE.width());
-}
-
-void GLInventory::generateTwoColumnsLabels(const std::string &label,
-                                           const std::string &value,
-                                           float yPosition,
-                                           float scale,
-                                           GLColor colorLabel,
-                                           GLColor colorValue) {
-    auto labelStrSize = m_textService->getTextSize(label, scale);
-    auto labelAndValueSize = m_textService->getTextSize(fmt::format("{0}{1}", label, value), scale);
-
-    generateDetailLabel(label, -(labelAndValueSize.width() / 2.0F) + (labelStrSize.width() / 2.0F), yPosition, scale, colorLabel);
-    generateDetailLabel(value,
-                        (labelAndValueSize.width() / 2.0F) - ((labelAndValueSize.width() / 2.0F) - (labelStrSize.width() / 2.0F)),
-                        yPosition, scale, colorValue);
-}
-
-Point<float> GLInventory::getRowAndColFromInventoryIndex(size_t index) const {
-    return Point<float>(static_cast<float>(index % COL_MAX),
-                        static_cast<float>(index / COL_MAX));
-}
-
-void GLInventory::render() {
-    GLPopupWindow::render();
-    if (m_inputMode == InventoryInputMode::StatsItemPopup ||
-        m_inputMode == InventoryInputMode::ItemPopup ||
-        m_inputMode == InventoryInputMode::WeaponOrArmorPopup ||
-        m_inputMode == InventoryInputMode::DropItemPopup) {
-        m_choicePopup.render();
-    }
+void GLInventory::generateTwoColumnsLabels(const std::string &name, const std::string &value,
+                                           float yPosition, float scale, GLColor colorLabel, GLColor colorValue) {
+    label(name, 44, yPosition, 96, scale, colorLabel);
+    label(value, 140, yPosition, 157, scale, colorValue, 1);
 }
 
 void GLInventory::gameWindowSizeChanged(const Size<> &size) {
-    GLPopupWindow::gameWindowSizeChanged(size);
-    m_choicePopup.gameWindowSizeChanged(size);
-    m_detailsBoxPosition = { 16.0F,
-                             80.0F };
-    generateGLInventory();
+    if (resizeSheet(size)) {
+        generateGLInventory();
+    }
 }
 
 void GLInventory::changeMode(InventoryInputMode mode) {
@@ -428,17 +404,16 @@ void GLInventory::update() {
             updateMoveMode();
             break;
         case InventoryInputMode::ItemPopup:
-            m_choicePopup.update();
-            break;
         case InventoryInputMode::StatsItemPopup:
-            m_choicePopup.update();
-            break;
         case InventoryInputMode::WeaponOrArmorPopup:
+        case InventoryInputMode::DropItemPopup: {
+            const auto previous = m_choicePopup.selectedIndex();
             m_choicePopup.update();
+            if (previous != m_choicePopup.selectedIndex()) {
+                generateGLInventory();
+            }
             break;
-        case InventoryInputMode::DropItemPopup:
-            m_choicePopup.update();
-            break;
+        }
     }
 }
 
@@ -555,7 +530,7 @@ void GLInventory::inventoryActionButtonPressed() {
         if (m_battleMode) {
             if (item && canUseInBattle(*item)) {
                 m_menuSounds.playClick();
-                m_choicePopup.preparePopup({"Use"});
+                m_choicePopup.prepareChoices({"Use"});
                 changeMode(InventoryInputMode::StatsItemPopup);
             }
             break;
@@ -563,14 +538,14 @@ void GLInventory::inventoryActionButtonPressed() {
         if (item) {
             m_menuSounds.playClick();
             if (item->getType() == ItemType::StatsItem) {
-                m_choicePopup.preparePopup({"Use", "Move", "Drop"});
+                m_choicePopup.prepareChoices({"Use", "Move", "Drop"});
                 changeMode(InventoryInputMode::StatsItemPopup);
             } else if (item->getType() == ItemType::Armor ||
                        item->getType() == ItemType::Weapon) {
-                m_choicePopup.preparePopup({"Equip", "Move", "Drop"});
+                m_choicePopup.prepareChoices({"Equip", "Move", "Drop"});
                 changeMode(InventoryInputMode::WeaponOrArmorPopup);
             } else if (item->getType() == ItemType::Item) {
-                m_choicePopup.preparePopup({"Move", "Drop"});
+                m_choicePopup.prepareChoices({"Move", "Drop"});
                 changeMode(InventoryInputMode::ItemPopup);
             }
         }
@@ -653,9 +628,8 @@ void GLInventory::prepareMoveItemMode() {
 }
 
 void GLInventory::prepareDropItemPopup() {
-    m_choicePopup.preparePopup({ "No", "Yes" }, "Drop?");
+    m_choicePopup.prepareChoices({"Keep", "Drop"});
     m_choicePopup.setBackChoice(0);
-    m_choicePopup.setTitle("Drop?");
     changeMode(InventoryInputMode::DropItemPopup);
 }
 

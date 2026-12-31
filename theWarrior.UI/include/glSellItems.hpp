@@ -37,8 +37,6 @@ class GLSellItems : public GLPopupWindow {
     std::size_t m_cursorPosition = 0;
     bool m_confirmationDisplayed = false;
     GLSaleConfirmationDialog m_confirmationDialog;
-    GLTexture m_slotsGLTexture = { thewarrior::models::Texture(thewarrior::models::TextureInfo {
-        "emptySlot", "item_slot.png", 768, 256, 256, 256}), 0};
     GLTexture m_shopIconsGLTexture = { thewarrior::models::Texture(thewarrior::models::TextureInfo {
         "weaponArmorShop", "weaponArmorShop.png", 224, 32, 32, 32}), 0};
     Uint64 m_lastMoveTicks = 0;

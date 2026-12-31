@@ -49,8 +49,7 @@ void GLSaleConfirmationDialog::update() {
 void GLSaleConfirmationDialog::generateGLElements() {
     GLPopupWindow::generateGLElements();
     if (m_item == nullptr) return;
-    addXCenteredTextObject({"Are you sure you want to sell", {0.0F, 95.0F}, 0.39F}, 0.0F, 474.0F);
-    addXCenteredTextObject({fmt::format("{}?", m_item->getName()), {0.0F, 125.0F}, 0.39F}, 0.0F, 474.0F);
+    addXCenteredTextObject({"Sell this item?", {0.0F, 95.0F}, 0.39F}, 0.0F, 474.0F);
     addWindowPanel({75.0F, 150.0F}, {324.0F, 110.0F}, 0);
     const auto texture = m_itemStore->getTextureContainer().getTextureByName(m_item->getTextureName());
     const auto textureId = m_texturesGLItemStore->find(m_item->getTextureName());
@@ -58,7 +57,7 @@ void GLSaleConfirmationDialog::generateGLElements() {
         generateQuad(m_glObjects, {95.0F, 165.0F}, {80.0F, 80.0F},
                      &texture->get(), m_item->getTextureIndex(), textureId->second);
     }
-    addTextObject({m_item->getName(), {205.0F, 215.0F}, 0.36F});
+    label(m_item->getName(), 187, 215, 202, 0.36F);
     addXCenteredTextObject({"You will receive:", {0.0F, 305.0F}, 0.36F}, 0.0F, 474.0F);
     const auto priceText = fmt::format("{}", m_price);
     const auto priceWidth = m_textService->getTextSize(priceText, 0.48F).width();
@@ -66,12 +65,8 @@ void GLSaleConfirmationDialog::generateGLElements() {
     generateQuad(m_glObjects, {groupX, 320.0F}, {30.0F, 30.0F},
                  &m_shopIconsTexture->texture, GoldIcon, m_shopIconsTexture->glTextureId);
     addTextObject({priceText, {groupX + 40.0F, 347.0F}, 0.48F, GLColor::Green});
-    generateBoxQuad(m_glObjects, {45.0F, 375.0F}, {150.0F, 55.0F},
-                    &m_windowGLTexture.texture, m_yesSelected ? 17 : 0, m_windowGLTexture.glTextureId);
-    generateBoxQuad(m_glObjects, {279.0F, 375.0F}, {150.0F, 55.0F},
-                    &m_windowGLTexture.texture, m_yesSelected ? 0 : 17, m_windowGLTexture.glTextureId);
-    addXCenteredTextObject({"Yes", {0.0F, 412.0F}, 0.42F}, 45.0F, 150.0F);
-    addXCenteredTextObject({"No", {0.0F, 412.0F}, 0.42F}, 279.0F, 150.0F);
+    choiceRow("Sell", 45, 378, 180, m_yesSelected);
+    choiceRow("Cancel", 249, 378, 180, !m_yesSelected);
 }
 
 void GLSaleConfirmationDialog::gameWindowSizeChanged(const Size<> &size) {

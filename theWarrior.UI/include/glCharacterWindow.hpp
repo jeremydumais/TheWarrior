@@ -15,10 +15,10 @@
 
 namespace thewarrior::ui {
 
-class GLCharacterWindow : public GLPopupWindow {
+class GLCharacterWindow : public GLSheetWindow {
  public:
     GLCharacterWindow();
-    ~GLCharacterWindow() override = default;
+    ~GLCharacterWindow() override;
     void initialize(const std::string &resourcePath,
                     std::shared_ptr<GLPlayer> glPlayer,
                     std::shared_ptr<GLTextService> textService,
@@ -26,8 +26,8 @@ class GLCharacterWindow : public GLPopupWindow {
                     const std::map<std::string, unsigned int> *texturesGLItemStore,
                     std::shared_ptr<InputDevicesState> inputDevicesState);
     void update();
+    void open();
     void generateGLElements();
-    void render();
     void gameWindowSizeChanged(const thewarrior::models::Size<> &size);
 
  protected:
@@ -47,8 +47,15 @@ class GLCharacterWindow : public GLPopupWindow {
     };
     std::shared_ptr<InputDevicesState> m_inputDevicesState = nullptr;
     MenuSounds m_menuSounds;
-    GLTexture m_slotsGLTexture;
-    void addSlot(thewarrior::models::Point<float> location);
+    GLTexture m_landscape{thewarrior::models::Texture({"battleLandscape", "battle_landscape.png",
+                                                     1536, 512, 512, 512}), 0};
+    int m_selectedSlot = 0;
+    int m_previousDirection = 0;
+    int m_previousHorizontal = 0;
+    bool m_showSpells = false;
+    bool m_showUnequipNotice = false;
+    void addSummary();
+    void addEquipment();
     void addItemToSlot(const thewarrior::models::Item *item, thewarrior::models::Point<float> location);
 };
 

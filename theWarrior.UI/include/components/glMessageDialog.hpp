@@ -1,14 +1,10 @@
 #pragma once
 
 #include <string>
-#include <vector>
 #include <boost/signals2.hpp>
 #include "glComponentBase.hpp"
 #include "glContext.hpp"
-#include "glLabel.hpp"
-#include "glMenuButton.hpp"
-#include "glPanel.hpp"
-#include "glTextService.hpp"
+#include "glPopupWindow.hpp"
 #include "point.hpp"
 #include "size.hpp"
 
@@ -27,11 +23,9 @@ class GLMessageDialog : public GLComponentBase {
     boost::signals2::signal<void()> onClosed;
 
  protected:
-    std::vector<GLTextObject> m_glMessageLines;
-    bool m_visible;
-    GLPanel m_menuPanel;
-    GLLabel m_messageLabel;
-    GLMenuButton m_menuButtonOK;
+    GLPopupWindow m_popup;
+    std::string m_message;
+    bool m_visible = false;
     void onInitialize(const GLComponentBaseInfo &info) override;
     void onGenerateGLElements() override;
     void onRender() override;
