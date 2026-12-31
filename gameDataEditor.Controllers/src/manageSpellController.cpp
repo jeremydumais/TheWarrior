@@ -24,6 +24,11 @@ bool ManageSpellController::isInEditMode() const {
     return m_spellIdToEdit.has_value();
 }
 
+const std::optional<std::string> &ManageSpellController::getSpellIdToEdit() const {
+    return m_spellIdToEdit;
+}
+
+
 const std::string &ManageSpellController::getLastError() const {
     return m_lastError;
 }
@@ -40,18 +45,21 @@ const thewarrior::models::TextureContainer &ManageSpellController::getTextureCon
 std::unique_ptr<SpellDTO> ManageSpellController::getSpell(const std::string &id) const {
     auto spell = m_spellStore->findSpell(id);
     if (spell != nullptr) {
-
-        /*auto retval = std::make_unique<SpellDTO>();
-        retval->id = weaponItem->getId();
-        retval->name = weaponItem->getName();
-        retval->textureName = weaponItem->getTextureName();
-        retval->textureIndex = weaponItem->getTextureIndex();
-        retval->optionalDescription = weaponItem->getOptionalDescription();
-        retval->defaultBuyPrice = weaponItem->getDefaultBuyPrice();
-        retval->defaultSellPrice = weaponItem->getDefaultSellPrice();
-        retval->attackGain = weaponItem->getAttackGain();
-        retval->slotInBodyPartIndex = static_cast<int>(weaponItem->getSlotInBodyPart());
-        return retval;*/
+        auto retval = std::make_unique<SpellDTO>();
+        retval->id = spell->getId();
+        retval->name = spell->getName();
+        retval->textureName = spell->getTextureName();
+        retval->textureIndex = spell->getTextureIndex();
+        retval->description = spell->getDescription();
+        retval->requiredLevel = spell->getRequiredLevel();
+        retval->effectType = spell->getEffectType();
+        retval->mpCost = spell->getMpCost();
+        retval->magnitude = spell->getMagnitude();
+        retval->durationInTurn = spell->getDurationInTurn();
+        retval->soundEffectFilename = spell->getSoundEffectFilename();
+        retval->visualEffectId = spell->getVisualEffectId();
+        retval->usageContext = spell->getUsageContext();
+        return retval;
     }
     return nullptr;
 }

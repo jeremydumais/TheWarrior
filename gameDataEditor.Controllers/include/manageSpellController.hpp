@@ -34,6 +34,7 @@ class ManageSpellController {
         std::shared_ptr<thewarrior::models::SpellStore> spellStore,
         std::optional<std::string> spellIdToEdit);
     bool isInEditMode() const;
+    const std::optional<std::string> &getSpellIdToEdit() const;
     const std::string &getLastError() const;
     const std::string &getResourcesPath() const;
     const thewarrior::models::TextureContainer &getTextureContainer() const;

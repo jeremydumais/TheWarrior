@@ -24,7 +24,7 @@ public:
 private:
 	Ui::editSpellFormClass ui;
     gamedataeditor::controllers::ManageSpellController m_controller;
-	bool loadExistingItemToForm();
+	bool loadExistingSpellToForm();
     void onPushButtonCancelClick();
     void onPushButtonOKClick();
     void onPushButtonTexturePickerClick();

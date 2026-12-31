@@ -36,7 +36,7 @@ EditSpellForm::EditSpellForm(QWidget *parent,
         setWindowTitle(tr("Edit spell"));
         ui.dialogTitle->setText(windowTitle());
         ui.pushButtonOK->setText(tr("&Apply changes"));
-        if (!loadExistingItemToForm()) {
+        if (!loadExistingSpellToForm()) {
             QTimer::singleShot(0, this, SLOT(close()));
         }
         ui.lineEditId->setEnabled(false);
@@ -49,31 +49,33 @@ void EditSpellForm::connectUIActions() {
     connect(ui.pushButtonTexturePicker, &QPushButton::clicked, this, &EditSpellForm::onPushButtonTexturePickerClick);
 }
 
-bool EditSpellForm::loadExistingItemToForm() {
-    /*auto existingItem = m_controller.getItem(*m_itemIdToEdit);
-    if (existingItem != nullptr) {
-        auto *weaponDTO = dynamic_cast<WeaponItemDTO *>(existingItem.get());
-        if (weaponDTO != nullptr) {
-            ui.lineEditId->setText(weaponDTO->id.c_str());
-            ui.lineEditName->setText(weaponDTO->name.c_str());
-            ui.lineEditTextureName->setText(weaponDTO->textureName.c_str());
-            ui.spinBoxTextureIndex->setValue(weaponDTO->textureIndex);
-            ui.lineEditOptionalDescription->setText(weaponDTO->optionalDescription.c_str());
-            ui.lineEditOptionalDescription->setCursorPosition(0);
-            ui.spinBoxDefaultBuyPrice->setValue(static_cast<int>(existingItem->defaultBuyPrice));
-            ui.spinBoxDefaultSellPrice->setValue(static_cast<int>(existingItem->defaultSellPrice));
-            ui.lineEditAttackGain->setText(formatGain(weaponDTO->attackGain));
-            ui.comboBoxSlotInBodyPart->setCurrentIndex(weaponDTO->slotInBodyPartIndex);
+bool EditSpellForm::loadExistingSpellToForm() {
+    const auto &spellIdToEdit = m_controller.getSpellIdToEdit();
+    if (spellIdToEdit.has_value()) {
+        auto existingSpell = m_controller.getSpell(spellIdToEdit.value());
+        if (existingSpell != nullptr) {
+            ui.lineEditId->setText(existingSpell->id.c_str());
+            ui.lineEditName->setText(existingSpell->name.c_str());
+            ui.lineEditTextureName->setText(existingSpell->textureName.c_str());
+            ui.spinBoxTextureIndex->setValue(existingSpell->textureIndex);
+            ui.plainTextEditDescription->setPlainText(existingSpell->description.c_str());
+            ui.spinBoxRequiredLevel->setValue(static_cast<int>(existingSpell->requiredLevel));
+            ui.spinBoxMPCost->setValue(existingSpell->mpCost);
+            ui.comboBoxEffectType->setCurrentIndex(static_cast<int>(existingSpell->effectType));
+            ui.spinBoxMagnitude->setValue(existingSpell->magnitude);
+            ui.spinBoxDurationInTurn->setValue(static_cast<int>(existingSpell->durationInTurn));
+            ui.lineEditSoundEffectFilename->setText(existingSpell->soundEffectFilename.c_str());
+            ui.lineEditVisualEffectId->setText(existingSpell->visualEffectId.c_str());
+            ui.checkBoxAllowExploration->setChecked(existingSpell->usageContext == SpellUsageContext::BattleAndExploration);
         }
         else {
-            ErrorMessage::show("Unable to cast the selected item to weapon type");
+            ErrorMessage::show("Unable to load the selected spell");
             return false;
         }
-    }
-    else {
-        ErrorMessage::show("Unable to load the selected item");
+    } else {
+        ErrorMessage::show("Unable to fetch the spell to edit");
         return false;
-    }*/
+    }
     return true;
 }
 
