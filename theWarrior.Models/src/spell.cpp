@@ -63,6 +63,7 @@ unsigned int Spell::getDurationInTurn() const { return m_durationInTurn; }
 const std::string &Spell::getSoundEffectFilename() const { return m_soundEffectFilename; }
 const std::string &Spell::getVisualEffectId() const { return m_visualEffectId; }
 SpellUsageContext Spell::getUsageContext() const { return m_usageContext; }
+bool Spell::isUnlockedAtLevel(unsigned int level) const { return level >= m_requiredLevel; }
 
 void Spell::setId(const std::string &id) { 
     validateSpellId(id);

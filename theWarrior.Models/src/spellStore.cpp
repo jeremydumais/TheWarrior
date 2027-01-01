@@ -42,10 +42,39 @@ bool SpellStore::isSpellExists(const std::string &id) const {
     return this->findSpell(id) != nullptr; 
 }
 
+std::vector<std::shared_ptr<const Spell>> SpellStore::getSpellsForLevel(unsigned int level) const {
+    std::vector<std::shared_ptr<const Spell>> result;
+
+    for (const auto &spell : getSpells()) {
+        if (spell->isUnlockedAtLevel(level)) {
+            result.push_back(spell);
+        }
+    }
+
+    return result;
+}
+
 bool SpellStore::isTextureUsed(const std::string &name) const {
     return std::ranges::any_of(m_spells, [&name](const auto &entry) {
         return entry.second->getTextureName() == name;
     });
+}
+
+std::vector<std::shared_ptr<const Spell>> SpellStore::getNewlyUnlockedSpells(unsigned int previousLevel,
+                                                                        unsigned int currentLevel) const {
+    std::vector<std::shared_ptr<const Spell>> result;
+
+    if (currentLevel <= previousLevel) {
+        return result;
+    }
+
+    for (const auto &spell : getSpells()) {
+        if (!spell->isUnlockedAtLevel(previousLevel) && spell->isUnlockedAtLevel(currentLevel)) {
+            result.push_back(spell);
+        }
+    }
+
+    return result;    
 }
 
 bool SpellStore::addSpell(const std::shared_ptr<Spell> &spell) {

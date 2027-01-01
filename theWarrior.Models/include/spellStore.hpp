@@ -22,7 +22,10 @@ class SpellStore : public ITextureStore {
     std::vector<std::shared_ptr<Spell>> getSpells() const;
     std::shared_ptr<const Spell> findSpell(const std::string &id) const;
     bool isSpellExists(const std::string &id) const;
+    std::vector<std::shared_ptr<const Spell>> getSpellsForLevel(unsigned int level) const;
     bool isTextureUsed(const std::string &name) const override;
+    std::vector<std::shared_ptr<const Spell>> getNewlyUnlockedSpells(unsigned int previousLevel,
+                                                                     unsigned int currentLevel) const;
     bool addSpell(const std::shared_ptr<Spell> &spell);
     bool replaceSpell(const std::string &oldId, const std::shared_ptr<Spell> &spell);
     bool removeSpell(const std::string &id);

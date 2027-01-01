@@ -3,9 +3,11 @@
 #include "fadeLoopAnimation.hpp"
 #include "glColor.hpp"
 #include "glObjectService.hpp"
+#include "levelUpResult.hpp"
 #include "monsterStore.hpp"
 #include "randomUtils.hpp"
 #include "shakingAnimation.hpp"
+#include "spellStore.hpp"
 #include "valueChangeAnimation.hpp"
 #include "statsItem.hpp"
 #include <SDL2/SDL_timer.h>
@@ -17,6 +19,7 @@
 #include <memory>
 #include <queue>
 #include <random>
+#include <ranges>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -45,12 +48,14 @@ void GLBattleWindow::initialize(
     const std::string &resourcePath, std::shared_ptr<GLPlayer> glPlayer,
     std::shared_ptr<GLTextService> textService,
     std::shared_ptr<MonsterStore> monsterStore,
+    std::shared_ptr<GameData> gameData,
     const std::map<std::string, unsigned int> *texturesGLMonsterStore,
     std::shared_ptr<InputDevicesState> inputDevicesState) {
 
     GLPopupWindow::initialize("Battle", resourcePath, textService);
     m_glPlayer = glPlayer;
     m_monsterStore = monsterStore;
+    m_gameData = gameData;
     m_texturesGLMonsterStore = texturesGLMonsterStore;
     m_inputDevicesState = inputDevicesState;
     m_textureService.loadTexture(m_slotsGLTexture);
@@ -150,7 +155,9 @@ void GLBattleWindow::reset() {
     m_namedObjectsAnimations.clear();
     m_goldObtained = 0;
     m_experienceObtained = 0;
-    m_didLevelUp = false;
+    m_levelUpResult.previous = m_glPlayer->getProgressionStats();
+    m_levelUpResult.current = m_glPlayer->getProgressionStats();
+    m_pendingLevelUpLogs = {};
     m_bossFlashOpacity = 0.0F;
     m_bossDefeatOpacity = 1.0F;
     m_bossDefeatShake = 0.0F;
@@ -545,17 +552,17 @@ void GLBattleWindow::playerAttackWorkflow() {
                 distributionGoldReward(RandomGenerator::instance());
             if (m_goldObtained > 0) {
                 m_glPlayer->addGold(m_goldObtained);
-                m_namedObjectsAnimations[MoreTextObj] =
-                    std::make_shared<FadeLoopAnimation>(0.1F, 1.0F, 0.01F);
             }
             std::uniform_int_distribution<> distributionExpReward(
                 m_monster->getExperienceRewardRange().first,
                 m_monster->getExperienceRewardRange().second);
             m_experienceObtained =
                 distributionExpReward(RandomGenerator::instance());
-            unsigned int oldLevel = m_glPlayer->getLevel();
-            m_glPlayer->addExperience(m_experienceObtained);
-            m_didLevelUp = oldLevel != m_glPlayer->getLevel();
+            m_levelUpResult = m_glPlayer->addExperience(m_experienceObtained);
+            if (m_goldObtained > 0 || m_levelUpResult.didLevelUp()) {
+                m_namedObjectsAnimations[MoreTextObj] =
+                    std::make_shared<FadeLoopAnimation>(0.1F, 1.0F, 0.01F);
+            }
             if (m_monster->getType() == MonsterType::Boss) {
                 startAction(BattleAction::BossDefeat, 1500);
             } else {
@@ -655,7 +662,7 @@ void GLBattleWindow::playerWonWorkflow() {
     }
     m_namedObjectsAnimations[MonsterObj]->process();
     if (m_inputDevicesState->getButtonAState() == InputElementState::Released) {
-        if (!m_didLevelUp) {
+        if (!m_levelUpResult.didLevelUp()) {
             m_namedObjectsAnimations.erase(MoreTextObj);
         }
         m_currentBattleAction = BattleAction::PlayerGetReward;
@@ -668,17 +675,50 @@ void GLBattleWindow::playerObtainRewardWorkflow() {
     if (!m_namedObjectsAnimations[MonsterObj]->isCompleted()) {
         m_namedObjectsAnimations[MonsterObj]->process();
     }
-    if (m_inputDevicesState->getButtonAState() == InputElementState::Released) {
-        if (m_didLevelUp) {
-            m_namedObjectsAnimations.erase(MoreTextObj);
-            m_currentBattleAction = BattleAction::PlayerLevelUp;
-            addBattleLog(
-                fmt::format("You have reach level {0}! Stronger than ever!",
-                            m_glPlayer->getLevel()));
-        } else {
-            m_battleCompleted();
-        }
+    if (m_namedObjectsAnimations.contains(MoreTextObj)) {
+        m_namedObjectsAnimations[MoreTextObj]->process();
     }
+    if (m_inputDevicesState->getButtonAState() != InputElementState::Released) {
+        return;
+    }
+    if (!m_levelUpResult.didLevelUp()) {
+        m_battleCompleted();
+        return;
+    }
+
+    const int maxHealthGain = m_levelUpResult.getMaxHealthGain();
+    if (maxHealthGain > 0) {
+        m_pendingLevelUpLogs.push(fmt::format("Max HP +{}", maxHealthGain));
+    }
+    const int maxMagicPointsGain = m_levelUpResult.getMaxMagicPointsGain();
+    if (maxMagicPointsGain > 0) {
+        m_pendingLevelUpLogs.push(fmt::format("Max MP +{}", maxMagicPointsGain));
+    }
+    const int strengthGain = m_levelUpResult.getStrengthGain();
+    if (strengthGain > 0) {
+        m_pendingLevelUpLogs.push(fmt::format("Strength +{}", strengthGain));
+    }
+    const int agilityGain = m_levelUpResult.getAgilityGain();
+    if (agilityGain > 0) {
+        m_pendingLevelUpLogs.push(fmt::format("Agility +{}", agilityGain));
+    }
+
+    // New spell unlocked?
+    const auto &spellStore = m_gameData->getSpellStore();
+    auto newlyUnlockedSpells = spellStore.getNewlyUnlockedSpells(m_levelUpResult.previous.level, 
+                                                                 m_levelUpResult.current.level);
+    if (!newlyUnlockedSpells.empty()) {
+        std::ranges::for_each(newlyUnlockedSpells, [this](const auto &spell) {
+            m_pendingLevelUpLogs.push(fmt::format("You learned {}!", spell->getName()));
+        });
+    }
+
+    if (m_pendingLevelUpLogs.empty()) {
+        m_namedObjectsAnimations.erase(MoreTextObj);
+    }
+    m_currentBattleAction = BattleAction::PlayerLevelUp;
+    addBattleLog(fmt::format("Level Up! You have reached level {}!",
+                             m_glPlayer->getLevel()));
 }
 
 void GLBattleWindow::playerObtainNewLevelWorkflow() {
@@ -689,8 +729,21 @@ void GLBattleWindow::playerObtainNewLevelWorkflow() {
     if (!m_namedObjectsAnimations[MonsterObj]->isCompleted()) {
         m_namedObjectsAnimations[MonsterObj]->process();
     }
-    if (m_inputDevicesState->getButtonAState() == InputElementState::Released) {
+    if (m_namedObjectsAnimations.contains(MoreTextObj)) {
+        m_namedObjectsAnimations[MoreTextObj]->process();
+    }
+    if (m_inputDevicesState->getButtonAState() != InputElementState::Released) {
+        return;
+    }
+    if (m_pendingLevelUpLogs.empty()) {
         m_battleCompleted();
+        return;
+    }
+
+    addBattleLog(m_pendingLevelUpLogs.front());
+    m_pendingLevelUpLogs.pop();
+    if (m_pendingLevelUpLogs.empty()) {
+        m_namedObjectsAnimations.erase(MoreTextObj);
     }
 }
 

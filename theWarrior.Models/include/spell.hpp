@@ -43,6 +43,7 @@ class Spell {
     const std::string &getSoundEffectFilename() const;
     const std::string &getVisualEffectId() const;
     SpellUsageContext getUsageContext() const;
+    bool isUnlockedAtLevel(unsigned int level) const;
 
     void setId(const std::string &id);
     void setName(const std::string &name);

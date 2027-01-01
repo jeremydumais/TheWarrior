@@ -108,6 +108,7 @@ bool GameMapMode::initialize(
     m_glFormService->initialize(m_shaderProgram, textService);
     m_glBattleWindow.initialize(resourcesPath, m_glPlayer, textService,
                                 m_controller.getMonsterStore(),
+                                m_controller.getGameData(),
                                 &m_texturesGLMonsterStore, inputDevicesState);
     m_glCharacterWindow.initialize(resourcesPath, m_glPlayer, textService,
                                    m_controller.getItemStore(),

@@ -355,7 +355,6 @@ void GameWindow::createNewGame(std::string playerName) {
     m_mainMenuMode = nullptr;
     Player player(playerName);
     player.setFacing(thewarrior::models::PlayerFacing::Down);
-    player.addExperience(55);
     WorldState worldState;
     std::set<StoryId> completedStoryIds;
     //HACK: Remove this and uncomment below

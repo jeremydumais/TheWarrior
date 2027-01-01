@@ -10,6 +10,7 @@
 #include <boost/signals2.hpp>
 #include <boost/optional.hpp>
 #include "IAnimation.hpp"
+#include "gameData.hpp"
 #include "glObjectService.hpp"
 #include "glPlayer.hpp"
 #include "glPopupWindow.hpp"
@@ -18,6 +19,7 @@
 #include "glTextService.hpp"
 #include "glTexture.hpp"
 #include "inputDevicesState.hpp"
+#include "levelUpResult.hpp"
 #include "monster.hpp"
 #include "monsterStore.hpp"
 
@@ -60,6 +62,7 @@ class GLBattleWindow : public GLPopupWindow {
                 std::shared_ptr<GLPlayer> glPlayer,
                 std::shared_ptr<GLTextService> textService,
                 std::shared_ptr<thewarrior::models::MonsterStore> monsterStore,
+                std::shared_ptr<thewarrior::models::GameData> gamedata,
                 const std::map<std::string, unsigned int> *texturesGLMonsterStore,
                 std::shared_ptr<InputDevicesState> inputDevicesState);
     bool initBattleShaders(const std::string &resourcesPath);
@@ -81,6 +84,7 @@ class GLBattleWindow : public GLPopupWindow {
     std::shared_ptr<GLShaderProgram> m_monsterHealthShaderProgram;
     std::shared_ptr<GLPlayer> m_glPlayer;
     std::shared_ptr<thewarrior::models::MonsterStore> m_monsterStore;
+    std::shared_ptr<thewarrior::models::GameData> m_gameData;
     const std::map<std::string, unsigned int> *m_texturesGLMonsterStore;
     std::shared_ptr<InputDevicesState> m_inputDevicesState = nullptr;
     GLTexture m_slotsGLTexture;
@@ -98,7 +102,8 @@ class GLBattleWindow : public GLPopupWindow {
     Uint64 m_actionStepNextTicks = 0;
     int m_goldObtained = 0;
     int m_experienceObtained = 0;
-    bool m_didLevelUp = false;
+    thewarrior::models::LevelUpResult m_levelUpResult;
+    std::queue<std::string> m_pendingLevelUpLogs;
     GLScreenOverlay m_bossDefeatOverlay;
     float m_bossFlashOpacity = 0.0F;
     float m_bossDefeatOpacity = 1.0F;

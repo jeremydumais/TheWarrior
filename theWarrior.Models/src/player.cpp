@@ -4,6 +4,7 @@
 #include <string>
 #include "player.hpp"
 #include <boost/algorithm/string.hpp>
+#include <algorithm>
 
 namespace thewarrior::models {
 
@@ -80,6 +81,20 @@ bool Player::isFacing(PlayerFacing direction) {
 
 bool Player::isClimbing() const {
     return m_isInClimbingMode;
+}
+
+bool Player::hasLearnedSpell(const Spell &spell) const {
+    return spell.isUnlockedAtLevel(m_level);
+}
+
+CharacterProgressionStats Player::getProgressionStats() const {
+    return CharacterProgressionStats {
+        .level = m_level,
+        .maxHealth = m_maxHealth,
+        .maxMagicPoints = m_maxMagicPoint,
+        .strength = m_strength,
+        .agility = m_agility,
+    };
 }
 
 float Player::getOptionalArmorItemDefense(const boost::optional<ArmorItem> &item) {
@@ -164,7 +179,10 @@ void Player::removeGold(int value) {
     }
 }
 
-void Player::addExperience(int value) {
+LevelUpResult Player::addExperience(int value) {
+    LevelUpResult result;
+
+    result.previous = getProgressionStats();
     int intMax = std::numeric_limits<int>::max();
     if (intMax - m_experience >= value) {
         m_experience += value;
@@ -175,6 +193,9 @@ void Player::addExperience(int value) {
     if (m_experience >= experienceLimitToNextLevel) {
         incrementLevel();
     }
+
+    result.current = getProgressionStats();
+    return result;
 }
 
 void Player::validateName(const std::string &name) const {
@@ -316,8 +337,8 @@ int Player::getExperienceByLevel(unsigned int level) {
         case 10:
             return 5000;
         default:
-            return 7500;
+            return 5000;
     }
 }
-
+    
 }  // namespace thewarrior::models
