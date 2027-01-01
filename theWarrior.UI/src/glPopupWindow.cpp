@@ -336,7 +336,7 @@ void GLPopupWindow::initializePalette() {
     // One texel per color lets the existing textured quad renderer draw solid panels and bars.
     constexpr GLubyte palette[][4] = {
         {22, 40, 58, 255}, {12, 26, 41, 255}, {232, 191, 119, 255},
-        {66, 84, 101, 255}, {65, 55, 40, 255}, {222, 84, 70, 255}
+        {66, 84, 101, 255}, {65, 55, 40, 255}, {222, 84, 70, 255}, {82, 162, 235, 255}
     };
     constexpr int count = std::size(palette);
     glGenTextures(1, &m_palette.glTextureId);

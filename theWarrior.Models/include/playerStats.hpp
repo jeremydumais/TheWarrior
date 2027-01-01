@@ -7,6 +7,8 @@ struct PlayerStats {
     float defense;
     int health;
     int maxHealth;
+    int magicPoint;
+    int maxMagicPoint;
     int experience;
 };
 

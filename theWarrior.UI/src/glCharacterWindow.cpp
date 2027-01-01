@@ -132,18 +132,21 @@ void GLCharacterWindow::addSummary() {
         label(name, 46, y, 110, 0.35F, LightGray);
         label(value, 156, y, 139, 0.35F, White, 1);
     };
-    stat(329, "HP", fmt::format("{} / {}", stats.health, stats.maxHealth));
-    rectangle(46, 342, 249, 12, Divider);
-    if (stats.health > 0 && stats.maxHealth > 0) {
-        const float fraction = static_cast<float>(std::min(stats.health, stats.maxHealth)) /
-                               static_cast<float>(stats.maxHealth);
-        rectangle(46, 342, 249.0F * fraction, 12, Health);
-    }
-    rectangle(46, 380, 249, 1, Divider);
-    stat(416, "Attack", fmt::format("{}", stats.attack));
-    stat(456, "Defense", fmt::format("{}", stats.defense));
-    stat(496, "Experience", fmt::format("{}", m_glPlayer->getExperience()));
-    stat(536, "Gold", fmt::format("{} G", m_glPlayer->getGold()));
+    const auto statWithBar = [&](float y, const std::string &name, int current, int maximum, PanelColor color) {
+        stat(y, name, fmt::format("{} / {}", current, maximum));
+        rectangle(46, y + 10, 249, 12, Divider);
+        if (current > 0 && maximum > 0) {
+            const float fraction = static_cast<float>(std::min(current, maximum)) / static_cast<float>(maximum);
+            rectangle(46, y + 10, 249.0F * fraction, 12, color);
+        }
+    };
+    statWithBar(316, "HP", stats.health, stats.maxHealth, Health);
+    statWithBar(365, "MP", stats.magicPoint, stats.maxMagicPoint, Magic);
+    rectangle(46, 405, 249, 1, Divider);
+    stat(437, "Attack", fmt::format("{}", stats.attack));
+    stat(472, "Defense", fmt::format("{}", stats.defense));
+    stat(507, "Experience", fmt::format("{}", m_glPlayer->getExperience()));
+    stat(542, "Gold", fmt::format("{} G", m_glPlayer->getGold()));
 }
 
 void GLCharacterWindow::addEquipment() {

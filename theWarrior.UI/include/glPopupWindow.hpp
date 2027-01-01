@@ -47,9 +47,9 @@ class GLPopupWindow : public IShaderService {
     boost::signals2::signal<void()> onCloseEvent;
 
  protected:
-    enum PanelColor { Navy, Ink, Gold, Divider, Highlight, Health };
+    enum PanelColor { Navy, Ink, Gold, Divider, Highlight, Health, Magic };
     float m_scale = 1.0F;
-    GLTexture m_palette{thewarrior::models::Texture({"palette", "palette", 6, 1, 1, 1}), 0};
+    GLTexture m_palette{thewarrior::models::Texture({"palette", "palette", 7, 1, 1, 1}), 0};
     void initializePalette();
     void frame(float width, float height);
     void choiceRow(const std::string &caption, float x, float y, float width, bool selected);

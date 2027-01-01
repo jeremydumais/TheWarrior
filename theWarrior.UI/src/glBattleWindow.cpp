@@ -263,8 +263,7 @@ void GLBattleWindow::generateGLElements() {
         {.text = "Warrior", .position = {1.0F, 100.0F}, .scale = 0.5F}, 30.0F,
         190.0F);
     // HP Stat Text
-    addXCenteredTextObject(
-        {
+    addXCenteredTextObject({
             .text = fmt::format("HP {0}/{1}", m_glPlayer->getStats().health,
                                 m_glPlayer->getStats().maxHealth),
             .position = {1.0F, 140.0F},
@@ -273,8 +272,11 @@ void GLBattleWindow::generateGLElements() {
         30.0F, 190.0F);
     m_glPlayerHPStat = m_glTextObjects.back();
     m_glTextObjects.pop_back();
-    addXCenteredTextObject(
-        {.text = "MP 0/0", .position = {1.0F, 180.0F}, .scale = 0.5F}, 30.0F,
+    addXCenteredTextObject({
+            .text = fmt::format("MP {0}/{1}", m_glPlayer->getStats().magicPoint,
+                                m_glPlayer->getStats().maxMagicPoint), 
+            .position = {1.0F, 180.0F}, 
+            .scale = 0.5F,}, 30.0F,
         190.0F);
     auto battleLogCopy = m_battleLog;
     for (size_t i = 0; i < m_battleLog.size(); i++) {

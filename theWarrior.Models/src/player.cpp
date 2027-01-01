@@ -39,6 +39,8 @@ PlayerStats Player::getStats() const {
         .defense = static_cast<float>(m_agility),
         .health = m_health,
         .maxHealth = m_maxHealth,
+        .magicPoint = m_magicPoint,
+        .maxMagicPoint = m_maxMagicPoint,
         .experience = m_experience,
     };
     // Add equipment stats
@@ -107,6 +109,7 @@ void Player::incrementLevel() {
         // Set new HP, Attack and Defense
         m_maxHealth = getMaxHealthByLevel(m_level);
         m_health = m_maxHealth;
+        m_maxMagicPoint = getMaxMagicPointByLevel(m_level);
         m_strength = getStrengthByLevel(m_level);
         m_agility = getAgilityByLevel(m_level);
     }
@@ -125,6 +128,22 @@ void Player::restoreHealth(int amount) {
         m_health = m_maxHealth;
     } else {
         m_health += amount;
+    }
+}
+
+void Player::reduceMagicPoint(int amount) {
+    if (amount > m_magicPoint) {
+        m_magicPoint = 0;
+    } else {
+        m_magicPoint -= amount;
+    }
+}
+
+void Player::restoreMagicPoint(int amount) {
+    if (m_magicPoint + amount > m_maxMagicPoint) {
+        m_magicPoint = m_maxMagicPoint;
+    } else {
+        m_magicPoint += amount;
     }
 }
 
@@ -190,6 +209,34 @@ int Player::getMaxHealthByLevel(unsigned int level) {
             return 86;
     }
 }
+
+int Player::getMaxMagicPointByLevel(unsigned int level) {
+    switch (level) {
+        case 1:
+            return 5;
+        case 2:
+            return 8;
+        case 3:
+            return 11;
+        case 4:
+            return 14;
+        case 5:
+            return 17;
+        case 6:
+            return 20;
+        case 7:
+            return 23;
+        case 8:
+            return 26;
+        case 9:
+            return 29;
+        case 10:
+            return 32;
+        default:
+            return 32;
+    }   
+}
+
 
 int Player::getStrengthByLevel(unsigned int level) {
     switch (level) {

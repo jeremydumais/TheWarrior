@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 #include <limits>
+#include <sstream>
+#include <boost/archive/text_iarchive.hpp>
+#include <boost/archive/text_oarchive.hpp>
 #include "player.hpp"
 
 using namespace thewarrior::models;
@@ -18,6 +21,8 @@ class FakePlayer : public Player {
         m_level = 2;
         m_health = 22;
         m_maxHealth = 22;
+        m_magicPoint = 8;
+        m_maxMagicPoint = 8;
         m_strength = 5.0F;
         m_agility = 5.0F;
         m_bonusHealthFromLevel = 5;
@@ -58,6 +63,52 @@ class PlayerLvl2WithEquipmentsSample : public ::testing::Test {
     PlayerLvl2WithEquipmentsSample() {}
     FakePlayer player;
 };
+
+static Player LoadPlayerAfterSerialization(const Player &savedPlayer) {
+    std::stringstream serialized;
+    {
+        boost::archive::text_oarchive archive(serialized);
+        archive << savedPlayer;
+    }
+
+    Player loadedPlayer("temporary");
+    {
+        boost::archive::text_iarchive archive(serialized);
+        archive >> loadedPlayer;
+    }
+    return loadedPlayer;
+}
+
+TEST(Player_Load, RaisesFullMagicPointsWhenLevelMaximumIncreases) {
+    Player savedPlayer("Warrior");
+    savedPlayer.setLevel(2);
+
+    const Player loadedPlayer = LoadPlayerAfterSerialization(savedPlayer);
+
+    EXPECT_EQ(8, loadedPlayer.getStats().maxMagicPoint);
+    EXPECT_EQ(8, loadedPlayer.getStats().magicPoint);
+}
+
+TEST(Player_Load, PreservesPartialMagicPointsWhenLevelMaximumIncreases) {
+    Player savedPlayer("Warrior");
+    savedPlayer.setLevel(2);
+    savedPlayer.reduceMagicPoint(2);
+
+    const Player loadedPlayer = LoadPlayerAfterSerialization(savedPlayer);
+
+    EXPECT_EQ(8, loadedPlayer.getStats().maxMagicPoint);
+    EXPECT_EQ(3, loadedPlayer.getStats().magicPoint);
+}
+
+TEST(Player_Load, ClampsMagicPointsWhenLevelMaximumDecreases) {
+    Player savedPlayer("Warrior");
+    savedPlayer.incrementLevel();
+    savedPlayer.setLevel(1);
+    const Player loadedPlayer = LoadPlayerAfterSerialization(savedPlayer);
+
+    EXPECT_EQ(5, loadedPlayer.getStats().maxMagicPoint);
+    EXPECT_EQ(5, loadedPlayer.getStats().magicPoint);
+}
 
 TEST(Player_Constructor, WithEmptyName_ThrowInvalidArgument) {
     try {
@@ -100,6 +151,8 @@ TEST_F(PlayerSample, getStats_ReturnLvl1Stats) {
     ASSERT_FLOAT_EQ(4.0F, stats.defense);
     ASSERT_EQ(15, stats.health);
     ASSERT_EQ(15, stats.maxHealth);
+    ASSERT_EQ(5, stats.magicPoint);
+    ASSERT_EQ(5, stats.maxMagicPoint);
 }
 
 TEST_F(PlayerSample, getGold_Return0) {
@@ -114,12 +167,62 @@ TEST_F(PlayerLvl2WithEquipmentsSample, getExperience_Return6) {
     ASSERT_EQ(6, player.getExperience());
 }
 
+TEST_F(PlayerSample, ReduceMagicPointSubtractsAmountWithoutGoingBelowZero) {
+    player.reduceMagicPoint(3);
+    EXPECT_EQ(2, player.getStats().magicPoint);
+    player.reduceMagicPoint(5);
+    EXPECT_EQ(0, player.getStats().magicPoint);
+}
+
+TEST_F(PlayerSample, ReduceMagicPointClampsWhenAmountExceedsCurrentPoints) {
+    player.reduceMagicPoint(6);
+    EXPECT_EQ(0, player.getStats().magicPoint);
+}
+
+TEST_F(PlayerSample, ReduceMagicPointWithZeroLeavesPointsUnchanged) {
+    player.reduceMagicPoint(0);
+    EXPECT_EQ(5, player.getStats().magicPoint);
+}
+
+TEST_F(PlayerLvl2WithEquipmentsSample, ReduceMagicPointUsesPlayerCurrentPoints) {
+    player.reduceMagicPoint(3);
+    EXPECT_EQ(5, player.getStats().magicPoint);
+}
+
+TEST_F(PlayerSample, RestoreMagicPointAddsAmountUpToMaximum) {
+    player.reduceMagicPoint(3);
+    player.restoreMagicPoint(2);
+    EXPECT_EQ(4, player.getStats().magicPoint);
+    player.restoreMagicPoint(1);
+    EXPECT_EQ(5, player.getStats().magicPoint);
+}
+
+TEST_F(PlayerSample, RestoreMagicPointClampsWhenAmountExceedsMaximum) {
+    player.reduceMagicPoint(3);
+    player.restoreMagicPoint(6);
+    EXPECT_EQ(5, player.getStats().magicPoint);
+}
+
+TEST_F(PlayerSample, RestoreMagicPointWithZeroLeavesPointsUnchanged) {
+    player.reduceMagicPoint(3);
+    player.restoreMagicPoint(0);
+    EXPECT_EQ(2, player.getStats().magicPoint);
+}
+
+TEST_F(PlayerLvl2WithEquipmentsSample, RestoreMagicPointUsesPlayerMaximum) {
+    player.reduceMagicPoint(3);
+    player.restoreMagicPoint(5);
+    EXPECT_EQ(8, player.getStats().magicPoint);
+}
+
 TEST_F(PlayerLvl2WithEquipmentsSample, getStats_ReturnLvl2Stats) {
     auto stats = player.getStats();
     ASSERT_FLOAT_EQ(6.6F, stats.attack);
     ASSERT_FLOAT_EQ(9.7F, stats.defense);
     ASSERT_EQ(22, stats.health);
     ASSERT_EQ(22, stats.maxHealth);
+    ASSERT_EQ(8, stats.magicPoint);
+    ASSERT_EQ(8, stats.maxMagicPoint); 
 }
 
 TEST_F(PlayerLvl2WithEquipmentsSample, isDeadWidth22HP_ReturnFalse) {
@@ -168,6 +271,11 @@ TEST_F(PlayerSample, SetLevel_With10_ReturnSuccess) {
 TEST_F(PlayerSample, IncrementLevel_ReturnSuccess) {
     player.incrementLevel();
     ASSERT_EQ(2, player.getLevel());
+    auto stats = player.getStats();
+    ASSERT_EQ(22, stats.health);
+    ASSERT_EQ(22, stats.maxHealth);
+    ASSERT_EQ(5, stats.magicPoint);
+    ASSERT_EQ(8, stats.maxMagicPoint); 
 }
 
 TEST_F(PlayerSample, IncrementLevelOnMaxLevel_ReturnSuccessUnChanged) {
