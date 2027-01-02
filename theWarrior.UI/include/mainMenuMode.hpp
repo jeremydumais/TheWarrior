@@ -12,6 +12,7 @@
 #include "glTexture.hpp"
 #include "glTextureService.hpp"
 #include "inputDevicesState.hpp"
+#include "menuSounds.hpp"
 #include "screens/loadGameScreen.hpp"
 #include "screens/newGamePlayerNameScreen.hpp"
 #include "screens/mainMenuScreen.hpp"
@@ -33,7 +34,8 @@ class MainMenuMode {
      ~MainMenuMode();
      void initialize(const std::string &resourcesPath,
             std::shared_ptr<GLTextService> textService,
-            std::shared_ptr<InputDevicesState> inputDevicesState);
+            std::shared_ptr<InputDevicesState> inputDevicesState,
+            const std::shared_ptr<MenuSounds> &menuSounds);
     bool initShaders(const std::string &resourcesPath);
     const std::string &getLastError() const;
     void processEvents(SDL_Event &e);
@@ -61,13 +63,10 @@ class MainMenuMode {
     screens::LoadGameScreen m_loadGameScreen;
     screens::NewGamePlayerNameScreen m_newGamePlayerNameScreen;
     Mix_Music* m_backgroundMusic;
-    std::shared_ptr<Mix_Chunk> m_menuMoveSound;
-    std::shared_ptr<Mix_Chunk> m_menuClickSound;
-    std::shared_ptr<Mix_Chunk> m_menuClickDisableSound;
-    std::shared_ptr<Mix_Chunk> m_menuBackSound;
+    std::shared_ptr<MenuSounds> m_menuSounds = nullptr;
     void loadMenuTextures();
     void unloadMenuTextures();
-    void loadMenuSounds();
+    void loadMusic();
     void newGamePressed();
     void loadGamePressed();
     void quitPressed();

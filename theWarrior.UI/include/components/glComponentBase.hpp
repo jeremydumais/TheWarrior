@@ -14,6 +14,7 @@
 #include "glTexture.hpp"
 #include "glTextureService.hpp"
 #include "inputDevicesState.hpp"
+#include "menuSounds.hpp"
 #include "point.hpp"
 #include "size.hpp"
 
@@ -26,10 +27,7 @@ struct GLComponentBaseInfo {
     std::shared_ptr<GLTextureService> textureService;
     std::shared_ptr<InputDevicesState> inputDevicesState;
     std::shared_ptr<GLTexture> texture;
-    std::shared_ptr<Mix_Chunk> menuMoveSound;
-    std::shared_ptr<Mix_Chunk> menuClickSound;
-    std::shared_ptr<Mix_Chunk> menuClickDisableSound;
-    std::shared_ptr<Mix_Chunk> menuBackSound;
+    std::shared_ptr<MenuSounds> menuSounds;
 };
 
 enum class HorizontalAlignment {
@@ -91,10 +89,7 @@ class GLComponentBase {
     VerticalAlignment m_verticalAlignment;
     Uint64 m_lastMoveLeftTicks = 0;
     Uint64 m_lastMoveRightTicks = 0;
-    std::shared_ptr<Mix_Chunk> m_menuBackSound;
-    std::shared_ptr<Mix_Chunk> m_menuClickSound;
-    std::shared_ptr<Mix_Chunk> m_menuClickDisableSound;
-    std::shared_ptr<Mix_Chunk> m_menuMoveSound;
+    std::shared_ptr<MenuSounds> m_menuSounds;
     static void freeGLObjects(std::vector<GLObject> &objects);
     static void freeGLObjects(std::map<std::string, GLObject> &objects);
     void playBackSound();

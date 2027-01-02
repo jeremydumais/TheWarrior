@@ -24,7 +24,8 @@ class GLCharacterWindow : public GLSheetWindow {
                     std::shared_ptr<GLTextService> textService,
                     std::shared_ptr<thewarrior::models::ItemStore> itemStore,
                     const std::map<std::string, unsigned int> *texturesGLItemStore,
-                    std::shared_ptr<InputDevicesState> inputDevicesState);
+                    std::shared_ptr<InputDevicesState> inputDevicesState,
+                    const std::shared_ptr<MenuSounds> &menuSounds);
     void update();
     void open();
     void generateGLElements();
@@ -46,7 +47,7 @@ class GLCharacterWindow : public GLSheetWindow {
       .glTextureId = 0,
     };
     std::shared_ptr<InputDevicesState> m_inputDevicesState = nullptr;
-    MenuSounds m_menuSounds;
+    std::shared_ptr<MenuSounds> m_menuSounds;
     GLTexture m_landscape{thewarrior::models::Texture({"battleLandscape", "battle_landscape.png",
                                                      1536, 512, 512, 512}), 0};
     int m_selectedSlot = 0;

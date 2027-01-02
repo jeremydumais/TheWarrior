@@ -43,7 +43,8 @@ class GLInventory : public GLSheetWindow {
                std::shared_ptr<GLTextService> textService,
                std::shared_ptr<thewarrior::models::ItemStore> itemStore,
                const std::map<std::string, unsigned int> *texturesGLItemStore,
-               std::shared_ptr<InputDevicesState> inputDevicesState);
+               std::shared_ptr<InputDevicesState> inputDevicesState,
+               std::shared_ptr<MenuSounds> menuSounds);
     void setInventory(std::shared_ptr<thewarrior::models::Inventory> inventory);
     void setBattleMode(bool enabled);
     bool isBattleMode() const;
@@ -60,7 +61,7 @@ class GLInventory : public GLSheetWindow {
     std::shared_ptr<Mix_Chunk> m_itemDropSound;
     std::shared_ptr<Mix_Chunk> m_equipArmorSound;
     std::shared_ptr<Mix_Chunk> m_equipWeaponSound;
-    MenuSounds m_menuSounds;
+    std::shared_ptr<MenuSounds> m_menuSounds;
     bool m_battleMode = false;
     bool canUseInBattle(const thewarrior::models::Item &item) const;
     size_t m_inventoryCursorPosition = 0;

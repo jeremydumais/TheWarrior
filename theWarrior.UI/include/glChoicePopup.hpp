@@ -23,9 +23,11 @@ class GLChoicePopup: public GLPopupWindow {
     GLChoicePopup();
     void initialize(const std::string &resourcePath,
                     std::shared_ptr<GLTextService> textService,
-                    std::shared_ptr<InputDevicesState> inputDevicesState);
+                    std::shared_ptr<InputDevicesState> inputDevicesState,
+                    const std::shared_ptr<MenuSounds> &menuSounds);
     // Embedded menus own their layout and reuse the popup's selection and input handling.
-    void initializeInput(const std::string &resourcePath, std::shared_ptr<InputDevicesState> inputDevicesState);
+    void initializeInput(std::shared_ptr<InputDevicesState> inputDevicesState,
+                         const std::shared_ptr<MenuSounds> &menuSounds);
     void prepareChoices(const std::vector<std::string> &choices);
     size_t selectedIndex() const { return m_menuCursorPosition; }
     const std::vector<std::string> &choices() const { return m_choices; }
@@ -42,7 +44,7 @@ class GLChoicePopup: public GLPopupWindow {
 
  private:
     std::shared_ptr<InputDevicesState> m_inputDevicesState = nullptr;
-    MenuSounds m_menuSounds;
+    std::shared_ptr<MenuSounds> m_menuSounds;
     boost::optional<size_t> m_backChoice;
     size_t m_menuCursorPosition = 0;
     std::string m_prompt;

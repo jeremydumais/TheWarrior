@@ -43,13 +43,14 @@ void GLCharacterWindow::initialize(const std::string &resourcePath,
                                    std::shared_ptr<GLTextService> textService,
                                    std::shared_ptr<ItemStore> itemStore,
                                    const std::map<std::string, unsigned int> *texturesGLItemStore,
-                                   std::shared_ptr<InputDevicesState> inputDevicesState) {
+                                   std::shared_ptr<InputDevicesState> inputDevicesState,
+                                   const std::shared_ptr<MenuSounds> &menuSounds) {
     initializeSheet(resourcePath, textService);
     m_glPlayer = glPlayer;
     m_itemStore = itemStore;
     m_texturesGLItemStore = texturesGLItemStore;
     m_inputDevicesState = inputDevicesState;
-    m_menuSounds.initialize(resourcePath);
+    m_menuSounds = menuSounds;
     m_textureService.loadTexture(m_landscape);
     m_textureService.loadTexture(m_characterWindowIconsGLTexture);
 }
@@ -73,28 +74,28 @@ void GLCharacterWindow::update() {
     if (m_showUnequipNotice) {
         if (confirm || back) {
             m_showUnequipNotice = false;
-            m_menuSounds.playBack();
+            m_menuSounds->playBack();
             generateGLElements();
         }
         return;
     }
     if (back) {
-        m_menuSounds.playBack();
+        m_menuSounds->playBack();
         onCloseEvent();
         return;
     }
     if (switchSection) {
         m_showSpells = !m_showSpells;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
     } else if (m_showSpells) {
         return;
     } else if (moveSlot) {
         constexpr int count = slotNames.size();
         m_selectedSlot = (m_selectedSlot + direction + count) % count;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
     } else if (confirm && equipmentItems(m_glPlayer->getEquipment())[static_cast<size_t>(m_selectedSlot)]) {
         m_showUnequipNotice = true;
-        m_menuSounds.playClick();
+        m_menuSounds->playClick();
     } else {
         return;
     }

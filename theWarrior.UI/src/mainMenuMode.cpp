@@ -36,13 +36,15 @@ MainMenuMode::~MainMenuMode() {
 
 void MainMenuMode::initialize(const std::string &resourcesPath,
             std::shared_ptr<GLTextService> textService,
-            std::shared_ptr<InputDevicesState> inputDevicesState) {
+            std::shared_ptr<InputDevicesState> inputDevicesState,
+            const std::shared_ptr<MenuSounds> &menuSounds) {
     m_resourcesPath = resourcesPath;
     m_glFormService->initialize(m_shaderProgram, textService);
     m_textureService->setResourcesPath(resourcesPath);
     m_inputDevicesState = inputDevicesState;
+    m_menuSounds = menuSounds;
     loadMenuTextures();
-    loadMenuSounds();
+    loadMusic();
     components::GLComponentBaseInfo baseInfo {
         .resourcesPath = resourcesPath,
         .shaderProgram = m_shaderProgram,
@@ -50,10 +52,7 @@ void MainMenuMode::initialize(const std::string &resourcesPath,
         .textureService = m_textureService,
         .inputDevicesState = inputDevicesState,
         .texture = m_windowGLTexture,
-        .menuMoveSound = m_menuMoveSound,
-        .menuClickSound = m_menuClickSound,
-        .menuClickDisableSound = m_menuClickDisableSound,
-        .menuBackSound = m_menuBackSound
+        .menuSounds = m_menuSounds,
     };
     m_mainScreen.initialize(baseInfo);
     if (!m_mainScreen.loadTextures()) {
@@ -211,29 +210,9 @@ void MainMenuMode::unloadMenuTextures() {
     m_texturesGL.clear();
 }
 
-void MainMenuMode::loadMenuSounds() {
+void MainMenuMode::loadMusic() {
     m_backgroundMusic = Mix_LoadMUS(fmt::format("{0}/sounds/main_menu.mp3", m_resourcesPath).c_str());
     if (!m_backgroundMusic) {
-        std::cerr << fmt::format("Mix_LoadMUS error: {0}", Mix_GetError()) << std::endl;
-        return;
-    }
-    m_menuMoveSound = std::shared_ptr<Mix_Chunk>(Mix_LoadWAV(fmt::format("{0}/sounds/menu_move.wav", m_resourcesPath).c_str()), Mix_FreeChunk);
-    if (!m_menuMoveSound) {
-        std::cerr << fmt::format("Mix_LoadMUS error: {0}", Mix_GetError()) << std::endl;
-        return;
-    }
-    m_menuClickSound = std::shared_ptr<Mix_Chunk>(Mix_LoadWAV(fmt::format("{0}/sounds/menu_click.wav", m_resourcesPath).c_str()), Mix_FreeChunk);
-    if (!m_menuClickSound) {
-        std::cerr << fmt::format("Mix_LoadMUS error: {0}", Mix_GetError()) << std::endl;
-        return;
-    }
-    m_menuClickDisableSound = std::shared_ptr<Mix_Chunk>(Mix_LoadWAV(fmt::format("{0}/sounds/menu_click_disable.wav", m_resourcesPath).c_str()), Mix_FreeChunk);
-    if (!m_menuClickDisableSound) {
-        std::cerr << fmt::format("Mix_LoadMUS error: {0}", Mix_GetError()) << std::endl;
-        return;
-    }
-    m_menuBackSound = std::shared_ptr<Mix_Chunk>(Mix_LoadWAV(fmt::format("{0}/sounds/menu_back.wav", m_resourcesPath).c_str()), Mix_FreeChunk);
-    if (!m_menuBackSound) {
         std::cerr << fmt::format("Mix_LoadMUS error: {0}", Mix_GetError()) << std::endl;
         return;
     }

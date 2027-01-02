@@ -11,6 +11,7 @@
 #include "valueChangeAnimation.hpp"
 #include "statsItem.hpp"
 #include <SDL2/SDL_timer.h>
+#include <algorithm>
 #include <cstddef>
 #include <fmt/core.h>
 #include <fmt/format.h>
@@ -50,14 +51,18 @@ void GLBattleWindow::initialize(
     std::shared_ptr<MonsterStore> monsterStore,
     std::shared_ptr<GameData> gameData,
     const std::map<std::string, unsigned int> *texturesGLMonsterStore,
-    std::shared_ptr<InputDevicesState> inputDevicesState) {
+    const std::map<std::string, std::shared_ptr<Mix_Chunk>> &spellSounds,
+    std::shared_ptr<InputDevicesState> inputDevicesState,
+    const std::shared_ptr<MenuSounds> &menuSounds) {
 
     GLPopupWindow::initialize("Battle", resourcePath, textService);
     m_glPlayer = glPlayer;
     m_monsterStore = monsterStore;
     m_gameData = gameData;
     m_texturesGLMonsterStore = texturesGLMonsterStore;
+    m_spellSounds = spellSounds;
     m_inputDevicesState = inputDevicesState;
+    m_menuSounds = menuSounds;
     m_textureService.loadTexture(m_slotsGLTexture);
     m_glTextActions.push_back(
         {.text = "Fight", .position = {1.0F, 400.0F}, .scale = 0.6F});
@@ -149,6 +154,12 @@ bool GLBattleWindow::initBattleShaders(const std::string &resourcesPath) {
 void GLBattleWindow::reset() {
     m_battleLog = std::queue<std::string>();
     m_menuActionsPosition = 0;
+    m_spellPosition = 0;
+    m_battleSpells.clear();
+    m_spellToCast.reset();
+    m_spellSoundChannel = -1;
+    m_spellDefenseBonus = 0;
+    m_spellDefenseTurns = 0;
     m_currentBattleAction = BattleAction::PlayerTurn;
     m_pendingItemSlot = boost::none;
     m_defeatMusicState = DefeatMusicState::FadingOut;
@@ -176,7 +187,15 @@ void GLBattleWindow::update() {
     if (m_namedObjectsAnimations.contains(PlayerHPShaking)) {
         m_namedObjectsAnimations[PlayerHPShaking]->process();
     }
-    if (m_currentBattleAction == BattleAction::PlayerTurn) {
+    if (m_currentBattleAction == BattleAction::PlayerSelectSpell &&
+        m_inputDevicesState->getButtonBState() == InputElementState::Released) {
+        m_menuSounds->playBack();
+        m_currentBattleAction = BattleAction::PlayerTurn;
+        generateGLElements();
+        return;
+    }
+    if (m_currentBattleAction == BattleAction::PlayerTurn ||
+        m_currentBattleAction == BattleAction::PlayerSelectSpell) {
         const Uint64 MS_BETWEEN_SELECTION_CHANGE = 110;
         auto inputUpTicks = m_inputDevicesState->getUpPressedTicks();
         if (m_inputDevicesState->getUpPressed() && inputUpTicks.has_value() &&
@@ -201,8 +220,7 @@ void GLBattleWindow::update() {
         if (!m_inputDevicesState->getDownPressed()) {
             m_lastMoveDownTicks = 0;
         }
-        if (m_inputDevicesState->getButtonAState() ==
-            InputElementState::Released) {
+        if (m_inputDevicesState->getButtonAState() == InputElementState::Released) {
             actionButtonPressed();
         }
     } else {
@@ -212,6 +230,9 @@ void GLBattleWindow::update() {
                 break;
             case BattleAction::PlayerAttack:
                 playerAttackWorkflow();
+                break;
+            case BattleAction::PlayerCastSpell:
+                playerCastSpellWorkflow();
                 break;
             case BattleAction::PlayerItem:
                 playerItemWorkflow();
@@ -255,17 +276,6 @@ void GLBattleWindow::generateGLElements() {
     auto equipment = m_glPlayer->getEquipment();
     addWindowPanel({260.0F, 60.0F}, {280.0F, 280.0F}, 17);
     addWindowPanel({30.0F, 60.0F}, {190.0F, 150.0F}, 17);
-    addWindowPanel({30.0F, 360.0F}, {190.0F, 180.0F}, 17);
-    addWindowPanel({260.0F, 360.0F}, {510.0F, 200.0F}, 17);
-    for (size_t i = 0; i < m_glTextActions.size(); i++) {
-        auto actionElement = m_glTextActions.at(i);
-        if (m_menuActionsPosition == i &&
-            m_currentBattleAction == BattleAction::PlayerTurn) {
-            rectangle(40, actionElement.position.y() - 27, 170, 36, Gold);
-            actionElement.color = GLColor::Brown;
-        }
-        addXCenteredTextObject(actionElement, 30.0F, 190.0F);
-    }
     addXCenteredTextObject(
         {.text = "Warrior", .position = {1.0F, 100.0F}, .scale = 0.5F}, 30.0F,
         190.0F);
@@ -285,28 +295,43 @@ void GLBattleWindow::generateGLElements() {
             .position = {1.0F, 180.0F}, 
             .scale = 0.5F,}, 30.0F,
         190.0F);
-    auto battleLogCopy = m_battleLog;
-    for (size_t i = 0; i < m_battleLog.size(); i++) {
-        size_t colorIndex = (m_battleLog.size() - 1) - i;
-        GLColor color = GLColor::Gray;
-        if (colorIndex == 0) {
-            color = GLColor::White;
-        } else if (colorIndex == 1 || colorIndex == 2) {
-            color = GLColor::LightGray;
+    if (m_currentBattleAction == BattleAction::PlayerSelectSpell) {
+        drawSpellMenu();
+    } else {
+        addWindowPanel({30.0F, 360.0F}, {190.0F, 180.0F}, 17);
+        addWindowPanel({260.0F, 360.0F}, {510.0F, 200.0F}, 17);
+        for (size_t i = 0; i < m_glTextActions.size(); i++) {
+            auto actionElement = m_glTextActions.at(i);
+            if (m_menuActionsPosition == i &&
+                m_currentBattleAction == BattleAction::PlayerTurn) {
+                rectangle(40, actionElement.position.y() - 27, 170, 36, Gold);
+                actionElement.color = GLColor::Brown;
+            }
+            addXCenteredTextObject(actionElement, 30.0F, 190.0F);
         }
-        addXCenteredTextObject({
-                .text = battleLogCopy.front(),
-                .position = {
-                        1.0F,
-                        395.0F + (static_cast<float>(i) * 30.0F) +
-                            ((5.0F - static_cast<float>(m_battleLog.size())) *
-                             30.0F),
-                    },
-                .scale = 0.38F,
-                .color = color,
-            },
-            260.0F, 510.0F);
-        battleLogCopy.pop();
+        auto battleLogCopy = m_battleLog;
+        for (size_t i = 0; i < m_battleLog.size(); i++) {
+            size_t colorIndex = (m_battleLog.size() - 1) - i;
+            GLColor color = GLColor::Gray;
+            if (colorIndex == 0) {
+                color = GLColor::White;
+            } else if (colorIndex == 1 || colorIndex == 2) {
+                color = GLColor::LightGray;
+            }
+            addXCenteredTextObject({
+                    .text = battleLogCopy.front(),
+                    .position = {
+                            1.0F,
+                            395.0F + (static_cast<float>(i) * 30.0F) +
+                                ((5.0F - static_cast<float>(m_battleLog.size())) *
+                                 30.0F),
+                        },
+                    .scale = 0.38F,
+                    .color = color,
+                },
+                260.0F, 510.0F);
+            battleLogCopy.pop();
+        }
     }
     GLPopupWindow::freeGLObjects(m_namedObjects);
     std::vector<GLObject> battleObjects;
@@ -336,6 +361,69 @@ void GLBattleWindow::generateGLElements() {
     m_namedObjects[MoreTextObj] = battleObjects.at(0);
     m_namedObjects[MonsterObj] = battleObjects.at(1);
     m_namedObjects[MonsterHPBarObj] = battleObjects.at(2);
+}
+
+std::string GLBattleWindow::spellBlockedReason(const Spell &spell) const {
+    const auto stats = m_glPlayer->getStats();
+    if (stats.magicPoint < spell.getMpCost()) {
+        return "Not enough MP";
+    }
+    if (spell.getEffectType() == SpellEffectType::HealthRestoration &&
+        stats.health == stats.maxHealth) {
+        return "HP is full";
+    }
+    if (spell.getMpCost() <= 0 || spell.getMagnitude() <= 0 ||
+        (spell.getEffectType() == SpellEffectType::TemporaryDefense &&
+         spell.getDurationInTurn() == 0)) {
+        return "Incomplete spell data";
+    }
+    return {};
+}
+
+void GLBattleWindow::drawSpellMenu() {
+    addWindowPanel({30, 360}, {740, 200}, 17);
+    label("Esc / B   Back", 550, 537, 194, 0.34F, LightGray, 1);
+    if (m_battleSpells.empty()) {
+        label("No spells learned yet.", 50, 465, 700, 0.45F, White, 0.5F);
+        return;
+    }
+
+    constexpr size_t rows = 4;
+    const size_t first = (m_spellPosition / rows) * rows;
+    const size_t end = std::min(first + rows, m_battleSpells.size());
+    label("Spells", 56, 396, 180, 0.42F);
+    label(fmt::format("{} / {}", m_spellPosition + 1, m_battleSpells.size()),
+          240, 396, 105, 0.34F, LightGray, 1);
+    rectangle(365, 382, 2, 156, Divider);
+    for (size_t i = first; i < end; ++i) {
+        const auto &spell = *m_battleSpells[i];
+        const float y = 432.0F + 34.0F * static_cast<float>(i - first);
+        const bool blocked = !spellBlockedReason(spell).empty();
+        GLColor color = blocked ? Gray : White;
+        if (i == m_spellPosition) {
+            rectangle(48, y - 23, 305, 31, Gold);
+            color = Brown;
+        }
+        label(spell.getName(), 56, y, 186, 0.4F, color);
+        label(fmt::format("{} MP", spell.getMpCost()), 246, y, 99, 0.36F, color, 1);
+    }
+
+    const auto &selected = *m_battleSpells[m_spellPosition];
+    const auto reason = spellBlockedReason(selected);
+    label(reason.empty() ? "Available" : reason, 388, 396, 356, 0.4F,
+          reason.empty() ? Green : White);
+    auto description = selected.getDescription();
+    // The font only has printable ASCII glyphs. Normalize before measuring.
+    for (char &ch : description) {
+        if (ch < 32 || ch > 126) {
+            ch = ' ';
+        }
+    }
+    std::vector<std::string> lines{description};
+    m_textService->wrapLinesFromMaxScreenWidth(lines, 356, 0.36F);
+    for (size_t i = 0; i < lines.size() && i < 4; ++i) {
+        label(lines[i], 388, 430.0F + 25.0F * static_cast<float>(i), 356, 0.36F);
+    }
 }
 
 void GLBattleWindow::render() {
@@ -408,28 +496,48 @@ void GLBattleWindow::setBattleLandscapeTextureIndex(int index) {
 }
 
 void GLBattleWindow::moveUpPressed() {
-    if (m_menuActionsPosition > 0) {
-        m_menuActionsPosition--;
+    auto &position = m_currentBattleAction == BattleAction::PlayerSelectSpell
+                         ? m_spellPosition : m_menuActionsPosition;
+    if (position > 0) {
+        m_menuSounds->playMove();
+        --position;
         generateGLElements();
     }
 }
 
 void GLBattleWindow::moveDownPressed() {
-    if (m_menuActionsPosition + 1 < m_glTextActions.size()) {
-        m_menuActionsPosition++;
+    const bool selectingSpell = m_currentBattleAction == BattleAction::PlayerSelectSpell;
+    auto &position = selectingSpell ? m_spellPosition : m_menuActionsPosition;
+    const auto count = selectingSpell ? m_battleSpells.size() : m_glTextActions.size();
+    if (position + 1 < count) {
+        m_menuSounds->playMove();
+        ++position;
         generateGLElements();
     }
 }
 
 void GLBattleWindow::actionButtonPressed() {
+    m_menuSounds->playClick();
+    if (m_currentBattleAction == BattleAction::PlayerSelectSpell) {
+        if (m_spellPosition < m_battleSpells.size()) {
+            const auto &spell = *m_battleSpells[m_spellPosition];
+            if (spellBlockedReason(spell).empty()) {
+                onSpellSelected(spell);
+            }
+        }
+        return;
+    }
+
     if (m_menuActionsPosition == 0) {
         // Attack
         addBattleLog(
             fmt::format("You attack the {0}...", m_monster->getName()));
         startAction(BattleAction::PlayerAttack, 750);
     } else if (m_menuActionsPosition == 1) {
-        // Spell
-        addBattleLog("<Not implemented yet>");
+        m_battleSpells = m_gameData->getSpellStore().getSpellsForLevel(m_glPlayer->getLevel());
+        m_spellPosition = 0;
+        m_currentBattleAction = BattleAction::PlayerSelectSpell;
+        generateGLElements();
     } else if (m_menuActionsPosition == 2) {
         m_itemRequested();
     } else if (m_menuActionsPosition == 3) {
@@ -437,6 +545,11 @@ void GLBattleWindow::actionButtonPressed() {
         addBattleLog("Attempting to run away...");
         startAction(BattleAction::PlayerTryToRun, 750);
     }
+}
+
+void GLBattleWindow::onSpellSelected(const Spell &spell) {
+    m_spellToCast = std::make_shared<Spell>(spell);
+    startAction(BattleAction::PlayerCastSpell, 750);
 }
 
 void GLBattleWindow::addBattleLog(const std::string &log) {
@@ -540,38 +653,131 @@ void GLBattleWindow::playerAttackWorkflow() {
         m_namedObjectsAnimations[MonsterHPBarObj] =
             std::make_shared<ValueChangeAnimation>(
                 oldMonsterHealthRatio, m_monster->getHealthRatio(), 0.075F);
-        if (m_monster->isDead()) {
-            m_namedObjectsAnimations[MonsterObj] =
-                std::make_shared<ValueChangeAnimation>(1.0F, 0.1F, 0.05F);
-            addBattleLog(
-                fmt::format("You have defeated the {0}", m_monster->getName()));
-            std::uniform_int_distribution<> distributionGoldReward(
-                m_monster->getGoldRewardRange().first,
-                m_monster->getGoldRewardRange().second);
-            m_goldObtained =
-                distributionGoldReward(RandomGenerator::instance());
-            if (m_goldObtained > 0) {
-                m_glPlayer->addGold(m_goldObtained);
-            }
-            std::uniform_int_distribution<> distributionExpReward(
-                m_monster->getExperienceRewardRange().first,
-                m_monster->getExperienceRewardRange().second);
-            m_experienceObtained =
-                distributionExpReward(RandomGenerator::instance());
-            m_levelUpResult = m_glPlayer->addExperience(m_experienceObtained);
-            if (m_goldObtained > 0 || m_levelUpResult.didLevelUp()) {
-                m_namedObjectsAnimations[MoreTextObj] =
-                    std::make_shared<FadeLoopAnimation>(0.1F, 1.0F, 0.01F);
-            }
-            if (m_monster->getType() == MonsterType::Boss) {
-                startAction(BattleAction::BossDefeat, 1500);
-            } else {
-                startAction(BattleAction::PlayerWon, 1000);
-            }
-        } else {
-            startAction(BattleAction::MonsterTurn, 500);
-        }
+        finishPlayerTurn();
     }
+}
+
+void GLBattleWindow::finishPlayerTurn() {
+    if (m_monster->isDead()) {
+        m_namedObjectsAnimations[MonsterObj] =
+            std::make_shared<ValueChangeAnimation>(1.0F, 0.1F, 0.05F);
+        addBattleLog(
+            fmt::format("You have defeated the {0}", m_monster->getName()));
+        std::uniform_int_distribution<> distributionGoldReward(
+            m_monster->getGoldRewardRange().first,
+            m_monster->getGoldRewardRange().second);
+        m_goldObtained =
+            distributionGoldReward(RandomGenerator::instance());
+        if (m_goldObtained > 0) {
+            m_glPlayer->addGold(m_goldObtained);
+        }
+        std::uniform_int_distribution<> distributionExpReward(
+            m_monster->getExperienceRewardRange().first,
+            m_monster->getExperienceRewardRange().second);
+        m_experienceObtained =
+            distributionExpReward(RandomGenerator::instance());
+        m_levelUpResult = m_glPlayer->addExperience(m_experienceObtained);
+        if (m_goldObtained > 0 || m_levelUpResult.didLevelUp()) {
+            m_namedObjectsAnimations[MoreTextObj] =
+                std::make_shared<FadeLoopAnimation>(0.1F, 1.0F, 0.01F);
+        }
+        if (m_monster->getType() == MonsterType::Boss) {
+            startAction(BattleAction::BossDefeat, 1500);
+        } else {
+            startAction(BattleAction::PlayerWon, 1000);
+        }
+    } else {
+        startAction(BattleAction::MonsterTurn, 500);
+    }
+}
+
+void GLBattleWindow::playerCastSpellWorkflow() {
+    auto blockedReason = m_spellToCast ? spellBlockedReason(*m_spellToCast)
+                                       : "No spell selected.";
+    if (blockedReason.empty() &&
+        (m_glPlayer->isDead() || !m_monster || m_monster->isDead() ||
+         !m_spellToCast->isUnlockedAtLevel(m_glPlayer->getLevel()))) {
+        blockedReason = "The spell cannot be cast.";
+    }
+    if (!blockedReason.empty()) {
+        m_spellToCast.reset();
+        m_spellSoundChannel = -1;
+        startAction(BattleAction::PlayerTurn, 0);
+        addBattleLog(blockedReason);
+        return;
+    }
+
+    const auto &spell = *m_spellToCast;
+    std::shared_ptr<Mix_Chunk> spellSoundEffectChunk = nullptr;
+    if (m_spellSounds.contains(spell.getId())) {
+        spellSoundEffectChunk = m_spellSounds.at(spell.getId());
+    }
+    std::string outcome;
+    switch (spell.getEffectType()) {
+    case SpellEffectType::DirectDamage: {
+        if (m_spellSoundChannel >= 0) {
+            if (Mix_Playing(m_spellSoundChannel) != 0) {
+                return;
+            }
+            m_spellSoundChannel = -1;
+        } else if (spellSoundEffectChunk != nullptr) {
+            addBattleLog(fmt::format("You cast {0}...", spell.getName()));
+            m_spellSoundChannel = Mix_PlayChannel(-1, spellSoundEffectChunk.get(), 0);
+            if (m_spellSoundChannel >= 0) {
+                return;
+            }
+        }
+        const auto previousHealth = m_monster->getHealth();
+        const auto previousRatio = m_monster->getHealthRatio();
+        m_monster->reduceHealth(spell.getMagnitude());
+        m_namedObjectsAnimations[MonsterShaking] = std::make_shared<ShakingAnimation>(25, 3);
+        m_namedObjectsAnimations[MonsterHPBarObj] = std::make_shared<ValueChangeAnimation>(
+            previousRatio, m_monster->getHealthRatio(), 0.075F);
+        outcome = fmt::format("{} dealt {} damage!", spell.getName(),
+                              previousHealth - m_monster->getHealth());
+        break;
+    }
+    case SpellEffectType::HealthRestoration: {
+        const auto stats = m_glPlayer->getStats();
+        if (m_spellSoundChannel >= 0) {
+            if (Mix_Playing(m_spellSoundChannel) != 0) {
+                return;
+            }
+            m_spellSoundChannel = -1;
+        } else if (spellSoundEffectChunk != nullptr) {
+            addBattleLog(fmt::format("You cast {0}...", spell.getName()));
+            m_spellSoundChannel = Mix_PlayChannel(-1, spellSoundEffectChunk.get(), 0);
+            if (m_spellSoundChannel >= 0) {
+                return;
+            }
+        }
+        const int restored = std::min(spell.getMagnitude(), stats.maxHealth - stats.health);
+        m_glPlayer->restoreHealth(restored);
+        outcome = fmt::format("{} restored {} HP!", spell.getName(), restored);
+        break;
+    }
+    case SpellEffectType::TemporaryDefense:
+        if (m_spellSoundChannel >= 0) {
+            if (Mix_Playing(m_spellSoundChannel) != 0) {
+                return;
+            }
+            m_spellSoundChannel = -1;
+        } else if (spellSoundEffectChunk != nullptr) {
+            addBattleLog(fmt::format("You cast {0}...", spell.getName()));
+            m_spellSoundChannel = Mix_PlayChannel(-1, spellSoundEffectChunk.get(), 0);
+            if (m_spellSoundChannel >= 0) {
+                return;
+            }
+        }
+        m_spellDefenseBonus = spell.getMagnitude();
+        m_spellDefenseTurns = spell.getDurationInTurn();
+        outcome = fmt::format("{} raised your defense!", spell.getName());
+        break;
+    }
+    m_glPlayer->reduceMagicPoint(spell.getMpCost());
+    m_spellToCast.reset();
+    addBattleLog(outcome);
+    finishPlayerTurn();
 }
 
 void GLBattleWindow::playerRunWorkflow() {
@@ -793,9 +999,11 @@ void GLBattleWindow::monsterTurnWorkflow() {
 }
 
 void GLBattleWindow::monsterAttackWorkflow() {
+    const float defense =
+        m_glPlayer->getStats().defense + static_cast<float>(m_spellDefenseBonus);
     std::uniform_real_distribution<float> distributionHitChance(0.0F, 1.0F);
     const bool monsterMissed = distributionHitChance(RandomGenerator::instance()) >=
-        battleHitChance(m_monster->getAttack(), m_glPlayer->getStats().defense);
+        battleHitChance(m_monster->getAttack(), defense);
     // Compute the potential damage
     // 1 on 32 to land a critical
     bool critical = false;
@@ -812,7 +1020,7 @@ void GLBattleWindow::monsterAttackWorkflow() {
     auto randomRollValue =
         static_cast<float>(distributionRandomRoll(RandomGenerator::instance()));
     const int damage = battleHitDamage(m_monster->getAttack(),
-        m_glPlayer->getStats().defense / 2.0F, criticalBonus, randomRollValue);
+        defense / 2.0F, criticalBonus, randomRollValue);
     if (monsterMissed || damage <= 0) {
         Mix_PlayChannel(-1, m_attackMissSound, 0);
         startAction(BattleAction::PlayerTurn, 500);
@@ -840,6 +1048,12 @@ void GLBattleWindow::monsterAttackWorkflow() {
         } else {
             startAction(BattleAction::PlayerTurn, 500);
             generateGLElements();
+        }
+    }
+    if (m_spellDefenseTurns > 0 && --m_spellDefenseTurns == 0) {
+        m_spellDefenseBonus = 0;
+        if (!m_glPlayer->isDead()) {
+            addBattleLog("Your defense bonus wore off.");
         }
     }
 }

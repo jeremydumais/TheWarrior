@@ -20,14 +20,16 @@ GLChoicePopup::GLChoicePopup() : GLPopupWindow({300.0F, 600.0F}) {}
 
 void GLChoicePopup::initialize(const std::string &resourcePath,
                                std::shared_ptr<GLTextService> textService,
-                               std::shared_ptr<InputDevicesState> inputDevicesState) {
+                               std::shared_ptr<InputDevicesState> inputDevicesState,
+                               const std::shared_ptr<MenuSounds> &menuSounds) {
     GLPopupWindow::initialize("", resourcePath, textService);
-    initializeInput(resourcePath, inputDevicesState);
+    initializeInput(inputDevicesState, menuSounds);
 }
 
-void GLChoicePopup::initializeInput(const std::string &resourcePath, std::shared_ptr<InputDevicesState> inputDevicesState) {
+void GLChoicePopup::initializeInput(std::shared_ptr<InputDevicesState> inputDevicesState,
+                                    const std::shared_ptr<MenuSounds> &menuSounds) {
     m_inputDevicesState = inputDevicesState;
-    m_menuSounds.initialize(resourcePath);
+    m_menuSounds = menuSounds;
 }
 
 void GLChoicePopup::prepareChoices(const std::vector<std::string> &choices) {
@@ -92,7 +94,7 @@ void GLChoicePopup::update() {
     if (m_inputDevicesState->getButtonAState() == InputElementState::Released) {
         actionButtonPressed();
     } else if (m_inputDevicesState->getButtonBState() == InputElementState::Released) {
-        m_menuSounds.playBack();
+        m_menuSounds->playBack();
         m_cancelClicked();
     }
 }
@@ -123,7 +125,7 @@ void GLChoicePopup::setPrompt(const std::string &prompt) {
 void GLChoicePopup::moveUpPressed() {
     if (m_menuCursorPosition > 0) {
         m_menuCursorPosition--;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
         if (m_textService) {
             generateGLElements();
         }
@@ -133,7 +135,7 @@ void GLChoicePopup::moveUpPressed() {
 void GLChoicePopup::moveDownPressed() {
     if (m_menuCursorPosition + 1 < m_choices.size()) {
         m_menuCursorPosition++;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
         if (m_textService) {
             generateGLElements();
         }
@@ -145,9 +147,9 @@ void GLChoicePopup::actionButtonPressed() {
         return;
     }
     if (m_backChoice && *m_backChoice == m_menuCursorPosition) {
-        m_menuSounds.playBack();
+        m_menuSounds->playBack();
     } else {
-        m_menuSounds.playClick();
+        m_menuSounds->playClick();
     }
     m_choiceClicked(m_menuCursorPosition);
 }

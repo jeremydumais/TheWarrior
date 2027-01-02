@@ -61,7 +61,7 @@ GameWindow::GameWindow(const string &title,
     m_fpsCalculator.initialize();
     m_windowSizeChanged(m_WindowSize);
     //HACK: To Remove
-    //loadGame("1aas_2026-10-04-16-10-05.bak");
+    //loadGame("khckj_2026-11-01-20-18-58.bak");
     //createNewGame("Jed");
     m_mustExit = false;
 }
@@ -234,7 +234,8 @@ bool GameWindow::initializeMenu() {
     }
     m_mainMenuMode->initialize(m_controller.getResourcesPath(),
             m_textService,
-            m_inputDevicesState);
+            m_inputDevicesState,
+            m_menuSounds);
     m_windowSizeChanged.connect(boost::bind(&MainMenuMode::gameWindowSizeChanged, m_mainMenuMode.get(), boost::placeholders::_1));
     m_mainMenuMode->quitRequested.connect(boost::bind(&GameWindow::quitRequested, this));
     m_mainMenuMode->newGameRequested.connect(boost::bind(&GameWindow::newGameRequested, this, boost::placeholders::_1));
@@ -252,7 +253,8 @@ bool GameWindow::initializeGame(const GameState &gameState) {
     if (!m_gameMapMode->initialize(m_controller.getResourcesPath(),
             gameState,
             m_textService,
-            m_inputDevicesState)) {
+            m_inputDevicesState,
+            m_menuSounds)) {
         return false;
     }
     m_windowSizeChanged.connect(boost::bind(&GameMapMode::gameWindowSizeChanged, m_gameMapMode.get(), boost::placeholders::_1));
@@ -273,6 +275,11 @@ bool GameWindow::loadResourceFiles() {
         return false;
     }
     m_textureService.setResourcesPath(m_controller.getResourcesPath());
+    m_menuSounds = make_shared<MenuSounds>();
+    if (!m_menuSounds->initialize(m_controller.getResourcesPath())) {
+        cerr << m_menuSounds->getLastError() << "\n";
+        return false;
+    }
     return true;
 }
 
@@ -355,6 +362,10 @@ void GameWindow::createNewGame(std::string playerName) {
     m_mainMenuMode = nullptr;
     Player player(playerName);
     player.setFacing(thewarrior::models::PlayerFacing::Down);
+    /*player.addExperience(50);
+    player.addExperience(50);
+    player.addExperience(50);
+    player.restoreMagicPoint(2000);*/
     WorldState worldState;
     std::set<StoryId> completedStoryIds;
     //HACK: Remove this and uncomment below

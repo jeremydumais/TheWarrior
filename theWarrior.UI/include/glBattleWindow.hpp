@@ -20,6 +20,7 @@
 #include "glTexture.hpp"
 #include "inputDevicesState.hpp"
 #include "levelUpResult.hpp"
+#include "menuSounds.hpp"
 #include "monster.hpp"
 #include "monsterStore.hpp"
 
@@ -29,7 +30,8 @@ enum class BattleAction {
     PlayerTurn,
     PlayerAttack,
     PlayerItem,
-    PlayerSpell,
+    PlayerSelectSpell,
+    PlayerCastSpell,
     PlayerTryToRun,
     PlayerRanAway,
     PlayerWon,
@@ -64,7 +66,9 @@ class GLBattleWindow : public GLPopupWindow {
                 std::shared_ptr<thewarrior::models::MonsterStore> monsterStore,
                 std::shared_ptr<thewarrior::models::GameData> gamedata,
                 const std::map<std::string, unsigned int> *texturesGLMonsterStore,
-                std::shared_ptr<InputDevicesState> inputDevicesState);
+                const std::map<std::string, std::shared_ptr<Mix_Chunk>> &spellSounds,
+                std::shared_ptr<InputDevicesState> inputDevicesState,
+                const std::shared_ptr<MenuSounds> &menuSounds);
     bool initBattleShaders(const std::string &resourcesPath);
     void reset();
     void update();
@@ -95,6 +99,13 @@ class GLBattleWindow : public GLPopupWindow {
     std::vector<GLTextObject> m_glTextActions;
     GLTextObject m_glPlayerHPStat;
     size_t m_menuActionsPosition = 0;
+    size_t m_spellPosition = 0;
+    std::vector<std::shared_ptr<const thewarrior::models::Spell>> m_battleSpells;
+    std::shared_ptr<const thewarrior::models::Spell> m_spellToCast = nullptr;
+    std::map<std::string, std::shared_ptr<Mix_Chunk>> m_spellSounds;
+    int m_spellSoundChannel = -1;
+    int m_spellDefenseBonus = 0;
+    unsigned int m_spellDefenseTurns = 0;
     std::queue<std::string> m_battleLog;
     Uint64 m_lastMoveUpTicks = 0;
     Uint64 m_lastMoveDownTicks = 0;
@@ -117,6 +128,7 @@ class GLBattleWindow : public GLPopupWindow {
     std::shared_ptr<Mix_Chunk> m_restoreHealthSound;
     std::shared_ptr<Mix_Music> m_playerDefeatMusic;
     DefeatMusicState m_defeatMusicState = DefeatMusicState::FadingOut;
+    std::shared_ptr<MenuSounds> m_menuSounds = nullptr;
     Mix_Chunk* m_attackSound = nullptr;
     Mix_Chunk* m_attackMissSound = nullptr;
     Mix_Chunk* m_attackCriticalSound = nullptr;
@@ -127,9 +139,14 @@ class GLBattleWindow : public GLPopupWindow {
     void moveUpPressed();
     void moveDownPressed();
     void actionButtonPressed();
+    void drawSpellMenu();
+    void onSpellSelected(const thewarrior::models::Spell &spell);
+    std::string spellBlockedReason(const thewarrior::models::Spell &spell) const;
     void addBattleLog(const std::string &log);
     void startAction(BattleAction action, Uint64 timeLength);
     void playerAttackWorkflow();
+    void playerCastSpellWorkflow();
+    void finishPlayerTurn();
     void playerItemWorkflow();
     void playerRunWorkflow();
     void playerWonWorkflow();

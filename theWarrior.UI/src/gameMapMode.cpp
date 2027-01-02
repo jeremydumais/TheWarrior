@@ -75,7 +75,8 @@ GameMapMode::~GameMapMode() {
 bool GameMapMode::initialize(
     const std::string &resourcesPath, const GameState &gameState,
     std::shared_ptr<GLTextService> textService,
-    std::shared_ptr<InputDevicesState> inputDevicesState) {
+    std::shared_ptr<InputDevicesState> inputDevicesState,
+    const std::shared_ptr<MenuSounds> &menuSounds) {
     ConfigurationManager gameplayConfig(fmt::format("{}/gameplay.json", resourcesPath));
     if (gameplayConfig.fileExists() && !gameplayConfig.load()) {
         m_lastError = gameplayConfig.getLastError();
@@ -98,6 +99,9 @@ bool GameMapMode::initialize(
     m_textureService.setResourcesPath(resourcesPath);
     loadItemStoreTextures();
     loadMonsterStoreTextures();
+    loadSpellSoundEffects();
+    m_inputDevicesState = inputDevicesState;
+    m_menuSounds = menuSounds;
     m_map = std::make_shared<GameMap>(1, 1);
     m_glPlayer = std::make_shared<GLPlayer>(gameState.getPlayer());
     m_glPlayer->initialize(resourcesPath, worldState);
@@ -109,13 +113,18 @@ bool GameMapMode::initialize(
     m_glBattleWindow.initialize(resourcesPath, m_glPlayer, textService,
                                 m_controller.getMonsterStore(),
                                 m_controller.getGameData(),
-                                &m_texturesGLMonsterStore, inputDevicesState);
+                                &m_texturesGLMonsterStore, 
+                                m_spellSounds,
+                                inputDevicesState,
+                                m_menuSounds);
     m_glCharacterWindow.initialize(resourcesPath, m_glPlayer, textService,
                                    m_controller.getItemStore(),
-                                   &m_texturesGLItemStore, inputDevicesState);
+                                   &m_texturesGLItemStore, inputDevicesState,
+                                   m_menuSounds);
     m_glInventory.initialize(resourcesPath, m_glPlayer, textService,
                              m_controller.getItemStore(),
-                             &m_texturesGLItemStore, inputDevicesState);
+                             &m_texturesGLItemStore, inputDevicesState,
+                             m_menuSounds);
     m_glMerchantShop.initialize(resourcesPath, m_glPlayer, textService,
                                 m_controller.getItemStore(),
                                 &m_texturesGLItemStore, inputDevicesState);
@@ -125,8 +134,7 @@ bool GameMapMode::initialize(
     m_glInventory.setInventory(m_glPlayer->getInventory());
     m_textBox->initialize(m_controller.getResourcesPath(), textService,
                           m_controller.getItemStore(), &m_texturesGLItemStore);
-    m_inputDevicesState = inputDevicesState;
-    m_choicePopup.initialize(resourcesPath, textService, inputDevicesState);
+    m_choicePopup.initialize(resourcesPath, textService, inputDevicesState, m_menuSounds);
     if (!m_screenOverlay.initialize(resourcesPath)) {
         std::cerr << m_screenOverlay.getLastError() << "\n";
         return false;
@@ -1290,6 +1298,19 @@ void GameMapMode::loadMonsterStoreTextures() {
         const auto &textureName{texture.getName()};
         m_textureService.loadTexture(texture,
                                      m_texturesGLMonsterStore[textureName]);
+    }
+}
+
+void GameMapMode::loadSpellSoundEffects() {
+    const auto &spellStore = m_controller.getGameData()->getSpellStore();
+    for (const auto &spell : spellStore.getSpells()) {
+        auto spellSoundEffectChunk = std::shared_ptr<Mix_Chunk>(
+        Mix_LoadWAV(fmt::format("{0}/sounds/{1}", m_controller.getResourcesPath(), spell->getSoundEffectFilename()).c_str()),
+            Mix_FreeChunk);
+        if (spellSoundEffectChunk == nullptr) {
+            std::cerr << fmt::format("Mix_LoadWAV error: {0}. Unable to load sound file {1}\n", Mix_GetError(), spell->getSoundEffectFilename());
+        }
+        m_spellSounds.emplace(spell->getId(), spellSoundEffectChunk);
     }
 }
 

@@ -5,18 +5,19 @@
 #include <SDL2/SDL_opengl.h>
 #include <memory>
 #include <string>
+#include <boost/signals2.hpp>
+#include <glm/glm.hpp>
 #include "fpsCalculator.hpp"
 #include "gameMapMode.hpp"
 #include "gameState.hpp"
 #include "gameWindowController.hpp"
-#include <glm/glm.hpp>
 #include "glTextService.hpp"
 #include "glTextureService.hpp"
 #include "inputDevicesState.hpp"
 #include "mainMenuMode.hpp"
-#include <size.hpp>
-#include <tileSize.hpp>
-#include <boost/signals2.hpp>
+#include "menuSounds.hpp"
+#include "size.hpp"
+#include "tileSize.hpp"
 
 namespace thewarrior::ui {
 
@@ -63,6 +64,7 @@ class GameWindow {
     SDL_Joystick *m_joystick = nullptr;
     SDL_GameController *m_gameController = nullptr;
     std::optional<std::function<void()>> m_nextAction;
+    std::shared_ptr<MenuSounds> m_menuSounds = nullptr;
     bool initializeOpenGL(const std::string &title,
                           int x, int y,
                           int width, int height);

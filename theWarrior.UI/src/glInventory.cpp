@@ -7,6 +7,7 @@
 #include <utility>
 #include "glInventory.hpp"
 #include "armorItem.hpp"
+#include "menuSounds.hpp"
 #include "point.hpp"
 #include "statsItem.hpp"
 #include "weaponItem.hpp"
@@ -53,15 +54,16 @@ void GLInventory::initialize(const std::string &resourcePath,
                              std::shared_ptr<GLTextService> textService,
                              std::shared_ptr<ItemStore> itemStore,
                              const std::map<std::string, unsigned int> *texturesGLItemStore,
-                             std::shared_ptr<InputDevicesState> inputDevicesState) {
+                             std::shared_ptr<InputDevicesState> inputDevicesState,
+                             std::shared_ptr<MenuSounds> menuSounds) {
     initializeSheet(resourcePath, textService);
     m_glPlayer = glPlayer;
     m_textureService.loadTexture(m_inventoryIconsGLTexture);
     m_itemStore = itemStore;
     m_texturesGLItemStore = texturesGLItemStore;
     m_inputDevicesState = inputDevicesState;
-    m_menuSounds.initialize(resourcePath);
-    m_choicePopup.initializeInput(resourcePath, inputDevicesState);
+    m_menuSounds = menuSounds;
+    m_choicePopup.initializeInput(inputDevicesState, m_menuSounds);
     m_restoreHealthSound = std::shared_ptr<Mix_Chunk>(
         Mix_LoadWAV(fmt::format("{0}/sounds/restoreHealth.wav", resourcePath).c_str()),
         Mix_FreeChunk);
@@ -422,7 +424,7 @@ void GLInventory::updateListMode() {
     if (m_inputDevicesState->getButtonAState() == InputElementState::Released) {
         inventoryActionButtonPressed();
     } else if (m_inputDevicesState->getButtonBState() == InputElementState::Released) {
-        m_menuSounds.playBack();
+        m_menuSounds->playBack();
         onCloseEvent();
     }
 }
@@ -432,7 +434,7 @@ void GLInventory::updateMoveMode() {
     if (m_inputDevicesState->getButtonAState() == InputElementState::Released) {
         completeMoveActionButtonPressed();
     } else if (m_inputDevicesState->getButtonBState() == InputElementState::Released) {
-        m_menuSounds.playBack();
+        m_menuSounds->playBack();
         changeMode(InventoryInputMode::List);
     }
 }
@@ -493,7 +495,7 @@ void GLInventory::updateInventoryMoveKeys() {
 void GLInventory::inventoryMoveUpPressed() {
     if (m_inventoryCursorPosition >= COL_MAX) {
         m_inventoryCursorPosition -= COL_MAX;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
         generateGLInventory();
     }
 }
@@ -501,7 +503,7 @@ void GLInventory::inventoryMoveUpPressed() {
 void GLInventory::inventoryMoveDownPressed() {
     if (m_inventoryCursorPosition + COL_MAX < INVENTORY_MAX) {
         m_inventoryCursorPosition += COL_MAX;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
         generateGLInventory();
     }
 }
@@ -509,7 +511,7 @@ void GLInventory::inventoryMoveDownPressed() {
 void GLInventory::inventoryMoveLeftPressed() {
     if (m_inventoryCursorPosition > 0) {
         m_inventoryCursorPosition--;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
         generateGLInventory();
     }
 }
@@ -517,7 +519,7 @@ void GLInventory::inventoryMoveLeftPressed() {
 void GLInventory::inventoryMoveRightPressed() {
     if (m_inventoryCursorPosition + 1 != INVENTORY_MAX) {
         m_inventoryCursorPosition++;
-        m_menuSounds.playMove();
+        m_menuSounds->playMove();
         generateGLInventory();
     }
 }
@@ -529,14 +531,14 @@ void GLInventory::inventoryActionButtonPressed() {
         auto item = m_inventory->getItem(m_inventoryCursorPosition);
         if (m_battleMode) {
             if (item && canUseInBattle(*item)) {
-                m_menuSounds.playClick();
+                m_menuSounds->playClick();
                 m_choicePopup.prepareChoices({"Use"});
                 changeMode(InventoryInputMode::StatsItemPopup);
             }
             break;
         }
         if (item) {
-            m_menuSounds.playClick();
+            m_menuSounds->playClick();
             if (item->getType() == ItemType::StatsItem) {
                 m_choicePopup.prepareChoices({"Use", "Move", "Drop"});
                 changeMode(InventoryInputMode::StatsItemPopup);

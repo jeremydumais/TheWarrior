@@ -8,6 +8,7 @@
 #include <vector>
 #include "glComponentBase.hpp"
 #include "glContext.hpp"
+#include "menuSounds.hpp"
 #include "point.hpp"
 #include "size.hpp"
 #include "textureInfo.hpp"
@@ -48,10 +49,7 @@ void GLComponentBase::initialize(const GLComponentBaseInfo &info) {
     m_textService = info.textService;
     m_textureService = info.textureService;
     m_inputDevicesState = info.inputDevicesState;
-    m_menuBackSound = info.menuBackSound;
-    m_menuClickSound = info.menuClickSound;
-    m_menuClickDisableSound = info.menuClickDisableSound;
-    m_menuMoveSound = info.menuMoveSound;
+    m_menuSounds = info.menuSounds;
     m_glFormService->initialize(info.shaderProgram, info.textService);
     for (auto *component : m_registeredComponents) {
         component->initialize(info);
@@ -205,19 +203,19 @@ void GLComponentBase::freeGLObjects(std::map<std::string, GLObject> &objects) {
 }
 
 void GLComponentBase::playBackSound() {
-    Mix_PlayChannel(-1, m_menuBackSound.get(), 0);
+    m_menuSounds->playBack();
 }
 
 void GLComponentBase::playClickSound() {
-    Mix_PlayChannel(-1, m_menuClickSound.get(), 0);
+    m_menuSounds->playClick();
 }
 
 void GLComponentBase::playClickDisableSound() {
-    Mix_PlayChannel(-1, m_menuClickDisableSound.get(), 0);
+    m_menuSounds->playClickDisable();
 }
 
 void GLComponentBase::playMoveSound() {
-    Mix_PlayChannel(-1, m_menuMoveSound.get(), 0);
+    m_menuSounds->playMove();
 }
 
 Size<float> GLComponentBase::getGLSizeFromPx(Size<int> value) const {
@@ -235,10 +233,7 @@ GLComponentBaseInfo GLComponentBase::getComponentBaseInfo() const {
         .textureService = m_textureService,
         .inputDevicesState = m_inputDevicesState,
         .texture = m_glTexture,
-        .menuMoveSound = m_menuMoveSound,
-        .menuClickSound = m_menuClickSound,
-        .menuClickDisableSound = m_menuClickDisableSound,
-        .menuBackSound = m_menuBackSound
+        .menuSounds = m_menuSounds,
     };
     return componentInfo;
 }

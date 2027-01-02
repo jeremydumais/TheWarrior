@@ -33,6 +33,7 @@
 #include "inputDevicesState.hpp"
 #include "mapTile.hpp"
 #include "mapTileTrigger.hpp"
+#include "menuSounds.hpp"
 #include "monsterZoneMonsterEncounter.hpp"
 #include "point.hpp"
 #include "size.hpp"
@@ -72,7 +73,8 @@ class GameMapMode {
     bool initialize(const std::string &resourcesPath,
             const thewarrior::models::GameState &gameState,
             std::shared_ptr<GLTextService> textService,
-            std::shared_ptr<InputDevicesState> inputDevicesState);
+            std::shared_ptr<InputDevicesState> inputDevicesState,
+            const std::shared_ptr<MenuSounds> &menuSounds);
     bool initShaders(const std::string &resourcesPath);
     const std::string &getLastError() const;
     void processEvents(SDL_Event &e);
@@ -113,6 +115,7 @@ class GameMapMode {
     TileSize m_tileSize = { .tileWidth = 1.0F, .tileHalfWidth = 1.0F, .tileHalfHeight = 1.0F };
     std::array<int, 4> m_tileCoordToDisplay = { 0, 0, 0, 0 };  // Left, Right, Up and Bottom
     std::shared_ptr<InputDevicesState> m_inputDevicesState = nullptr;
+    std::shared_ptr<MenuSounds> m_menuSounds = nullptr;
     GLfloat m_texColorBuf[4][3] = { { 1.0F, 1.0F, 1.0F },   /* Red */
         { 1.0F, 1.0F, 1.0F },   /* Green */
         { 1.0F, 1.0F, 1.0F },   /* Blue */
@@ -139,6 +142,7 @@ class GameMapMode {
     double m_mapMusicResumePosition = -1.0;
     Mix_Music* m_regularBattleMusic = nullptr;
     Mix_Music* m_specialBattleMusic = nullptr;
+    std::map<std::string, std::shared_ptr<Mix_Chunk>> m_spellSounds;
     thewarrior::models::Point<> getPlayerFacingTilePosition() const;
     void calculateTileSize();
     void showMainMenu();
@@ -176,6 +180,7 @@ class GameMapMode {
     bool loadShaders();
     void loadItemStoreTextures();
     void loadMonsterStoreTextures();
+    void loadSpellSoundEffects();
     void onCharacterWindowClose();
     void onInventoryWindowClose();
     void mainMenuPopupClicked(size_t choice);
