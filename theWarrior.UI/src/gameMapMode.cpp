@@ -119,7 +119,7 @@ bool GameMapMode::initialize(
                                 m_menuSounds);
     m_glCharacterWindow.initialize(resourcesPath, m_glPlayer, textService,
                                    m_controller.getItemStore(),
-                                   &m_texturesGLItemStore, inputDevicesState,
+                                   &m_texturesGLItemStore, m_spellSounds, inputDevicesState,
                                    m_menuSounds);
     m_glInventory.initialize(resourcesPath, m_glPlayer, textService,
                              m_controller.getItemStore(),
@@ -395,7 +395,7 @@ void GameMapMode::toggleCharacterWindow() {
     if (m_inputMode == GameMapInputMode::Map ||
         m_inputMode == GameMapInputMode::MainMenuPopup) {
         m_inputMode = GameMapInputMode::CharacterWindow;
-        m_glCharacterWindow.open();
+        m_glCharacterWindow.open(m_controller.getGameData()->getSpellStore());
     } else if (m_inputMode == GameMapInputMode::CharacterWindow) {
         m_inputMode = GameMapInputMode::Map;
         onCharacterWindowClose();
