@@ -1801,6 +1801,7 @@ bool GameMapMode::executeRestRequestedAction(
     if (action.restoreHealth) {
         const auto stats = player->getStats();
         player->restoreHealth(stats.maxHealth - stats.health);
+        player->restoreMagicPoint(stats.maxMagicPoint - stats.magicPoint);
     }
 
     m_restoreHealthAfterSleep = action.restoreHealth;
